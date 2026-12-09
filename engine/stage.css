@@ -1,0 +1,563 @@
+/*
+  웹 라이브 덱 엔진 스타일 (테마와 무관한 뼈대)
+  - 무대는 1920x1080 고정 캔버스이고 창 크기에 맞춰 통째로 축소·확대한다.
+  - 슬라이드 기본 전환은 겹침 없는 '나감 → 빈 판 → 들어옴' 한 가지다(12/3 M2, --t-exit/--t-blank/--t-enter). 슬라이드에 data-enter 가 있으면
+    engine/transitions.js 의 전환(portal, line, slam, tear, flaps, wipe 등)이 이 기본값 대신 돈다. 기본 동작은 그대로다.
+    (예전 주석은 "MOTION.md 1절"을 가리켰으나 MOTION.md 는 지금 전환 길이와 가족을 하나로 못 박지 않고 장면에 맞춰 조정하라고 한다)
+  - 등장(.rv*)은 슬라이드가 현재가 될 때 재생되고, 단계 공개(.fragment)는 클릭마다 하나씩 열린다.
+  - 색·글꼴·여백은 themes/*.css 가 토큰으로 준다. 여기서는 토큰 이름만 쓴다.
+*/
+
+:root {
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+  /* 기본 길이. 기본 전환·등장·단계 공개가 같은 값을 쓴다. 장면 층의 data-enter 전환은 transitions.js 가 제 길이를 정한다 */
+  --t-slide: 600ms;
+  /* 12/3 M2: 기본 장 넘김은 겹침 없는 '나감 → 빈 판 → 들어옴'이다(원리 T2·T8·PAC-07·T10). devday·stripe·io 세 편이 같은 문법이고
+     14건 중앙값이 나감 375, 빈 판 225, 들어옴 약 280ms 다. 짧은 판(기본) 260/165/200ms, 긴 판(data-enter="pause",
+     main data-slide-style="long", 덱 토큰 --t-slide-style: long) 460/400/400ms. 이동 0, 겹침 0, opacity 만.
+     --t-slide 는 이제 진행 막대와 예전 테마 손잡이에만 남는다 */
+  --t-exit: 260ms;
+  --t-blank: 165ms;
+  --t-enter: 200ms;
+  --ease-slide: cubic-bezier(.37, 0, .63, 1);
+  --t-reveal: 600ms;
+  --t-step: 600ms;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --reveal-unit: 110ms;
+
+  /* 테마가 덮어쓴다. 아래는 테마 없이 열었을 때의 안전값 */
+  --bg: #121315;
+  --fg: #ecebe7;
+  --muted: #9a9b9f;
+  --line: rgba(236, 235, 231, .34);
+  --accent: #ff5a36;
+  --letterbox: #0b0b0c;
+  --pad-x: 136px;
+  --pad-y: 132px;
+  --font-sans: system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  /* 영문과 숫자는 시스템 고정폭(Chromium 은 ui-monospace 를 무시한다), 한글은 고딕으로 떨어지게 한다(한글 모노 금지) */
+  --font-mono: ui-monospace, Consolas, Menlo, "DejaVu Sans Mono", var(--font-sans), monospace;
+}
+
+/* 무대 밖 바닥. 테마의 --letterbox 가 :root 의 --bg 와 같은 테마(무대 밖도 장과 한 몸)는 stage.js 가 지금 장의 바탕색을
+   --stage-letterbox 로 달아 따라가게 한다(아래 .stage 의 --stage-floor 와 같은 결함, 2026-12-04) */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--stage-letterbox, var(--letterbox));
+  transition: background-color var(--t-exit) var(--ease-slide);
+  overflow: hidden;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* ── 무대 ─────────────────────────────────────────────────────────── */
+
+.stage-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+  transform-origin: 50% 50%;
+  overflow: hidden;
+  /* 무대 바닥. 기본 넘김의 빈 판(나감과 들어옴 사이)에는 두 장이 다 투명해 이 색이 보인다. :root 의 --bg 로 고정하면 밝은 테마의
+     검은 장에서 검은 장으로 넘길 때 흰 판이 한 번 번쩍였다(2026-12-04 econ-sugar-1204 12→13→14장, 빈 판 가운데 화소 255).
+     stage.js 가 지금 장의 실제 바탕색을 --stage-floor 로 단다 */
+  background: var(--stage-floor, var(--bg));
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+.deck {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: var(--pad-y) var(--pad-x);
+  background: var(--bg);
+  color: var(--fg);
+  opacity: 0;
+  visibility: hidden;
+  /* 나감: 제자리에서 옅어지기만 한다(이동 0). 다 사라진 뒤 숨긴다 */
+  transition:
+    opacity var(--t-exit) var(--ease-slide),
+    visibility 0s linear var(--t-exit);
+}
+
+/* 들어옴: 앞 장이 다 나가고(--t-exit) 빈 판(--t-blank, 무대 바탕색)이 지난 뒤 옅게 들어온다. 두 장 글이 한 프레임에 같이 보이지 않는다.
+   scene.js 는 이 장의 비트 0 을 같은 시각(나감 + 빈 판)까지 기다린다 */
+.slide.is-current {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--t-enter) var(--ease-slide) calc(var(--t-exit) + var(--t-blank)),
+    visibility 0s;
+}
+
+/* 긴 판: 마디를 두는 장(쉼). 이름 있는 전환이 아니라 기본 넘김의 길이만 바꾼다(transitions.js 는 pause 를 기본 넘김으로 본다) */
+.slide[data-enter="pause"],
+main[data-slide-style="long"] > .slide {
+  --t-exit: 460ms;
+  --t-blank: 400ms;
+  --t-enter: 400ms;
+}
+
+@container style(--t-slide-style: long) {
+  .slide {
+    --t-exit: 460ms;
+    --t-blank: 400ms;
+    --t-enter: 400ms;
+  }
+}
+
+/* 발표자 노트는 무대에 보이지 않는다(발표자 창이 읽는다) */
+.slide .notes,
+.slide aside.notes {
+  display: none !important;
+}
+
+/* ── 슬라이드 머리·꼬리 ──────────────────────────────────────────── */
+
+.slide-chrome {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  top: 52px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 32px;
+  font: var(--chrome-font, 500 22px/1.2 var(--font-sans));
+  letter-spacing: var(--chrome-tracking, 0);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.slide-num {
+  position: absolute;
+  left: var(--pad-x);
+  bottom: 48px;
+  font: var(--chrome-font, 500 22px/1.2 var(--font-sans));
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.stage-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  height: 4px;
+  width: 100%;
+  /* 폭(width)을 움직이면 매 프레임 배치를 다시 계산한다. 같은 모양을 transform 으로 늘인다 */
+  transform: scaleX(var(--progress, 0));
+  transform-origin: 0 50%;
+  /* 강조색은 '지금 단계'와 핵심 값에만 쓴다. 진행 위치는 보조색으로 */
+  background: var(--muted);
+  transition: transform var(--t-slide) var(--ease);
+  pointer-events: none;
+}
+
+/* ── 등장(슬라이드가 현재가 될 때) ───────────────────────────────── */
+
+.rv,
+.rv-blur,
+.rv-scale,
+.rv-left {
+  opacity: 0;
+  transition:
+    opacity var(--t-reveal) var(--ease),
+    transform var(--t-reveal) var(--ease),
+    filter var(--t-reveal) var(--ease);
+  transition-delay: calc(var(--d, 0) * var(--reveal-unit));
+}
+
+.rv { transform: translateY(32px); }
+.rv-blur { filter: blur(14px); transform: translateY(12px); }
+.rv-scale { transform: scale(.94); }
+.rv-left { transform: translateX(-40px); }
+
+.slide.is-current .rv,
+.slide.is-current .rv-blur,
+.slide.is-current .rv-scale,
+.slide.is-current .rv-left {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.d1 { --d: 1; }
+.d2 { --d: 2; }
+.d3 { --d: 3; }
+.d4 { --d: 4; }
+.d5 { --d: 5; }
+.d6 { --d: 6; }
+.d7 { --d: 7; }
+.d8 { --d: 8; }
+
+/* ── 단계 공개(클릭마다) ─────────────────────────────────────────── */
+
+.fragment {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--t-step) var(--ease),
+    transform var(--t-step) var(--ease);
+}
+
+.fragment.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* .out: 처음엔 보이고 그 단계에서 사라진다(교체 연출) */
+.fragment.out {
+  opacity: 1;
+  transform: none;
+}
+
+.fragment.out.show {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+/* .dim: 처음엔 보이고 그 단계에서 흐려진다(지나간 요점 낮추기) */
+.fragment.dim {
+  opacity: 1;
+  transform: none;
+}
+
+/* 흐려도 읽혀야 한다. 0.64 면 본문색(--fg) 글자가 어두운 바탕 6.84:1, 밝은 바탕 5.04:1 로 남는다.
+   어두운 톤의 --fg-2 는 5.23:1 로 되지만 밝은 톤 --fg-2(3.76:1)와 --muted(어두운 3.52, 밝은 2.73)는
+   4.5:1 아래로 내려가니 .dim 은 본문색 글자에만 건다. 본문색 글자라도 원래 대비가 어두운 바탕에서 약 9.3:1,
+   밝은 바탕에서 약 13.9:1 아래인 톤(원색 바탕 톤 등)에서는 흐린 뒤 4.5:1 을 못 지키니 .dim 을 쓰지 않는다 */
+.fragment.dim.show {
+  opacity: .64;
+}
+
+/* 같은 자리에 겹쳐 두고 교체할 때 */
+.swap {
+  display: grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+}
+
+/* ── 임베드(영상 등) ─────────────────────────────────────────────── */
+
+.embed {
+  position: relative;
+  overflow: hidden;
+  background: #000; /* 영상 레터박스는 테마와 무관하게 순흑 */
+}
+
+.embed iframe,
+.embed video,
+.embed > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+/* ── QR ──────────────────────────────────────────────────────────── */
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── 목차 점프(O 키) ─────────────────────────────────────────────── */
+
+/* 무대 화면에 그대로 뜨는 목록이라 글자는 22px 이상, 색은 테마 토큰에서 받는다 */
+.stage-overview {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 48px 6vw;
+  box-sizing: border-box;
+  background: var(--letterbox);
+  background: color-mix(in srgb, var(--letterbox) 95%, transparent);
+  color: var(--fg);
+  font: 500 24px/1.45 var(--font-sans);
+}
+
+.stage-overview.open {
+  display: block;
+}
+
+.stage-overview ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 3 360px;
+  column-gap: 48px;
+}
+
+.stage-overview li {
+  break-inside: avoid;
+  border-bottom: 1px solid var(--line);
+}
+
+.stage-overview button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .stage-overview button:hover {
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+  }
+}
+
+.stage-overview button:active {
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+
+.stage-overview button:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: -3px;
+}
+
+.stage-overview button[aria-current="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 8px;
+}
+
+.stage-overview button span {
+  display: inline-block;
+  width: 3em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 검정 화면(B 키) ─────────────────────────────────────────────── */
+
+.stage-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  background: #000; /* 프로젝터를 끈 것과 같은 순흑이라 테마 색을 쓰지 않는다 */
+}
+
+.stage-blackout.on {
+  display: block;
+}
+
+/* ── 방송 키 입력(?host) ─────────────────────────────────────────── */
+
+/* 무대 창에 뜨는 칸이라 글자는 22px 이상, 색은 테마 토큰에서 받는다. 프로젝터에 잇기 전에 노트북 화면에서 넣는다 */
+.stage-keyask {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 6vw;
+  box-sizing: border-box;
+  background: var(--letterbox);
+  color: var(--fg);
+  font: 500 24px/1.45 var(--font-sans);
+}
+
+.stage-keyask label {
+  flex: 1 0 100%;
+  text-align: center;
+  font-weight: 700;
+}
+
+.stage-keyask input {
+  min-width: 0;
+  width: min(480px, 70vw);
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 2px solid var(--fg);
+  border-radius: 8px;
+  background: var(--letterbox);
+  color: var(--fg);
+  font: inherit;
+}
+
+.stage-keyask button {
+  min-height: 56px;
+  padding: 8px 24px;
+  border: 2px solid var(--fg);
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--letterbox);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 누를 수 있다는 표시. 바탕을 바깥색 쪽으로 섞어도 버튼 글자(바깥색)와의 대비가 8.5:1 위로 남는다 */
+@media (hover: hover) {
+  .stage-keyask button:hover {
+    background: color-mix(in srgb, var(--fg) 86%, var(--letterbox));
+  }
+}
+
+.stage-keyask button:active {
+  background: color-mix(in srgb, var(--fg) 72%, var(--letterbox));
+}
+
+.stage-keyask input:focus-visible,
+.stage-keyask button:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+
+.stage-keyask p {
+  flex: 1 0 100%;
+  /* 넓은 무대에서 한 줄이 90자까지 늘어나지 않게 글줄을 40em 으로 좁힌다. max-inline-size 로 좁히면 flex 의
+     한 줄 차지가 깨져 폭 1792px 이상에서 안내문이 버튼 옆으로 올라갔다(2026-10-19). 칸은 한 줄을 다 차지한 채 안쪽 여백으로 좁힌다 */
+  box-sizing: border-box;
+  padding-inline: max(0px, calc((100% - 40em) / 2));
+  margin: 0;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--muted);
+  font-size: 22px;
+}
+
+/* ── 움직임 줄이기 ───────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide.is-current,
+  .rv, .rv-blur, .rv-scale, .rv-left,
+  .fragment,
+  .stage-progress,
+  html, body {
+    transition: none !important;
+  }
+  .rv-blur { filter: none; }
+}
+
+html.mode-export,
+html.mode-export body,
+html.mode-export .slide,
+html.mode-export .rv,
+html.mode-export .rv-blur,
+html.mode-export .rv-scale,
+html.mode-export .rv-left,
+html.mode-export .fragment,
+html.mode-export .stage-progress {
+  transition: none !important;
+}
+
+/* ── 인쇄(브라우저 PDF 저장 = 슬라이드 한 장이 한 쪽, 모든 단계 공개) ── */
+
+@page {
+  size: 1920px 1080px;
+  margin: 0;
+}
+
+@media print {
+  html, body {
+    height: auto;
+    overflow: visible;
+    background: var(--bg);
+  }
+  /* 브라우저 인쇄 대화상자는 배경 그래픽을 끈 채 시작한다. 그대로 저장하면 어두운 장이 흰 바탕에 회색 글자로
+     나왔다(2026-10-19 디자인 검토). export.py 는 print_background 를 켜서 이 차이를 못 봤다 */
+  html, body, .slide, .slide * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .stage-viewport,
+  .stage,
+  .deck {
+    position: static;
+    transform: none;
+    overflow: visible;
+    width: var(--stage-w);
+    height: auto;
+  }
+  /* 인쇄에서는 장의 상태(지금, 지난, 다음)와 무관하게 모두 제자리에 다 보여야 해서 !important 로 닫는다.
+     상태 클래스를 하나씩 열거하던 판은 지난 장의 translateY(-28px)(.slide.is-past, 0,2,0)에 져서, 마지막 장을
+     연 채 인쇄하는 export.py 의 PDF 에 앞 장 전부가 28px 밀려 찍혔다(2026-10-19 발견). 상태 클래스가 늘어도 안전하다 */
+  .slide {
+    position: relative;
+    width: var(--stage-w);
+    height: var(--stage-h);
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    transition: none !important;
+    overflow: hidden;
+  }
+  /* 쪽 나눔은 '둘째 장부터 앞에서 나눈다'로 건다. 모든 장 뒤에서 나누던 판(break-after: page)은 마지막 장 뒤에도 나눠
+     덱 스물셋이 24쪽, 끝에 빈 쪽이 붙었다(2026-12-04, 덱마다 deck.css 로 :last-of-type 을 땜질했다) */
+  .slide ~ .slide {
+    page-break-before: always;
+    break-before: page;
+  }
+  .rv, .rv-blur, .rv-scale, .rv-left, .fragment {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .fragment.out { display: none !important; }
+  .fragment.dim { opacity: 1 !important; }
+  .stage-progress,
+  .stage-overview,
+  .stage-blackout,
+  .stage-keyask,
+  .aud-ui,
+  .aud-cc {
+    display: none !important;
+  }
+}
+
+/* 방송 키 칸의 빈 제출 알림, 화면 읽기 프로그램 전용 한 줄 */
+.stage-keyask .stage-keyask-err:empty { display: none; }
+.stage-keyask .stage-keyask-err { margin: 0; color: var(--fg); font-weight: 700; }
+.stage-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}

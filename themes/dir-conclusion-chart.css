@@ -1,0 +1,61 @@
+/*
+  방향 1.5 결론 제목 차트 (STAGE_REFERENCES.md 1.5, owid-di-us-oil, google-io-2026). 토큰만 덮는다.
+  desc: 흰 바탕에 제목이 결론 문장이다. 강조 계열 하나만 파랑으로 켜고 나머지는 회색으로 물러난다. 데이터 발표, 수업 발표.
+  쓰는 법: 덱의 themes/stage.css 링크 바로 뒤에 이 파일을 건다(tools/new_deck.py --direction conclusion-chart).
+  흰 바탕이 기본이고 data-tone="dark" 장이 어두운 판이다.
+  차트의 문맥선은 --line 을 쓴다. OWID 문맥선 #E0E1E1 은 흰 바탕 1.31:1 이라 무대에서 사라지므로 가져오지 않았다.
+  세리프 제목(Playfair)과 Lato 는 가져오지 않았다. 키트에 선 그래프 유형이 아직 없어 선은 .a-shot 에 SVG 로 넣는다.
+*/
+
+:root {
+  --fs-h2: 56px;
+  --fs-lead: 48px;
+  --fw-lead: 400;         /* 리드 48px 은 10m 하한(40px 아래만 700)에 안 걸린다. OWID 본문처럼 400 */
+  --fs-small: 28px;       /* 10m 문장 하한(2026-11-29 clar, 예전 26px) */
+  --left-line: 120px;
+  --pad-x: var(--left-line);
+  --letterbox: #0B0F13;
+}
+
+/* 장면 층(2026-11-29). 결론 제목은 문장 그대로 중간 크기(예산 하한 76px 근처)로 두고, 끝값 숫자가 눈에 들어오게 한다.
+   Google I/O 2026 차트 장은 제목 56px, 회색 부제 24px, 끝값 48px, 증가율 88px 다(환산). 제목은 예산 하한 76px 아래로 못 내려가 76~90px 로 둔다.
+   편집기 모양 선택 상자(data-sel="editor")는 강조색이 파랑이라 같은 계열에 묻히지 않게 자홍 계열로 바꾼다(강조색과 1.03:1, 바탕과 3.2:1 이상).
+   기본 선택 표시는 강조색을 그대로 쓰므로 --sel-color 가 아니라 편집기 모양 전용 --sel-editor-color 에 건다(2026-11-29) */
+:root {
+  --say-scale: .87;            /* 인라인 88~104px -> 77~90px */
+  --say-weight: 800;           /* OWID 제목은 700(실측)이지만 글꼴이 다르다. 나눔스퀘어 네오 700 은 80px 대에서 보통 굵기처럼 읽혀
+                                  2차 블라인드에서 "제목이 얇다"로 걸렸다. 그래서 800(2026-11-30 type, 예전 700) */
+  --say-cap-scale: .94;        /* 30px -> 28px. 10m 문장 하한(2026-11-29 clar, 예전 .87 은 26px) */
+  --say-label-scale: .93;      /* 26px -> 24px. 라벨 하한(예전 .85 는 22px) */
+  --say-num-scale: 1.4;        /* 64px -> 90px. 증가율 88px 환산 */
+  --say-num-weight: 800;       /* 끝값 숫자도 제목과 같은 까닭으로 800(2026-11-30 type, 예전 700) */
+  --sel-editor-color: #C2255C;
+}
+
+:root,
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #FFFFFF;
+  --fg: #363E40;          /* gapminder 제목색 10.94:1 */
+  --fg-2: #4A5456;        /* 7.80:1 */
+  --muted: #5D5D5D;       /* OWID 본문 회색 6.58:1 */
+  --line: rgba(18, 26, 43, .50);
+  --accent: #2669BA;      /* OWID 강조선 5.51:1 */
+  --accent-ink: #FFFFFF;
+  /* 밝은 바탕의 등불(2026-11-29). 번지는 빛은 흰 바탕에서 얼룩으로 읽혀서, 속이 찬 심지와 옅은 회색 면(강조색 면은 갈색 계열에서 크림으로 읽혀 글자색의 7%로 둔다)과 또렷한 고리로 그린다 */
+  --lamp-bg: radial-gradient(circle closest-side, var(--accent) 0 12.9%, color-mix(in srgb, var(--fg) 7%, transparent) 12.9% 53.5%, var(--accent) 53.5% 54.6%, transparent 54.6%);
+  --beam-bg: linear-gradient(90deg, color-mix(in srgb, var(--accent) 85%, transparent), color-mix(in srgb, var(--accent) 0%, transparent));
+}
+
+.slide[data-tone="dark"],
+.stage[data-tone="dark"] > .stage-progress {
+  --bg: #12161A;
+  --fg: #E9EDF0;
+  --fg-2: #C5CCD2;        /* 11.20:1 */
+  --muted: #9AA5AE;       /* 7.24:1 */
+  --line: rgba(233, 237, 240, .40);
+  --accent: #6FA8E8;      /* 7.31:1 */
+  --accent-ink: #12161A;
+  --lamp-bg: initial;   /* 어두운 장은 번지는 빛 기본값으로 돌아간다 */
+  --beam-bg: initial;
+}

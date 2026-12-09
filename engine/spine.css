@@ -1,0 +1,221 @@
+/*
+  진행 축(spine)과 시대 색(era tint). engine/spine.js 와 짝이다. 계약은 spine.js 머리 주석에 있다.
+  - 자리: 무대 아래, 오른쪽 아래 쪽번호(HUD, 아래 43px + 글자 22px) 위에 놓는다. 축 상자의 아래 끝은 바닥에서 80px 이라
+    HUD 윗변(바닥에서 약 69px)과 10px 넘게 떨어진다. 덱이 --spine-left, --spine-right, --spine-bottom 으로 옮긴다.
+  - 글자: 표식과 축 이름은 28px(1920 기준 라벨 하한), 굵기 700. 색은 테마 토큰만 쓴다(--muted, --fg-2, --line, --accent).
+  - 마커와 지나온 막대는 --spine-color(spine.js 가 지금 장의 강조색, 곧 시대 색으로 둔다).
+  - 내보내기(html.mode-export)와 인쇄에서는 숨긴다. main 에 data-spine-print 가 있으면 보인다(인쇄는 장마다 멈춘 사본).
+*/
+
+.spine {
+  position: absolute;
+  left: var(--spine-left, 120px);
+  right: var(--spine-right, 120px);
+  bottom: var(--spine-bottom, 80px);
+  z-index: 38; /* 전환 덮개(4)보다 위, HUD(40)보다 아래 */
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.3s linear;
+}
+
+.spine.is-off {
+  opacity: 0;
+}
+
+.spine,
+.spine-print {
+  --spine-color: var(--accent);
+  font: var(--spine-font, 700 28px/36px var(--font-sans));
+  letter-spacing: 0;
+  color: var(--spine-label, var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.spine-in {
+  position: relative;
+  width: 100%;
+  height: 36px;
+}
+
+.spine-in.has-labels {
+  height: 80px; /* 표식 줄 36 + 틈 8 + 축 줄 36 */
+}
+
+.spine-labels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 36px;
+  display: none;
+}
+
+.spine-in.has-labels .spine-labels {
+  display: block;
+}
+
+.spine-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.spine.is-readonly .spine-row,
+.spine.is-off .spine-row {
+  pointer-events: none;
+  cursor: default;
+}
+
+.spine-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  color: var(--spine-caption-color, var(--fg-2, var(--fg)));
+}
+
+.spine-axis {
+  position: absolute;
+  top: 17px;
+  height: 2px;
+  background: var(--spine-line, var(--line));
+}
+
+/* 지나온 길. 폭 1px 를 마커 자리까지 늘인다(폭을 바꾸면 매 프레임 배치를 다시 계산한다) */
+.spine-trail {
+  position: absolute;
+  top: 16px;
+  width: 1px;
+  height: 4px;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--spine-color);
+  opacity: 0.55;
+}
+
+.spine-ticks {
+  position: absolute;
+  inset: 0;
+}
+
+/* 장 눈금. 누르는 자리는 24px, 그리는 줄은 3px x 22px(바탕 눈금보다 굵고 길다) */
+.spine-tick {
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 36px;
+  margin-left: -12px;
+}
+
+.spine-tick::before {
+  content: "";
+  position: absolute;
+  left: 10.5px;
+  top: 7px;
+  width: 3px;
+  height: 22px;
+  border-radius: 1.5px;
+  background: var(--spine-tick, var(--muted));
+}
+
+.spine-tick.is-past::before {
+  background: var(--spine-tick-past, var(--fg-2, var(--fg)));
+}
+
+/* 마우스를 얹은 눈금은 글자색으로 밝아진다(누를 수 있다는 표시) */
+.spine-tick:hover::before {
+  background: var(--fg);
+}
+
+/* 바탕 눈금(data-spine-grid). 축 아래로만 짧게, 괘선 색(장 눈금과 헷갈리지 않게) */
+.spine-grid {
+  position: absolute;
+  top: 19px;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  background: var(--spine-line, var(--line));
+  pointer-events: none;
+}
+
+/* 표식 눈금은 축에서 표식 글 쪽으로 길게 오른다 */
+.spine-major {
+  position: absolute;
+  top: -8px;
+  width: 2px;
+  height: 26px;
+  margin-left: -1px;
+  background: var(--spine-major, var(--fg-2, var(--fg)));
+  pointer-events: none;
+}
+
+.spine-mark {
+  position: absolute;
+  bottom: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.spine-mark.at-start { transform: none; }
+.spine-mark.at-end { transform: translateX(-100%); }
+.spine-mark.is-crowded { visibility: hidden; }
+
+.spine-marker {
+  position: absolute;
+  left: -9px;
+  top: 9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--spine-color);
+  /* 바탕색 고리로 눈금과 떼고, 같은 색의 번짐으로 '지금'을 밝힌다(레퍼런스의 글로우 원) */
+  box-shadow: 0 0 0 3px var(--bg), 0 0 16px 2px color-mix(in srgb, var(--spine-color) 60%, transparent);
+  will-change: transform;
+}
+
+/* ── 창과 모드 ── */
+
+html.mode-presenter .spine {
+  display: none;
+}
+
+html.mode-export .spine:not(.is-printable) {
+  display: none;
+}
+
+html.mode-export .spine {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine {
+    transition: none;
+  }
+}
+
+/* 인쇄 사본은 화면에서 늘 숨는다 */
+.spine-print {
+  display: none;
+}
+
+@media print {
+  .spine {
+    display: none !important;
+  }
+  .spine-print {
+    display: block !important;
+    position: absolute;
+    left: var(--spine-left, 120px);
+    right: var(--spine-right, 120px);
+    bottom: var(--spine-bottom, 80px);
+    z-index: 38;
+    pointer-events: none;
+  }
+  .spine-print.is-off {
+    display: none !important;
+  }
+}

@@ -1,0 +1,121 @@
+/*
+  일정 원형 스타일 (vis-plan v1.0, 2026-11-30 PK2-PLAN). vis-plan.js 와 짝이고 vis.css 뒤에 읽는다.
+  - 색은 테마 토큰만(--accent, --fg, --fg-2, --muted, --line, --bg). 항목 색은 vis.css 의 t-accent·t-fg2·t-muted 가 정하는 --tone 이다.
+  - 글 크기 하한 28px. 이름 30px 800(--fg), 날짜 28px 700(--fg-2), 오늘 글 28px 800(--accent). 밝은·어두운 판 모두 바탕 대비 4.5:1 이상
+    (tools/test_vis_plan.py 가 잰다).
+  - 상태는 모양으로 가른다: 지난 것 채움, 앞으로 외곽선, 진행 중은 오늘 선까지 채움, 공백 45도 빗금. 색만으로 가르지 않는다.
+  - 상자·그림자·그라디언트는 쓰지 않는다. 낮춘 글이 필요하면 opacity: var(--vis-dim-text) 만 쓴다(지금은 없다).
+*/
+
+.vis .v-plan-name {
+  font-size: max(28px, var(--vis-label, 30px));
+  font-weight: 800;
+  fill: var(--fg);
+}
+
+.vis .v-plan-date,
+.vis .v-plan-left {
+  font-size: max(28px, var(--vis-small, 28px));
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+  font-variant-numeric: tabular-nums;
+}
+
+/* 덮지 못한 공백 글은 주장의 일부라 본문 글색으로 둔다 */
+.vis .v-plan-left {
+  fill: var(--fg);
+}
+
+.vis .v-plan-lane {
+  font-size: max(28px, var(--vis-small, 28px));
+  font-weight: 800;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis .v-plan-today-text {
+  font-size: max(28px, var(--vis-small, 28px));
+  font-weight: 800;
+  fill: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 오늘 선: 강조색 2px(1920x1080 내보내기로 확인한 값, built.json defaults_verified) */
+.vis .v-plan-today {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* 이름과 표식을 잇는 줄기: 연결선(--muted)보다 한 단 약한 --line */
+.vis .v-plan-stem {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+/* ── 마일스톤 원 ── */
+
+.vis .v-plan-mark {
+  stroke: var(--tone, var(--accent));
+  stroke-width: 4;
+}
+
+.vis .v-plan-mark.is-done,
+.vis .v-plan-mark.is-active {
+  fill: var(--tone, var(--accent));
+}
+
+.vis .v-plan-mark.is-planned {
+  fill: var(--bg);
+}
+
+.vis .v-plan-ring {
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 3;
+}
+
+/* ── 일 막대 ── */
+
+.vis .v-plan-bar.is-done,
+.vis .v-plan-bar.is-cover,
+.vis .v-plan-fill {
+  fill: var(--tone, var(--accent));
+}
+
+.vis .v-plan-bar.is-planned,
+.vis .v-plan-outline {
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 3;
+}
+
+/* 공백 빗금(45도, 간격 14px)과 그 테두리 점선. 빗금 무늬는 그림마다 pattern 하나(vis-plan.js) */
+.vis .v-plan-hatch {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 3;
+}
+
+.vis .v-plan-gapline {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+/* ── 마일스톤 마름모(roadmap) ── */
+
+.vis .v-plan-dia {
+  stroke: var(--tone, var(--accent));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.vis .v-plan-dia.is-done {
+  fill: var(--tone, var(--accent));
+}
+
+.vis .v-plan-dia.is-planned {
+  fill: var(--bg);
+}

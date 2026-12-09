@@ -1,0 +1,47 @@
+/*
+  공유 요소 모핑 스타일 (engine/morph.js 와 짝). 덱 HTML 이 stage.css, scene.css 뒤에 건다.
+  - 움직임 자체는 morph.js 가 Web Animations 로 건다. 여기서는 모핑 동안의 상태 클래스만 정한다.
+  - !important 는 CSS 전환과 장면 변수(--k)에만 쓴다. transform·opacity 에 !important 를 걸면 Web Animations 가 진다(캐스케이드 순서).
+*/
+
+/* morph.js 가 이 파일이 붙었는지 읽는 표식 */
+:root {
+  --morph-css: 1;
+}
+
+/* 모핑하는 두 장의 엔진 기본 넘김(옅어지며 오르기)을 끈다. 떠나는 장은 바로 숨고 들어오는 장은 바로 선다 */
+.slide.morph-instant {
+  transition: none !important;
+}
+
+/* 짝이 된 들어오는 요소: 앞 장에서 건너온 물체라 들어오는 효과를 다시 하지 않는다.
+   장면 효과(data-fx)의 진행 변수를 끝 값으로 고정하고, 무대의 .rv·.fragment CSS 전환을 끈다 */
+.morph-own,
+.morph-own * {
+  transition: none !important;
+}
+
+.morph-own,
+.morph-own [data-fx],
+.morph-own .fx-p,
+.morph-own .fx-i,
+.morph-own .fx-g {
+  --k: 1 !important;
+  --kr: 1 !important;
+  --q: 0 !important;
+}
+
+/* 타자 효과(type)의 숨은 글자와 선 그리기(draw)의 첫 숨김을 끝 모습으로 */
+.morph-own .fx-g,
+.morph-own.fx-g {
+  visibility: visible !important;
+}
+
+.morph-own[data-fx~="draw"]:not(.is-on),
+.morph-own [data-fx~="draw"]:not(.is-on) {
+  opacity: 1;
+}
+
+/* will-change: transform 으로 합성 층을 미리 잡던 규칙은 뺐다(2026-11-29). 움직임이 다 끝났는데 아직 morph-instant 가 남은
+   순간에 잰 끝 화면에서 짝 글자 가장자리가 즉시 그림과 달랐고(scene_runtime_check R1, before-after 레시피, 5~6칸),
+   이 규칙만 빼자 세 번 모두 같았다. transform 모핑은 Web Animations 가 돌 때 스스로 합성 층을 잡는다 */

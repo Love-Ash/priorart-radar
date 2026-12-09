@@ -1,0 +1,147 @@
+/*
+  표 칸 상태 스타일 (matrix.css, 2026-11-30 PK2-MATRIX). matrix.js 와 짝이다. scene.css·craft.css 뒤에 읽는다.
+  - 색은 테마 토큰만 쓴다(--accent, --fg, --fg-2, --bg). 낮춘 글은 var(--vis-dim-text)(vis.css :root, 결정 B3).
+    vis.css 를 싣지 않은 덱을 위해 대체값 .8 을 둔다(vis.css 의 값과 같다).
+  - 칠은 칸 바탕(background-color)과 투명도만 바꾼다. 배치(폭·높이)는 바꾸지 않는다.
+    hit 의 굵게는 font-weight 로 즉시 바뀐다. 숫자 칸은 tabular-nums 라 굵어져도 열 너비가 거의 그대로다(시험 머리말의 실측).
+  - 확인한 기본값(2026-11-30, 1920x1080 내보내기 _pk2_20261130/PK2-MATRIX/_export/ 와 shots/ 를 밝은·어두운 판으로 봤다):
+      --mx-dur  .9s 유지(설계 기본값 port_plan row-staging). 화면 모드에서 0.3초에 칠 58%, 0.45초에 92%, 0.9초에 끝
+                (shots/transition_{dark,light}_hit_{300,450,1000}ms.png). 레시피 예시의 짚는 비트 길이 1.0초 안에 끝나고,
+                런타임 게이트 R1(끝 상태 같음)·R3(깜빡임 최대 2회/초)가 통과한다
+      --mx-tint 12% 유지(설계 기본값). 어두운 판 stage 에서 회색 띠, 밝은 판에서 옅은 황토 띠로 열이 묶여 보이고
+                hit 26% 와 갈린다(_export/05_plan_s2.png, 06_plan-l_s2.png, 07_criteria_s2.png, 08_criteria-l_s2.png)
+      --mx-hit  26%(이 묶음이 정한 값): 어두운·밝은 판 모두 칸이 또렷하고 글 대비 4.5:1 이상(_export/01_pick_s3.png, 02_pick-l_s3.png)
+*/
+
+:root {
+  --mx-dur: .9s;
+  --mx-tint: 12%;
+  --mx-hit: 26%;
+  --mx-pad-x: .55em;
+}
+
+/* 칸 여백: 칠이 글에 붙지 않게. :where 라 작가가 준 padding 이 이긴다 */
+:where(table[data-cells], table[data-best]) :where(td, th) {
+  padding: .22em var(--mx-pad-x, .55em);
+}
+
+/* 기준선에 붙인 표(.anchor-left)는 칸 여백만큼 왼쪽으로 내어 글 왼쪽 끝이 기준선(x=120)에 선다. 칠은 기준선 밖으로 걸린다.
+   여백을 넣은 첫 내보내기에서 글이 140px 에 서서 런타임 게이트 R5 가 FAIL 했다 */
+:where(table.anchor-left[data-cells], table.anchor-left[data-best]) {
+  margin-left: calc(-1 * var(--mx-pad-x, .55em));
+}
+
+table[data-cells] .mx-cell {
+  transition: background-color var(--mx-dur) ease, opacity var(--mx-dur) ease;
+}
+
+table[data-cells] .mx-tint {
+  background-color: color-mix(in srgb, var(--accent) var(--mx-tint), transparent);
+}
+
+table[data-cells] .mx-hit {
+  background-color: color-mix(in srgb, var(--accent) var(--mx-hit), transparent);
+  font-weight: 800;
+}
+
+table[data-cells] .mx-out {
+  opacity: var(--vis-dim-text, .8);
+}
+
+/* 낮춘 칸은 옅은 색을 뺀다(열 띠가 그 행에서 끊긴다). 낮춘 --fg-2 글은 dir-conclusion-chart 맨바탕에서 4.63:1 로 여유가
+   없어, 옅은 색 4% 만 깔아도 4.43:1, 12% 면 4.06:1 로 4.5:1 아래였다(tools/test_matrix.py 대비 시험) */
+table[data-cells] .mx-out.mx-tint {
+  background-color: transparent;
+}
+
+/* craft.js rows 의 칸 잘림(clip-path)은 행이 다 들어온 뒤(.is-in)에도 inset(0) 으로 남아, 소수 좌표의 칸 경계에서
+   칠한 바탕 사이로 1px 틈이 비쳤다(01_pick_s3, 05_plan_s2 첫 내보내기). 칠하는 표에서는 들어온 행의 잘림을 푼다 */
+table[data-cells] .craft-row.is-in > .mx-cell {
+  clip-path: none;
+}
+
+/* 즉시 그림: 내보내기·?still=1·발표자 창(matrix.js 가 .mx-still), html.mode-export, 움직임 줄이기, 인쇄 */
+table[data-cells].mx-still .mx-cell,
+html.mode-export table[data-cells] .mx-cell {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  table[data-cells] .mx-cell { transition: none; }
+}
+
+/* ── 표식 ✓ △ ✕ - ── */
+
+.mx-mark {
+  display: inline-block;
+  min-width: 1em;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.mx-has-text .mx-mark {
+  margin-right: .4em;
+}
+
+.mx-mark-no,
+.mx-mark-na {
+  color: var(--fg-2, var(--fg));
+}
+
+/* 표식이 있는 열은 가운데 맞춤(:where 라 작가의 text-align 이 이긴다) */
+:where(.mx-mark-col) {
+  text-align: center;
+}
+
+/* 화면 읽기용 낱말 */
+.mx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 범례 한 줄: 표 아래, 28px 하한 */
+caption.mx-legend,
+caption .mx-legend {
+  caption-side: bottom;
+  text-align: left;
+  padding-top: .4em;
+  font-weight: 400;
+  color: var(--fg-2, var(--fg));
+}
+
+/* 범례 글은 표 글의 0.8, 28px 하한. 여백(em)은 표 글 크기로 잰 채 두려고 크기는 항목에만 준다 */
+.mx-legend-item {
+  font-size: max(28px, .8em);
+}
+
+caption .mx-legend {
+  display: block;
+}
+
+/* 칸 여백을 넣은 표에서는 범례도 같은 여백에서 시작한다(첫 열 글과 같은 왼쪽 끝) */
+:where(table[data-cells], table[data-best]) > caption.mx-legend {
+  padding-left: var(--mx-pad-x, .55em);
+}
+
+.mx-legend-item + .mx-legend-item {
+  margin-left: 1.2em;
+}
+
+.mx-legend .mx-mark {
+  min-width: 0;
+  margin-right: .3em;
+}
+
+@media print {
+  table[data-cells] .mx-cell { transition: none !important; }
+}

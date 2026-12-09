@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="deck-id" content="priorart-radar-1207">
+  <meta name="theme-color" content="#090807">
+  <meta name="color-scheme" content="dark">
+  <meta name="deck-context" content="class-academic">
+  <title>Prior-Art Radar</title>
+  <!--
+    ── 엔진 기본 포함(2026-11-29, 2026-11-30 PK2-INT c 에서 새 모듈을 더했다). 새 덱은 이 묶음을 지우지 않는다 ──
+    배운 기법이 덱마다 기본으로 들어가게 엔진 파일 전부를 recipes.json base_modules 의 css_order·script_order 순서로 부른다.
+    안 쓰는 모듈은 아무것도 그리지 않는다(그 모듈의 data-vis 이름, data-cells, data-fold, data-fx="strike", pre.code,
+    data-claim, main 의 data-spine, data-scene="flow-*" 가 없으면 화면에 아무것도 더하지 않는다).
+    스타일 순서: stage, kit, scene, transitions, morph, vis, vis-part, vis-compare2, vis-range, vis-plan, vis-map, board, calc,
+    craft, matrix, fold, mark, code, certainty, spine, cols, 그 뒤 테마(../themes/stage.css), 방향 테마, deck.css.
+    스크립트는 body 맨 끝 한 묶음에 있다(순서가 뜻을 가진다. certainty.js 만 stage.js 앞이고, beat.js 는 scene.js 바로 뒤,
+    vis-*.js 는 vis.js 뒤다).
+    어느 장에 무엇을 쓸지는 SCENES.md 의 장면 목적으로 고르고(RECIPES.md 2절), 장마다 data-recipe="id" 를 단다(scene_check S8 이 맞춰 본다).
+  -->
+  <link rel="stylesheet" href="../engine/stage.css">
+  <link rel="stylesheet" href="../engine/kit.css">
+  <link rel="stylesheet" href="../engine/scene.css">
+  <link rel="stylesheet" href="../engine/transitions.css">
+  <link rel="stylesheet" href="../engine/morph.css">
+  <link rel="stylesheet" href="../engine/vis.css">
+  <link rel="stylesheet" href="../engine/vis-part.css">
+  <link rel="stylesheet" href="../engine/vis-compare2.css">
+  <link rel="stylesheet" href="../engine/vis-range.css">
+  <link rel="stylesheet" href="../engine/vis-plan.css">
+  <link rel="stylesheet" href="../engine/vis-map.css">
+  <link rel="stylesheet" href="../engine/board.css">
+  <link rel="stylesheet" href="../engine/calc.css">
+  <link rel="stylesheet" href="../engine/craft.css">
+  <link rel="stylesheet" href="../engine/matrix.css">
+  <link rel="stylesheet" href="../engine/fold.css">
+  <link rel="stylesheet" href="../engine/mark.css">
+  <link rel="stylesheet" href="../engine/code.css">
+  <link rel="stylesheet" href="../engine/certainty.css">
+  <link rel="stylesheet" href="../engine/spine.css">
+  <link rel="stylesheet" href="../engine/cols.css">
+  <link rel="stylesheet" href="../engine/photo.css">
+  <link rel="stylesheet" href="../engine/aes.css">
+  <link rel="stylesheet" href="../themes/stage.css">
+  <link rel="stylesheet" href="../themes/dir-black-accent.css">
+  <link rel="stylesheet" href="deck.css">
+  <style>
+    /* 표지 등불 틀과 기둥(F2). 색은 테마 토큰만 쓴다 */
+    /* 링크한 CSS 가 늦거나 못 읽혀도 한글 줄바꿈과 글꼴 순서는 지킨다(테마가 같은 값을 다시 준다) */
+    html[lang="ko"] body {
+      word-break: keep-all;
+      font-family: "Wanted Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+  </style>
+  <script>
+    // 장면 견본. 장면표(SCENES.md)를 먼저 채우고, 내기 전에 python tools/deck_gate.py 를 돌린다
+    // 리허설: python tools/relay.py --serve . --port 8787   (relay 가 첫 줄에 찍은 방송 키를 무대 창 입력 칸에 넣는다)
+    // 무대 창  http://127.0.0.1:8787/priorart-radar-1207/deck.html?host   (P 발표자 창, A 자동 재생, M 소리)
+    // 청중 링크 http://127.0.0.1:8787/priorart-radar-1207/deck.html?mode=audience
+    window.STAGE_CONFIG = {
+      deckId: "priorart-radar-1207",
+      live: { transport: "supabase", url: "https://cqepvjtdxutjbydzylrc.supabase.co", publishableKey: "sb_publishable_mZMkuh6Q-v6XO0NWzeMvbg_yMGFeSOk", room: "priorart-radar-1207-f2847ab7", audience: 40, budget: 80 },
+      publicUrl: "https://love-ash.github.io/priorart-radar/priorart-radar-1207/deck.html",
+      resizablePresenter: true,
+      captions: { lang: "en-US", show: "ko", fallback: "none", band: true, match: "slide-fragments", followClicks: true }
+    };
+  </script>
+</head>
+<body>
+<!-- 반복해 쓰는 그림은 기호 하나로 둔다 -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs></defs></svg>
+
+<!-- 오른쪽 아래 쪽번호(HUD)를 켠다. 소리는 기본 꺼짐이고 M 으로 켠다 -->
+<main class="deck" data-hud="on" data-context="class-academic">
+
+<section class="slide sc s-story" data-id="story" data-title="A health-tech filing" data-chrome="none" data-recipe="one-sentence" data-page="none"
+    data-claim="A real medical-AI company searched medical patents, but an earlier 3D image manipulation patent blocked its filing"
+    data-metaphor="검은 무대 왼쪽에 흑백으로 누른 환자 모니터의 심장 파형 화면이 서고 그 아래 '의료 특허를 찾았다'. 클릭하면 오른쪽에 초록 와이어프레임 3D 그래픽 장면이 켜지고 '막은 특허는 3D 영상 조작'이 붙는다"
+    data-beats="1.4/3/0.2, 1.2/4">
+    <h2 class="say pa-title sy-title" style="left:120px;top:150px" data-fx="rise" data-at="0.2">Where would you search first?</h2>
+    <div class="sy-img sy-scan" style="left:120px;top:300px" data-fx="fade" data-at="0.5"><img src="img/story_monitor.jpg" alt="A hospital patient monitor showing heart waveforms and blood pressure"></div>
+    <p class="sy-lab" style="left:120px;top:888px" data-fx="fade" data-at="0.9"><b>A medical-AI company</b><span>searched medical patents</span></p>
+    <div class="sy-img sy-wire" style="left:900px;top:420px" data-fx="fade" data-b="1" data-at="0.1"><img src="img/story_wire.jpg" alt="Green wireframe 3D objects, a teapot and spheres, rendered in 3D graphics software"></div>
+    <p class="sy-lab sy-hit" style="left:900px;top:888px" data-fx="fade" data-b="1" data-at="0.6"><b>3D image manipulation</b><span>an earlier patent far from medicine blocked its filing</span></p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.2">A real case. Company name withheld. Images are illustrations.</p>
+    
+  </section>
+
+<section class="slide sc s-title" data-id="title" data-title="Prior-Art Radar" data-chrome="none" data-recipe="cover-title"
+    data-claim="Prior-Art Radar finds the earlier patents that word search misses"
+    data-metaphor="레이더 한 장이 혼자 켜진다: 가운데 점은 내 특허, 안쪽 점은 같은 분야, 가장자리 초록 점은 다른 분야이고 세 이름이 점 옆에 차례로 붙는다"
+    data-beats="2.4/3/0.2, 1.2/4" data-page="none"
+    data-bleed="레이더 캔버스가 장 전체를 덮는다" data-scene="radar" data-radar="cover" data-radar-x="1330" data-radar-y="540" data-radar-r="470">
+    <div class="ti-scope" style="left:830px;top:40px" data-bleed="레이더 원판이 화면 아래 가장자리 가까이 닿는다" data-fx="fade" data-at="0-1.0" data-overlap-why="스코프 사진은 바탕이라 제목과 함께 들어와도 생각은 제목 하나다"><img src="img/cover_scope.png" alt="A real radar scope photograph, toned green"></div>
+    <svg class="ti-dots" style="left:830px;top:40px" width="1000" height="1000" viewBox="830 40 1000 1000" data-fx="fade" data-at="0-1.0" data-overlap-why="점은 스코프 사진과 한 묶음으로 같이 켜지는 레이더 바탕이다" aria-hidden="true"><circle class="s" cx="1456.0" cy="494.4" r="5" opacity="0.46"/><circle class="s" cx="1271.2" cy="589.5" r="5" opacity="0.52"/><circle class="s" cx="1149.7" cy="525.2" r="6" opacity="1"/><circle class="s" cx="1232.5" cy="589.3" r="5" opacity="0.53"/><circle class="s" cx="1148.2" cy="563.8" r="5" opacity="0.55"/><circle class="s" cx="1238.8" cy="555.3" r="5" opacity="0.55"/><circle class="s" cx="1263.8" cy="502.2" r="5" opacity="0.61"/><circle class="s" cx="1258.9" cy="477.1" r="5" opacity="0.63"/><circle class="s" cx="1396.2" cy="464.7" r="5" opacity="0.93"/><circle class="o" cx="1078.4" cy="807.9" r="8" opacity="1"/><circle class="o" cx="1560.0" cy="270.4" r="7" opacity="0.92"/><circle class="o" cx="1717.6" cy="484.3" r="7" opacity="0.46"/><circle class="o" cx="1445.7" cy="154.5" r="7" opacity="0.81"/><circle class="o" cx="1711.1" cy="572.9" r="7" opacity="0.47"/><circle class="o" cx="1219.3" cy="954.9" r="7" opacity="0.50"/><circle class="o" cx="1729.0" cy="625.2" r="7" opacity="0.47"/></svg>
+    <h1 class="pa-title ti-name" style="left:120px;top:336px" data-part="title" data-fx="rise" data-at="0.15">Prior-Art<br>Radar</h1>
+    <p class="ti-promise" style="left:120px;top:656px" data-fx="fade" data-at="0.4">Finds the earlier patents<br>that word search misses</p>
+    <svg class="ti-lab" style="left:780px;top:440px" width="840" height="440" viewBox="780 440 840 440" data-baseline="free" data-fx="fade" data-at="0.9" role="img" aria-label="your patent, your shelf, other shelves"><circle class="ring c" cx="1330" cy="540" r="22"/><circle class="ring s" cx="1149.7" cy="525.2" r="18"/><circle class="ring o" cx="1078.4" cy="807.9" r="20"/></svg>
+    <div class="ti-names" style="left:800px;top:480px" data-baseline="free" data-fx="fade" data-at="1.0"><span class="c" style="left:566px;top:78px">your patent</span><span class="s" style="left:116px;top:34px">your shelf</span><span class="o" style="left:42px;top:317px">other shelves</span></div>
+    <p class="ti-twist" data-baseline="free" style="left:1104px;top:786px" data-fx="fade" data-b="1" data-at="0.2">3D image manipulation<br><span>the patent that blocked it</span></p>
+    <p class="pa-src ti-by" style="left:120px;top:952px" data-part="byline" data-fx="fade" data-at="0.6">Team F · Database Management and Big Data Analysis · December 2026</p>
+    <div class="pa-qr" data-baseline="free" style="left:1640px;top:792px" data-fx="fade" data-at="1.6"><div class="qr" data-qr="audience" data-fg="#0b0b0b" data-bg="#e9ede9"></div><p>Follow on your phone</p></div>
+    
+  </section>
+
+<section class="slide sc s-blind" data-id="blind" data-title="Other shelves" data-chrome="none" data-recipe="photo-panel big-number"
+    data-claim="Word search finds 13-15% of other-field references, yet 46.3% of examiner citations point to other shelves"
+    data-metaphor="오른쪽에 층층이 매달린 서가 사진이 어둠 속으로 녹고, 왼쪽에 회색 13-15%가 먼저 선 뒤 클릭하면 그 아래 초록 46.3%가 크게 들어온다"
+    data-beats="1.6/3/0.2, 1.4/4">
+    <div class="ph ph-panel ph-right" data-bleed="서고 사진 판이 화면 오른쪽 가장자리까지 닿는다" style="width:840px;--ph-pos:50% 50%;--ph-dim:.56;--ph-grade:.22;--ph-fade:64%" data-fx="fade" data-at="0-0.6"><img src="img/stacks_hall.jpg" alt="Library stacks hanging on many levels above a long walkway"></div>
+    <i class="ph-grain"></i>
+    <h2 class="say pa-title bl-title" style="--say-size:64px;left:120px;top:150px" data-fx="rise" data-at="0.4">You can only search<br>for what you can name.</h2>
+    <p class="pa-num bl-a" style="left:114px;top:320px" data-fx="num" data-at="0.8">13-15<small>%</small></p>
+    <p class="bl-la" style="left:120px;top:520px" data-fx="fade" data-at="1.2">of other-field references in word search&#39;s top 100, DAPFAM benchmark</p>
+    <p class="pa-num hi bl-b" style="left:110px;top:592px" data-fx="zoom-num" data-b="1" data-at="0.2">46.3<small>%</small></p>
+    <p class="bl-lb" style="left:120px;top:912px" data-fx="fade" data-b="1" data-at="0.9">of examiner citations point to other shelves, in our G06Q data</p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.5">Prior art: anything made public before your filing. Examiner citation: an earlier patent the examiner cited as relevant.</p>
+    
+  </section>
+
+<section class="slide sc s-cost" data-id="cost" data-title="The cost of finding it late" data-chrome="none" data-recipe="big-number photo-panel"
+    data-claim="Defending one patent at the board through appeal costs $500,000, 200 times a $2,500 prior-art search; Microsoft Word lost $200M to one patent after launch"
+    data-metaphor="왼쪽에 초록 200배와 두 금액 막대(2,500달러는 점 하나, 50만 달러는 긴 막대)가 서고, 클릭하면 오른쪽에 해 질 녘 대법원 사진 판과 $200M, 마이크로소프트 워드 사례가 들어온다"
+    data-beats="1.8/3/0.2, 1.4/4">
+    <h2 class="say pa-title co-title" style="left:120px;top:150px" data-fx="rise" data-at="0.2"><span class="soft">A missed patent</span> can cost</h2>
+    <p class="pa-num hi co-big" style="left:110px;top:256px" data-fx="zoom-num" data-at="0.5">200<small>&times;</small></p>
+    <div class="co-bars" style="left:120px;top:604px" data-baseline="free" data-fx="fade" data-at="0.9">
+      <p class="co-k">Prior-art search</p>
+      <div class="co-row"><i class="co-bar a" data-fx="grow-x" data-at="1.0"></i><b>$2,500</b></div>
+      <p class="co-k">Defending one patent at the board, through appeal</p>
+      <div class="co-row"><i class="co-bar b" data-fx="grow-x" data-at="1.15"></i><b>$500,000</b></div>
+    </div>
+    <div class="ph ph-panel ph-right co-ph" data-bleed="대법원 사진 판이 화면 오른쪽 끝까지 닿는다" style="width:880px;--ph-pos:50% 30%;--ph-dim:.7;--ph-grade:.4;--ph-fade:28%" data-fx="fade" data-b="1" data-at="0-0.6"><img src="img/supreme_court_dusk.jpg" alt="The United States Supreme Court building at dusk, lit from inside"></div>
+    <p class="pa-num hi co-case" data-baseline="free" style="left:1120px;top:600px" data-fx="num" data-b="1" data-at="0.4">$200M</p>
+    <p class="co-case-l" data-baseline="free" style="left:1128px;top:812px" data-fx="fade" data-b="1" data-at="0.8">Microsoft Word, 2009: found after launch.</p>
+    <p class="co-case-s" data-baseline="free" style="left:1128px;top:864px" data-fx="fade" data-b="1" data-at="1.0">Jury damages for one i4i patent, upheld 8 to 0 in 2011.</p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="1" data-at="1.2">AIPLA 2023 medians. Board: US Patent Trial and Appeal Board, where granted patents can be challenged.</p>
+    
+  </section>
+
+<section class="slide sc s-today" data-id="today" data-title="Today's tools" data-chrome="none" data-recipe="cards-row"
+    data-claim="Every prior-art tool starts from what you already know"
+    data-metaphor="도구 넷의 실제 화면이 무대 가로 전체를 채우는 띠로 나란히 서고, 아래에는 이름만 있다. 앰버사이트 화면의 특허 번호 입력칸에 초록 테두리 하나. 클릭 없음"
+    data-beats="1.8/5/0.2">
+    <h2 class="pa-title td-title" style="left:120px;top:150px" data-fx="rise" data-at="0.1"><span class="soft">Every tool starts</span> from what you already know.</h2>
+
+    <div class="td-strip" data-bleed="네 화면이 무대 왼쪽 끝에서 오른쪽 끝까지 띠로 선다" data-baseline="free" style="left:0;top:300px">
+      <figure class="td-shot" data-part="card" data-fx="rise" data-at="0.3" style="--td-z:1.1"><img src="img/tool_gp.jpg" alt="Google Patents results page for a keyword query"></figure>
+      <figure class="td-shot" data-part="card" data-fx="rise" data-at="0.45" style="--td-z:1.1"><img src="img/tool_keywert.jpg" alt="Keywert home page"></figure>
+      <figure class="td-shot" data-part="card" data-fx="rise" data-at="0.6"><img src="img/tool_patsnap.jpg" alt="PatSnap home page"></figure>
+      <figure class="td-shot td-amber" data-part="card" data-fx="rise" data-at="0.75" style="--td-z:1"><img src="img/tool_ambercite.jpg" alt="Ambercite search panel asking for starting patent numbers"><i class="td-mark" data-fx="fade" data-at="1.4" aria-hidden="true"></i></figure>
+    </div>
+
+    <p class="td-names" data-baseline="free" style="left:0;top:836px" data-fx="fade" data-at="1.1"><span>Google Patents</span><span>Keywert</span><span>PatSnap</span><span>Ambercite</span></p>
+    <p class="td-io" data-baseline="free" style="left:0;top:884px" data-fx="fade" data-at="1.3"><span>keywords &rarr; similar patents</span><span>sentence or number &rarr; claim comparison</span><span>product and market &rarr; claim chart</span><span>your patent numbers &rarr; citation-linked patents</span></p>
+    <p class="td-gp" style="left:120px;top:236px" data-fx="fade" data-at="0.3">In our case, Google Patents shows the key patent only in the examiner&#39;s citation list, after grant.</p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.5">Claim: the sentence that defines what a patent protects.</p>
+    
+  </section>
+
+<section class="slide sc s-answer" data-id="answer" data-title="Our answer" data-chrome="none" data-recipe="product-moment"
+    data-claim="Describe your idea and Prior-Art Radar follows what earlier patents cited together"
+    data-metaphor="우리 실제 화면 전체가 흐리고 어둡게 깔리고, 그 위 같은 자리의 입력 칸 한 줄만 선명하게 초점이 맞는다. 결과 목록은 읽히지 않아 뒤의 제품 장에서 처음 보인다"
+    data-beats="1.8/4/0.2" data-enter="focus" data-enter-why="reveal">
+    <h2 class="pa-title an-say" style="left:160px;top:128px" data-baseline="free" data-fx="rise" data-at="0.1"><span class="soft">Describe your idea.</span><br>We follow what earlier patents <em>cited together</em>.</h2>
+    <figure class="an-back" style="left:200px;top:300px" data-baseline="free" data-fx="fade" data-at="0.3-0.9" aria-hidden="true"><img src="img/our_screen.jpg" alt="" aria-hidden="true"></figure>
+    <figure class="an-shot" style="left:200px;top:355px" data-baseline="free" data-fx="fade" data-at="0.6-1.1">
+      <div class="an-glass" data-fx="sheen" data-at="0.7-1.6"><img src="img/our_input.jpg" alt="Prior-Art Radar search box: the invention summary of a Splunk application typed in plain words, with a Search button"></div>
+    </figure>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.2">Co-citation: two patents listed together on the same reference list.</p>
+    
+  </section>
+
+<section class="slide sc s-shop s-how" data-id="how" data-title="How it works" data-chrome="none" data-recipe="photo-two-panels hand-diagram"
+    data-claim="Search for a jacket finds more jackets; what people bought together finds the shoes. Patents cited together on reference lists work the same way"
+    data-metaphor="재킷 행거와 쇼윈도 사진 두 판이 먼저 서고, 클릭하면 사진이 물러나며 영수증 같은 인용 목록 두 장(A~D)이 들어온다. 둘째 클릭에 A와 B를 괄호로 묶어 2×, 셋째 클릭에 B를 초록으로 짚는다"
+    data-beats="1.4/4/0.2, 1.0/3, 1.2/3, 1.2/4">
+    <h2 class="say pa-title sh-title" data-out="1" style="left:120px;top:150px" data-fx="rise" data-at="0.2">Bought together finds what you never typed.</h2>
+    <div class="aes-pnl sh-pnl" data-out="1" data-bleed="판 밖으로 넘친 사진은 판이 자른다" style="left:120px;top:296px;width:816px;height:600px;--pnl-pos:50% 50%;--pnl-dim:.86" data-fx="fade" data-at="0.4"><img src="img/shop_jackets.jpg" alt="A long rail of men's jackets in greys and blues, one after another"></div>
+    <div class="aes-pnl sh-pnl" data-out="1" data-bleed="판 밖으로 넘친 사진은 판이 자른다" style="left:984px;top:296px;width:816px;height:600px;--pnl-pos:50% 50%;--pnl-dim:.95" data-fx="fade" data-at="2.2"><img src="img/shop_window.jpg" alt="A shop window: a mannequin in a field jacket, jeans and sneakers, with brown boots on a small stand"></div>
+    <i class="sh-mark" data-out="1" style="left:1230px;top:627px;width:114px;height:90px" data-baseline="free" data-fx="fade" data-at="2.8" aria-hidden="true"><b></b></i>
+    <p class="say-cap sh-cap" data-out="1" style="left:120px;top:936px" data-fx="fade" data-at="0.9">Search &lsquo;jacket&rsquo;: more jackets.</p>
+    <p class="say-cap sh-cap" data-out="1" style="left:984px;top:936px" data-baseline="free" data-fx="fade" data-at="2.6">Bought together: <span class="hi">the shoes.</span></p>
+
+    <h2 class="pa-title rc-title" style="left:120px;top:96px" data-fx="rise" data-b="1"><span class="soft">Reference lists are receipts:</span><br>what is cited together belongs together</h2>
+
+    <div class="how-receipts" style="left:120px;top:350px;width:820px;height:456px" data-fx="fade spot" data-b="1" data-spot="2:.ab; 3:all" aria-label="Two made-up reference lists: A, B, C and A, D, B">
+      <div class="rc" style="left:0;top:0">
+        <table class="rc-t"><thead><tr><th colspan="2"><span class="rc-k">References cited</span><span class="rc-h">patent 1</span></th></tr></thead><tbody><tr class="ab" data-spot-item><td class="k">A</td><td><i style="width:150px"></i></td></tr><tr class="ab" data-spot-item><td class="k">B</td><td><i style="width:186px"></i></td></tr><tr data-spot-item><td class="k">C</td><td><i style="width:122px"></i></td></tr></tbody></table>
+        <svg class="rc-br" style="top:169px" width="28" height="100" viewBox="0 0 28 100" aria-hidden="true"><path data-fx="draw" data-b="2" data-at="0.15-0.55" d="M4 2 H22 V98 H4"/></svg>
+        <svg class="rc-tear" width="380" height="16" viewBox="0 0 380 16" aria-hidden="true"><path d="M0 1 L10 15 L20 1 L30 15 L40 1 L50 15 L60 1 L70 15 L80 1 L90 15 L100 1 L110 15 L120 1 L130 15 L140 1 L150 15 L160 1 L170 15 L180 1 L190 15 L200 1 L210 15 L220 1 L230 15 L240 1 L250 15 L260 1 L270 15 L280 1 L290 15 L300 1 L310 15 L320 1 L330 15 L340 1 L350 15 L360 1 L370 15 L380 1"/></svg>
+      </div>
+      <div class="rc" style="left:440px;top:0">
+        <table class="rc-t"><thead><tr><th colspan="2"><span class="rc-k">References cited</span><span class="rc-h">patent 2</span></th></tr></thead><tbody><tr class="ab" data-spot-item><td class="k">A</td><td><i style="width:150px"></i></td></tr><tr data-spot-item><td class="k">D</td><td><i style="width:136px"></i></td></tr><tr class="ab" data-spot-item><td class="k">B</td><td><i style="width:186px"></i></td></tr></tbody></table>
+        <svg class="rc-br" style="top:169px" width="28" height="196" viewBox="0 0 28 196" aria-hidden="true"><path data-fx="draw" data-b="2" data-at="0.15-0.55" d="M4 2 H22 V194 H4"/></svg>
+        <svg class="rc-tear" width="380" height="16" viewBox="0 0 380 16" aria-hidden="true"><path d="M0 1 L10 15 L20 1 L30 15 L40 1 L50 15 L60 1 L70 15 L80 1 L90 15 L100 1 L110 15 L120 1 L130 15 L140 1 L150 15 L160 1 L170 15 L180 1 L190 15 L200 1 L210 15 L220 1 L230 15 L240 1 L250 15 L260 1 L270 15 L280 1 L290 15 L300 1 L310 15 L320 1 L330 15 L340 1 L350 15 L360 1 L370 15 L380 1"/></svg>
+      </div>
+    </div>
+
+    <svg class="how-link" style="left:1020px;top:448px" width="800" height="260" viewBox="0 0 800 260" aria-hidden="true">
+      <circle class="nd" cx="70" cy="130" r="64" data-fx="fade" data-b="1" data-at="0.55"/><circle class="nd b" cx="670" cy="130" r="64" data-fx="fade" data-b="1" data-at="0.55"/><text class="nl" x="70" y="151" data-fx="fade" data-b="1" data-at="0.9">A</text><text class="nl b" x="670" y="151" data-fx="fade" data-b="1" data-at="0.9">B</text>
+      <path class="ln" d="M134 130 H606" data-fx="draw" data-b="2" data-at="0.6-1.0"/>
+      <circle class="nd hi" cx="670" cy="130" r="64" data-fx="fade" data-b="3" data-at="0.25"/>
+    </svg>
+    <p class="pa-num how-two" style="left:1250px;top:374px;width:240px" data-fx="num" data-b="2" data-at="0.85">2<small>×</small></p>
+    <p class="how-ct" style="left:1150px;top:602px;width:440px" data-fx="num-label" data-b="2" data-at="1.05">cited together</p>
+    <p class="how-cap" style="left:960px;top:668px;width:260px" data-fx="rise" data-b="3">your search finds</p>
+    <p class="how-cap b" style="left:1570px;top:668px;width:240px" data-fx="rise" data-b="3" data-at="0.6">we also show</p>
+
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="1" data-at="0.05">Illustration with made-up patents A to D. Reference list: earlier patents a patent cites, added by the applicant or the examiner.</p>
+    
+  </section>
+
+<section class="slide sc s-product" data-id="case" data-title="The product, one real case" data-chrome="none" data-recipe="product-moment"
+    data-claim="Pressing Cited together adds a Varonis patent that US 10,877,963 cited with your #1 and #2; the examiner cited it"
+    data-metaphor="검은 무대에 어두운 제품 창 하나가 크게 놓인다. 왼쪽에 단어 검색 세 줄, 오른쪽에 함께 인용 버튼 하나. 버튼을 누르면 Varonis 한 줄이 열리고 선이 왼쪽 1, 2번으로 이어지며 심사관 인용 표시가 찍힌다"
+    data-beats="1.2/3/0.2, 2.0/3, 1.4/4">
+    <h2 class="pa-title" style="left:120px;top:150px" data-fx="rise" data-out="2">One button opens what the words missed.</h2>
+
+    <div class="pr-win" data-out="2" role="group" style="left:120px;top:288px;width:1680px;height:712px" data-baseline="free" data-fx="fade" data-at="0.35" aria-label="Prior-Art Radar search screen replaying the saved result for US 12,360,991">
+      <div class="pr-top">
+        <i></i><i></i><i></i>
+        <span class="pr-url">prior-art-radar / search</span>
+        <em class="pr-tag">Case replay, saved output from our database</em>
+        <span class="pr-qt">Event data shown as a table; selecting cells adds search commands.</span>
+        <span class="pr-qm">Splunk, US 12,360,991</span>
+      </div>
+
+      <table class="pr-tab">
+        <thead><tr><th class="rk" aria-label="Rank"></th><th>Word search <b>10</b></th></tr></thead>
+        <tbody>
+          <tr><td class="rk">1</td><td class="t">Column-based table manipulation of event data</td></tr>
+          <tr><td class="rk">2</td><td class="t">Text-based table manipulation of event data</td></tr>
+          <tr><td class="rk">3</td><td class="t">Statistics value chart interface, row mode drill down</td></tr>
+          <tr class="more"><td class="rk"></td><td class="t">+7 more</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pr-rule" aria-hidden="true"></div>
+      <div class="pr-slot" aria-hidden="true"></div>
+      <button type="button" class="pr-btn" data-fx="press" data-b="1" data-at="0-0.5" data-ease="lin" data-press-turn="0" tabindex="-1">Cited together</button>
+
+      <p class="pr-hit" data-fx="rise" data-b="1" data-at="0.45"><span class="t">Ascertaining data access permission of groups of users to groups of data elements</span><span class="who">Varonis, granted 2017, US 9,641,334</span></p>
+      <p class="pr-why" data-fx="fade" data-b="1" data-at="1.25">Cited with your <b>#1</b> and <b>#2</b> by US 10,877,963, 2020</p>
+      <p class="pr-stamp" data-fx="rise" data-b="1" data-at="1.6"><span class="ok">&#x2713;</span> Examiner cited it</p>
+
+      <!-- deslop-ignore: connector lines tying the Varonis row to word results 1 and 2, not an icon -->
+      <svg class="pr-link" width="1678" height="710" viewBox="0 0 1678 710" aria-hidden="true">
+        <path data-fx="draw" data-b="1" data-at="0.8-1.25" d="M920 432 C 872 432, 872 388, 824 388"/>
+        <path data-fx="draw" data-b="1" data-at="0.8-1.25" d="M920 432 C 872 432, 872 476, 824 476"/>
+        <circle cx="824" cy="388" r="6" data-fx="fade" data-b="1" data-at="0.85"/><circle cx="824" cy="476" r="6" data-fx="fade" data-b="1" data-at="0.85"/><circle cx="920" cy="432" r="6" data-fx="fade" data-b="1" data-at="0.8"/>
+      </svg>
+    </div>
+    <h2 class="pa-title cs-rc-title" style="left:120px;top:150px" data-fx="rise" data-b="2"><span class="soft">Why it shows up:</span> one 2020 reference list names all three.</h2>
+    <div class="rc-paper" style="left:120px;top:340px" data-baseline="free" data-fx="fade" data-b="2" data-at="0.2">
+      <img src="img/ref_focus.png" alt="Page 2 of US 10,877,963, References Cited: three lines in focus, the rest blurred">
+      <i class="rc-mark w" style="top:304px" data-fx="mask-up" data-b="2" data-at="0.6"></i>
+      <i class="rc-mark w" style="top:337px" data-fx="mask-up" data-b="2" data-at="0.6"></i>
+      <i class="rc-mark g" style="top:113px" data-fx="mask-up" data-b="2" data-at="0.9"></i>
+    </div>
+    <ol class="rc-steps" style="left:1110px;top:356px" data-baseline="free">
+      <li data-fx="rise" data-b="2" data-at="0.6"><b>9,977,803</b> and <b>10,013,454</b><br><small>your keyword #1 and #2</small></li>
+      <li data-fx="rise" data-b="2" data-at="0.9"><b class="hi">9,641,334</b><br><small>the Varonis patent, on the same list</small></li>
+      <li data-fx="rise" data-b="2" data-at="1.2">Public in 2020<br><small>two years before the Splunk filing (Dec 2022)</small></li>
+    </ol>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="2" data-at="1.0">US 10,877,963 B2, granted Dec 29, 2020, page 2, References Cited. Actual print; other lines blurred for the screen.</p>
+    
+  </section>
+
+<section class="slide sc s-data s-erd" data-id="database" data-title="The database" data-chrome="none" data-recipe="hand-diagram"
+    data-claim="Six source tables around one citation hub, plus 6 derived tables in MySQL; co-citation is a self-join of citation"
+    data-metaphor="흐린 152M 인용 행이 후보 풀을 지나 초록 12 테이블에 닿고, 클릭하면 흐름이 물러나며 patent 를 가운데 둔 ERD 가 그려진 뒤 인용 테이블의 다대다 두 선과 셀프 조인 고리가 초록으로 남는다"
+    data-beats="1.8/4/0.2, 3.2/4">
+
+    <div class="ph ph-atmo" data-bleed="공기 사진은 화면 전체에 아주 흐리게 깔린다" style="--atmo-dim:.16;--ph-grade:.6"><img src="img/data_atmo.jpg" alt="" aria-hidden="true"></div>
+    <h2 class="pa-title dt-title" data-out="1" style="left:120px;top:150px" data-fx="rise" data-at="0">Public patent data, rebuilt as our own database.</h2>
+    <p class="dt-col dt-a" data-out="1" style="left:120px;top:501px" data-fx="rise" data-at="0.2"><span class="pa-num dt-n">152<small>M</small></span><span class="dt-l">citation rows</span><span class="dt-d">PatentsView, 23 GB</span></p>
+    <svg class="dt-flow" data-out="1" style="left:560px;top:500px" width="920" height="180" viewBox="0 0 920 180" aria-hidden="true">
+      <path class="dt-fan" data-out="1" data-fx="draw" data-at="0.4-0.9" d="M0 20 C190 20 250 90 392 90 M0 37.5 C190 37.5 250 90 392 90 M0 55 C190 55 250 90 392 90 M0 72.5 C190 72.5 250 90 392 90 M0 90 C190 90 250 90 392 90 M0 107.5 C190 107.5 250 90 392 90 M0 125 C190 125 250 90 392 90 M0 142.5 C190 142.5 250 90 392 90 M0 160 C190 160 250 90 392 90"/>
+      <circle class="dt-node" data-out="1" data-fx="draw" data-at="0.85-1.0" cx="400" cy="90" r="8"/>
+      <path class="dt-out" data-out="1" data-fx="draw" data-at="0.95-1.2" d="M408 90 H876 M864 82 L876 90 L864 98"/>
+    </svg>
+    <p class="dt-col dt-b" data-out="1" style="left:760px;top:708px;width:400px" data-baseline="free" data-fx="fade" data-at="0.9"><span class="dt-l">candidate pool</span><span class="dt-d">DuckDB, BM25</span></p>
+    <p class="dt-col dt-c" data-out="1" style="left:1480px;top:422px" data-baseline="free" data-fx="fade" data-at="1.15"><span class="pa-num hi dt-n" data-fx="num" data-at="1.15">12</span><span class="dt-l">tables in MySQL</span><span class="dt-d">6 source, 6 derived</span></p>
+
+
+    <h2 class="pa-title" style="left:120px;top:150px" data-b="1" data-fx="rise"><span class="soft">Six source tables, one hub:</span> patents cite patents.</h2>
+    <svg class="erd" data-bleed="ERD 가 장 전체 좌표계를 쓴다" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"
+      role="img" aria-label="ERD of six PatentsView tables around patent, keys only. patent_abstract: zero or one per patent. cpc_current: zero to many per patent. application: zero or one per patent. us_rel_doc: zero to many per patent. us_patent_citation: each patent cites many and is cited by many, so citation links patent to patent, many to many. Co-citation is a self-join of us_patent_citation on patent_id."
+      data-overlap-why="ERD 한 장이 한 생각으로 그려진다: 테이블 외곽이 다 그려질 무렵 이름과 키가 따라 들어온다">
+
+      <!-- other links: grey, crow's foot marks -->
+      <g class="links">
+        <g data-b="1" data-fx="draw" data-at="0.65-1.2">
+          <path class="lk" d="M500 397H720M512 385V409M698 385V409M708 385V409"/><circle class="ring" cx="532" cy="397" r="7"/>
+          <path class="lk" d="M1200 397H1420M1212 385V409M1222 385V409M1398 397L1420 385M1398 397L1420 397M1398 397L1420 409"/><circle class="ring" cx="1386" cy="397" r="7"/>
+        </g>
+        <g data-b="1" data-fx="draw" data-at="0.8-1.35">
+          <path class="lk" d="M800 434V540H310V640M788 446H812M788 456H812M298 628H322"/><circle class="ring" cx="310" cy="608" r="7"/>
+          <path class="lk" d="M1120 434V540H1610V640M1108 446H1132M1108 456H1132M1610 618L1598 640M1610 618L1610 640M1610 618L1622 640"/><circle class="ring" cx="1610" cy="606" r="7"/>
+        </g>
+      </g>
+
+      <!-- peer tables -->
+      <g class="tb">
+        <rect data-b="1" data-fx="draw" data-at="0.55-1.1" x="120" y="296" width="380" height="138"/>
+        <g data-b="1" data-fx="fade" data-at="1.0">
+          <line class="hd" x1="120" y1="360" x2="500" y2="360"/>
+          <text class="tn" x="144" y="340">patent_abstract</text>
+          <text class="tg" x="144" y="406">PK FK</text><text class="pk" x="240" y="407">patent_id</text>
+        </g>
+      </g>
+      <g class="tb">
+        <rect data-b="1" data-fx="draw" data-at="0.6-1.15" x="1420" y="296" width="380" height="188"/>
+        <g data-b="1" data-fx="fade" data-at="1.05">
+          <line class="hd" x1="1420" y1="360" x2="1800" y2="360"/>
+          <text class="tn" x="1444" y="340">cpc_current</text>
+          <text class="tg" x="1444" y="406">PK FK</text><text class="pk" x="1540" y="407">patent_id</text>
+          <text class="tg" x="1444" y="456">PK</text><text class="pk" x="1540" y="457">cpc_sequence</text>
+        </g>
+      </g>
+      <g class="tb">
+        <rect data-b="1" data-fx="draw" data-at="0.7-1.25" x="120" y="640" width="380" height="138"/>
+        <g data-b="1" data-fx="fade" data-at="1.15">
+          <line class="hd" x1="120" y1="704" x2="500" y2="704"/>
+          <text class="tn" x="144" y="684">application</text>
+          <text class="tg" x="144" y="750">PK FK</text><text class="pk" x="240" y="751">patent_id</text>
+        </g>
+      </g>
+      <g class="tb">
+        <rect data-b="1" data-fx="draw" data-at="0.75-1.3" x="1420" y="640" width="380" height="188"/>
+        <g data-b="1" data-fx="fade" data-at="1.2">
+          <line class="hd" x1="1420" y1="704" x2="1800" y2="704"/>
+          <text class="tn" x="1444" y="684">us_rel_doc</text>
+          <text class="tg" x="1444" y="750">PK FK</text><text class="pk" x="1540" y="751">patent_id</text>
+          <text class="tg" x="1444" y="800">PK</text><text class="pk" x="1540" y="801">sequence</text>
+        </g>
+      </g>
+
+      <!-- hub: patent, same width and center as the citation table below -->
+      <g class="tb hub hot">
+        <rect data-b="1" data-fx="draw" data-at="0.22-0.75" x="720" y="296" width="480" height="138"/>
+        <g data-b="1" data-fx="fade" data-at="0.6">
+          <line class="hd" x1="720" y1="360" x2="1200" y2="360"/>
+          <text class="tn" x="744" y="340">patent</text>
+          <text class="tg" x="744" y="406">PK</text><text class="pk" x="840" y="407">patent_id</text>
+        </g>
+      </g>
+
+      <!-- citation: the many-to-many link table -->
+      <g class="tb hot">
+        <rect data-b="1" data-fx="draw" data-at="0.85-1.4" x="720" y="640" width="480" height="238"/>
+        <g data-b="1" data-fx="fade" data-at="1.25">
+          <line class="hd" x1="720" y1="704" x2="1200" y2="704"/>
+          <text class="tn" x="744" y="684">us_patent_citation</text>
+          <text class="tg" x="744" y="750">PK FK</text><text class="pk" x="840" y="751">patent_id</text>
+          <text class="tg" x="744" y="800">PK</text><text class="pk" x="840" y="801">citation_sequence</text>
+          <text class="tg" x="744" y="850">FK</text><text class="col" x="840" y="851">citation_patent_id</text>
+        </g>
+      </g>
+
+      <!-- the two keys into patent: grey in beat 0, accent in beat 1 -->
+      <g class="mn hot">
+        <g data-b="1" data-fx="draw" data-at="0.95-1.5">
+          <path class="lk" d="M900 434V640M888 446H912M888 456H912M900 618L888 640M900 618L900 640M900 618L912 640"/><circle class="ring" cx="900" cy="606" r="7"/>
+          <path class="lk" d="M1020 434V640M1008 446H1032M1008 456H1032M1020 618L1008 640M1020 618L1020 640M1020 618L1032 640"/><circle class="ring" cx="1020" cy="606" r="7"/>
+        </g>
+        <g data-b="1" data-fx="fade" data-at="1.4">
+          <text class="rl" x="884" y="596" text-anchor="end">cites</text>
+          <text class="rl" x="1036" y="596">cited by</text>
+        </g>
+        <g data-fx="draw" data-b="1" data-at="1.9-2.45">
+          <path class="lk hi" d="M900 434V640M888 446H912M888 456H912M900 618L888 640M900 618L900 640M900 618L912 640"/><circle class="ring hi" cx="900" cy="606" r="7"/>
+          <path class="lk hi" d="M1020 434V640M1008 446H1032M1008 456H1032M1020 618L1008 640M1020 618L1020 640M1020 618L1032 640"/><circle class="ring hi" cx="1020" cy="606" r="7"/>
+          <rect class="hi-box" x="720" y="640" width="480" height="238"/>
+        </g>
+        <g data-fx="draw" data-b="1" data-at="2.25-2.75">
+          <path class="lk hi" d="M1200 712C1352 664 1352 820 1200 772"/>
+        </g>
+        <g data-fx="fade" data-b="1" data-at="2.6">
+          <text class="rl hi" x="1216" y="826">on patent_id</text>
+        </g>
+      </g>
+    </svg>
+    <p class="pa-label erd-tag" data-baseline="free" style="left:1420px;top:960px" data-b="1" data-fx="fade" data-at="1.5">+6 derived tables in MySQL</p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.4" data-out="1">BM25: a standard word-matching ranking formula.</p>
+    <p class="erd-line" data-baseline="free" style="left:480px;top:912px;width:960px" data-fx="rise" data-b="1" data-at="2.35">Co-citation is a <em>self-join</em> of citation.</p>
+    
+  </section>
+
+<section class="slide sc s-sql" data-id="sql" data-title="Q3 co-citation" data-chrome="none" data-recipe="code-focus"
+    data-claim="Q3 counts the reference lists where both patents appear; for Varonis, 9,641,334, the score is 1.447"
+    data-metaphor="실제 Q3 SQL 열네 줄이 왼쪽에 크게 놓이고 점수를 내는 한 줄만 초록이다. 클릭하면 오른쪽에 그 줄이 낸 결과, Varonis 9641334 의 점수 1.447 이 크게 뜬다"
+    data-beats="1.6/4/0.2, 1.2/4">
+    <h2 class="pa-title sq-title" style="left:120px;top:150px" data-fx="rise">Q3 counts the reference lists where both patents appear.</h2>
+    <pre class="code sq-code" role="group" aria-label="Q3 co-citation SQL, shortened" style="left:120px;top:296px" data-lines="0:8,12; 1:all" data-fx="fade" data-at="0.35"><code><span class="k">WITH</span> seed <span class="k">AS</span> <span class="p">(...),</span>          <span class="c">-- top word-search results</span>
+sh <span class="k">AS</span> <span class="p">(</span>                      <span class="c">-- earlier patents citing a seed</span>
+  <span class="k">SELECT</span> a<span class="p">.</span>item_id <span class="k">AS</span> s<span class="p">,</span> a<span class="p">.</span>h_id
+  <span class="k">FROM</span> seed <span class="k">JOIN</span> h_all a <span class="k">ON</span> a<span class="p">.</span>item_id <span class="p">=</span> seed<span class="p">.</span>s
+  <span class="k">WHERE</span> a<span class="p">.</span>h_date <span class="p">&lt;</span> qdate     <span class="c">-- known before filing</span>
+    <span class="k">AND</span> <span class="k">NOT</span> <span class="k">EXISTS</span> <span class="p">(...)),</span>   <span class="c">-- same family never counts</span>
+pr <span class="k">AS</span> <span class="p">(</span>                      <span class="c">-- co: earlier patents citing both</span>
+  <span class="k">SELECT</span> sh<span class="p">.</span>s<span class="p">,</span> b<span class="p">.</span>item_id <span class="k">AS</span> x<span class="p">,</span> <span class="f">COUNT</span><span class="p">(*)</span> <span class="k">AS</span> co
+  <span class="k">FROM</span> sh <span class="k">JOIN</span> h_all b <span class="k">ON</span> b<span class="p">.</span>h_id <span class="p">=</span> sh<span class="p">.</span>h_id
+                      <span class="k">AND</span> b<span class="p">.</span>item_id <span class="p">&lt;&gt;</span> sh<span class="p">.</span>s
+  <span class="k">GROUP</span> <span class="k">BY</span> sh<span class="p">.</span>s<span class="p">,</span> b<span class="p">.</span>item_id<span class="p">)</span>
+<span class="hl-on"><span class="k">SELECT</span> pr<span class="p">.</span>x<span class="p">,</span> <span class="f">SUM</span><span class="p">(</span>pr<span class="p">.</span>co <span class="p">/</span> <span class="f">SQRT</span><span class="p">(</span>ns<span class="p">.</span>n <span class="p">*</span> nx<span class="p">.</span>n<span class="p">))</span> <span class="k">AS</span> score</span>
+<span class="k">FROM</span> pr <span class="k">JOIN</span> ns <span class="k">ON</span> ns<span class="p">.</span>s <span class="p">=</span> pr<span class="p">.</span>s <span class="k">JOIN</span> nx <span class="k">ON</span> nx<span class="p">.</span>item_id <span class="p">=</span> pr<span class="p">.</span>x
+<span class="k">GROUP</span> <span class="k">BY</span> pr<span class="p">.</span>x <span class="k">HAVING</span> <span class="f">SUM</span><span class="p">(</span>pr<span class="p">.</span>co<span class="p">)</span> <span class="p">&gt;=</span> min_co<span class="p">;</span></code></pre>
+    <p class="sq-x" style="left:1312px;top:332px" data-fx="fade" data-b="1" data-at="0.3" data-baseline="free"><span class="k">x =</span>9,641,334</p>
+    <p class="pa-num hi sq-big" style="left:1300px;top:388px" data-fx="num" data-b="1" data-at="0" data-baseline="free">1.447</p>
+    <p class="sq-l" style="left:1312px;top:604px" data-fx="fade" data-b="1" data-at="0.55" data-baseline="free">Varonis score, Splunk case</p>
+    <p class="sq-s" style="left:1312px;top:656px" data-fx="fade" data-b="1" data-at="0.75" data-baseline="free">One earlier patent links it to two seeds.</p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.0">Seed: a top keyword result. Score = co &divide; &radic;(seed citations &times; candidate citations). Excerpt of procedure cocite_top.</p>
+    
+  </section>
+
+<section class="slide sc s-test" data-id="test" data-title="How we test" data-chrome="none" data-recipe="photo-panel big-number"
+    data-claim="1,645 searches graded like an exam, with a time rule and a family rule fixed before the run"
+    data-metaphor="왼쪽 판에 특허 서류 더미를 검토하는 옛 특허청 사무원들의 실사진이 오른쪽으로 녹아들고, 오른쪽에 제목과 1,645 하나, 채점 방식 두 줄이 선다"
+    data-beats="2.0/4/0.2, 1.4/4">
+    <div class="ph ph-panel ph-left" data-bleed="사무원 사진 판이 화면 왼쪽 가장자리까지 닿는다" style="width:1000px;--ph-pos:38% 50%;--ph-dim:.62;--ph-sat:0;--ph-con:1.08;--ph-fade:62%" data-fx="fade" data-at="0-0.6"><img src="img/patent_clerks.jpg" alt="Clerks checking stacks of patents at a long table"></div>
+    <h2 class="say pa-title ts-title" data-baseline="free" style="left:1040px;top:150px" data-fx="rise" data-at="0.25">We grade it<br>like an exam.</h2>
+    <p class="pa-num hi ts-big" data-baseline="free" style="left:1028px;top:368px" data-fx="num" data-at="0.6">1,645</p>
+    <p class="ts-key" data-baseline="free" style="left:1040px;top:712px" data-fx="fade" data-at="1.2">patents granted in 2025, each one a question</p>
+    <p class="ts-sub" data-baseline="free" style="left:1040px;top:768px" data-fx="fade" data-at="1.5" data-out="1">Answers hidden, top ten counted.</p>
+    <p class="ts-k2" data-baseline="free" style="left:1040px;top:840px" data-fx="fade" data-at="1.8" data-out="1"><b>Strict key</b> examiner citations only<br><b>Broad key</b> every citation, the applicant&#39;s too</p>
+    <p class="ts-rules" data-baseline="free" style="left:1040px;top:776px" data-fx="fade" data-b="1" data-at="0.3"><b>Time</b> only patents granted before the filing date<br><b>Family</b> related filings from one invention left out</p>
+    <p class="ts-sub" data-baseline="free" style="left:1040px;top:892px" data-fx="fade" data-b="1" data-at="0.8">Both tested on hand-made trap data.<br>Every setting fixed before the run.</p>
+    <p class="pa-src" style="left:1040px;top:1000px" data-baseline="free" data-fx="fade" data-at="2.0">Family: filings from one invention. Hit@10: an answer in the top 10.</p>
+    
+  </section>
+
+<section class="slide sc s-results" data-id="results" data-title="Test results" data-chrome="none" data-recipe="big-number"
+    data-claim="On the strict key co-citation adds no gain in two samples; on the broad key other-shelf finds go from 78 to 114, p = 0.006, while your shelf drops from 219 to 192"
+    data-metaphor="왼쪽 칸은 엄격 기준: 흐린 No gain 과 두 표본의 Hit@10 한 줄. 클릭하면 가는 세로선 오른쪽에 넓은 기준 78 에서 초록 114, +46% 와 p 0.006, 그 아래 내 서가 219 에서 192 가 들어온다"
+    data-beats="1.6/4/0.2, 1.6/4">
+    <h2 class="say pa-title rs-title" style="left:120px;top:150px" data-fx="rise" data-at="0.1"><span class="soft">Strict key: no gain.</span> Broad key: 46% more.</h2>
+
+    <p class="rs-k" style="left:120px;top:320px" data-fx="fade" data-at="0.3">Strict key: examiner citations only</p>
+    <p class="pa-num rs-no" style="left:112px;top:376px" data-fx="num" data-at="0.5">No gain</p>
+    <p class="rs-line" style="left:120px;top:600px" data-fx="fade" data-at="0.9">Other shelves: no more found, in both samples of 2,000.<br>Your shelf: fewer found.</p>
+    <p class="rs-tiny" style="left:120px;top:720px" data-fx="fade" data-at="1.3">Hit@10, words only vs with co-citation.<br>Sample 1: other 0.027 vs 0.022 (p 0.22); yours 0.048 vs 0.039 (p 0.02)<br>Sample 2: other 0.019 vs 0.016 (p 0.69); yours 0.056 vs 0.042 (p 0.001)</p>
+
+    <i class="rs-div" style="left:1040px;top:320px" data-baseline="free" data-fx="fade" data-b="1" data-at="0"></i>
+    <p class="rs-k" data-baseline="free" style="left:1104px;top:320px" data-fx="fade" data-b="1" data-at="0.1">Broad key: every citation, other shelves</p>
+    <p class="pa-num rs-a" data-baseline="free" style="left:1096px;top:376px" data-fx="num" data-b="1" data-at="0.3">78</p>
+    <p class="rs-arrow" data-baseline="free" style="left:1340px;top:420px" data-fx="fade" data-b="1" data-at="0.5">&rarr;</p>
+    <p class="pa-num hi rs-b" data-baseline="free" style="left:1440px;top:376px" data-fx="num" data-b="1" data-at="0.6">114</p>
+    <p class="rs-line" data-baseline="free" style="left:1104px;top:600px" data-fx="fade" data-b="1" data-at="0.9"><b class="hi">+46%</b>, p = 0.006<br>Your shelf: 219 &rarr; 192, 12% fewer.</p>
+
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="1" data-at="1.4">G06Q patents granted in 2025, 1,645 scored. Paired sign-flip test, 20,000 draws. p &lt; 0.05: unlikely by chance.</p>
+    
+  </section>
+
+<section class="slide sc s-decision" data-id="decision" data-title="Two lists" data-chrome="none" data-recipe="number-pair"
+    data-claim="Keeping your ten and adding a second list takes other-shelf finds from 78 to 146: 68 more for about 3.4 extra abstracts a search"
+    data-metaphor="가운데에 숫자 둘: 먼저 작은 회색 78(내 열 건, 단어만)이 서고, 클릭하면 오른쪽에 큰 초록 146(열 건과 둘째 목록)이 같은 기준선에서 78부터 세어 올라간다. 아래 한 줄로 내 서가 219 유지와 섞으면 잃는 27"
+    data-beats="2.4/4/0.2, 1.8/4">
+    <h2 class="pa-title dc-title" style="left:120px;top:150px" data-fx="rise">Keep your ten. Add a second list.</h2>
+    <div class="dc-row" data-baseline="free" style="left:-48px;top:464px">
+      <div class="dc-n a" data-part="a"><p class="pa-num dc-small" data-fx="num" data-at="0.6">78</p><p class="dc-l" data-fx="fade" data-at="1.0">other-shelf finds, keywords only</p></div>
+      <svg class="dc-ar" width="112" height="28" viewBox="0 0 112 28" aria-hidden="true" data-fx="fade" data-at="1.1"><path d="M2 14 H106 M92 3 L107 14 L92 25"/></svg>
+      <div class="dc-n b" data-part="b"><p class="pa-num hi dc-big" data-fx="count" data-from="78" data-at="1.3">146</p><p class="dc-l" data-fx="fade" data-at="1.9">with the second list</p></div>
+    </div>
+    <p class="dc-sub" data-part="formula" data-baseline="free" style="left:0;top:888px" data-fx="fade" data-at="2.2" data-out="1">Your shelf keeps all <b>219</b>. Mixed into one list: 114.</p>
+    <p class="dc-k" data-baseline="free" style="left:0;top:852px" data-fx="fade" data-b="1" data-at="0.2"><span><b>3.4</b> extra abstracts a search</span><span><b class="hi">+68</b> other-shelf references</span><span><b>18</b> searches: first other-field answer</span></p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="1" data-at="1.2">1,645 searches. Rule set before the run; 146 counted after the test. A longer keyword-only list at the same reading was not tested.</p>
+    
+  </section>
+
+<section class="slide sc s-market" data-id="market" data-title="Market" data-chrome="none" data-recipe="big-number"
+    data-claim="We start with noncustomers: fintech IP teams (46.3% of citations on other shelves), then start-ups (3 in 4 do not search regularly), then researchers (36% never read a patent)"
+    data-metaphor="클릭하면 범위가 사라지고 화면 왼쪽 밖에 중심을 둔 겹원 셋(비고객 세 겹)이 들어온다. 어두운 무대 가운데에 범위 하나, $119M to $356M 이 초록으로 크게 선다. 아래 두 줄이 기간과 셈법(475,223건, 10-30%, $2,500)을 적고 우리 매출이 아님을 밝힌다. 클릭 없음"
+    data-beats="1.8/4/0.2, 2.2/4">
+    <h2 class="pa-title m2-title" style="left:0;top:150px;width:1920px" data-baseline="free" data-out="1" data-fx="rise" data-at="0">People already pay for this search.</h2>
+    <p class="pa-num hi m2-big" style="left:0;top:376px;width:1920px" data-baseline="free" data-out="1" data-fx="num" data-at="0.4">$119<small>M</small><span class="m2-to">to</span>$356<small>M</small></p>
+    <p class="m2-cap" style="left:0;top:712px;width:1920px" data-baseline="free" data-out="1" data-fx="fade" data-at="1.0">a year, US novelty searches (illustrative)</p>
+    <p class="m2-sub" style="left:0;top:784px;width:1920px" data-baseline="free" data-out="1" data-fx="fade" data-at="1.3">475,223 US filings (FY2025) &times; 10-30% assumed to buy &times; $2,500 AIPLA median. Not our revenue.</p>
+
+    <svg class="ti-field" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080" data-bleed="고리가 장 전체를 가로지른다" role="img" aria-label="Three rings around today's market of paid search firms: fintech IP teams inside, then start-ups, then researchers">
+      <defs>
+        <linearGradient id="tiFadeG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1080">
+          <stop offset="0" stop-color="black"/>
+          <stop offset=".25" stop-color="black"/>
+          <stop offset=".40" stop-color="white"/>
+          <stop offset=".80" stop-color="white"/>
+          <stop offset=".91" stop-color="black"/>
+          <stop offset="1" stop-color="black"/>
+        </linearGradient>
+        <mask id="tiFade" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#tiFadeG)"/></mask>
+      </defs>
+      <g mask="url(#tiFade)">
+        <path class="band1" fill-rule="evenodd" d="M -1640 640 a 1240 1240 0 1 0 2480 0 a 1240 1240 0 1 0 -2480 0 Z M -1120 640 a 720 720 0 1 0 1440 0 a 720 720 0 1 0 -1440 0 Z" data-b="1" data-fx="fade" data-at="0.2"/>
+        <circle class="core" cx="-400" cy="640" r="720" data-b="1" data-fx="draw" data-at="0.2-0.9"/>
+        <circle class="r1" cx="-400" cy="640" r="1240" data-b="1" data-fx="draw" data-at="0.2-0.9"/>
+        <circle class="r2" cx="-400" cy="640" r="1690" data-b="1" data-fx="draw" data-at="0.2-0.9"/>
+        <circle class="r3" cx="-400" cy="640" r="2140" data-b="1" data-fx="draw" data-at="0.2-0.9"/>
+      </g>
+      <text class="core-t" x="120" y="606" data-b="1" data-fx="fade" data-at="0.6"><tspan class="core-k" x="120">Today&#39;s market</tspan><tspan x="120" dy="44">Paid search</tspan><tspan x="120" dy="36">firms</tspan></text>
+    </svg>
+    <h2 class="pa-title ti-title" style="left:120px;top:150px" data-b="1" data-fx="rise">Three rings of noncustomers. We start inside.</h2>
+    <p class="ti-t t1" style="left:376px;top:470px" data-baseline="free" data-b="1" data-fx="rise" data-at="0.6"><span class="ti-w">Fintech IP teams</span><span class="pa-num ti-n hi">46.3<small>%</small></span><span class="ti-m">of G06Q examiner citations<br>sit on other shelves</span></p>
+    <p class="ti-t t2" style="left:896px;top:470px" data-baseline="free" data-b="1" data-fx="rise" data-at="0.9"><span class="ti-w">Software start-ups</span><span class="pa-num ti-n">3<small class="w">in</small>4</span><span class="ti-m">did not search<br>patents regularly</span></p>
+    <p class="ti-t t3" style="left:1346px;top:470px" data-baseline="free" data-b="1" data-fx="rise" data-at="1.2"><span class="ti-w">Researchers</span><span class="pa-num ti-n">36<small>%</small></span><span class="ti-m">have never read<br>a patent</span></p>
+    <p class="pa-src" style="left:120px;top:1000px" data-b="1" data-fx="fade" data-at="1.5">Noncustomers: could use a search, do not buy one today. PatentsView, Berkeley 2008, Ouellette 2012</p>
+    
+  </section>
+
+<section class="slide sc s-canvas" data-id="canvas" data-title="Strategy canvas" data-chrome="none" data-recipe="hand-diagram"
+    data-claim="Strategy canvas: less Boolean query writing and class browsing, much more use of citations, and a separate second list; scores are team judgment"
+    data-metaphor="여섯 요인 위에 회색 선 둘(지금의 도구)이 먼저 그려지고, 같은 비트 안에서 초록 선(우리)이 바닥에서 시작해 인용 쪽에서 치솟는다. 클릭 없음"
+    data-beats="2.8/5">
+    <h2 class="pa-title cv-title" style="left:120px;top:150px" data-fx="rise">Less query work, more reach into other fields.</h2>
+    <svg class="cv-chart" style="left:0;top:300px" width="1920" height="680" viewBox="0 0 1920 680" role="img"
+      aria-label="Strategy canvas over six factors grouped as eliminate, reduce, raise and create. Enterprise suites score 4.5, 3.5, 4.5, 1.8, 2.0 and 1.4. AI start-ups score 2.0, 1.5, 3.0, 3.0, 2.0 and 1.0. Prior-Art Radar scores 1, 1, 2, 5, 2.92 and 5. Scores are team judgment.">
+      <g class="cv-frame" data-fx="fade" data-at="0.2">
+        <line class="grid" x1="232" y1="30" x2="1480" y2="30"/>
+        <line class="grid faint" x1="232" y1="140" x2="1480" y2="140"/>
+        <line class="grid faint" x1="232" y1="250" x2="1480" y2="250"/>
+        <line class="grid faint" x1="232" y1="360" x2="1480" y2="360"/>
+        <line class="grid base" x1="232" y1="470" x2="1480" y2="470"/>
+        <text class="ylab" x="120" y="39">High</text>
+        <text class="ylab" x="120" y="479">Low</text>
+        <text class="fx" x="300" y="536" text-anchor="middle">Boolean</text><text class="fx" x="300" y="570" text-anchor="middle">queries</text>
+        <text class="fx" x="528" y="536" text-anchor="middle">Class</text><text class="fx" x="528" y="570" text-anchor="middle">browsing</text>
+        <text class="fx" x="756" y="536" text-anchor="middle">Search</text><text class="fx" x="756" y="570" text-anchor="middle">price</text>
+        
+        <text class="fx" x="984" y="536" text-anchor="middle">Citation</text><text class="fx" x="984" y="570" text-anchor="middle">ranking</text>
+        <text class="fx" x="1212" y="536" text-anchor="middle">Other-field</text><text class="fx" x="1212" y="570" text-anchor="middle">reach</text>
+        <text class="fx" x="1440" y="536" text-anchor="middle">Separate</text><text class="fx" x="1440" y="570" text-anchor="middle">list</text>
+        <line class="brk" x1="232" y1="604" x2="596" y2="604"/><text class="errc" x="414" y="640" text-anchor="middle">Eliminate</text>
+        <line class="brk" x1="690" y1="604" x2="822" y2="604"/><text class="errc" x="756" y="640" text-anchor="middle">Reduce</text>
+        <line class="brk" x1="916" y1="604" x2="1280" y2="604"/><text class="errc" x="1098" y="640" text-anchor="middle">Raise</text>
+        <line class="brk" x1="1370" y1="604" x2="1510" y2="604"/><text class="errc" x="1440" y="640" text-anchor="middle">Create</text>
+      </g>
+      <polyline class="ln ent" data-fx="draw" data-draw="data" data-at="0.5" points="300,85 528,195 756,85 984,382 1212,360 1440,426"/>
+      <polyline class="ln st" data-fx="draw" data-draw="data" data-at="0.5" points="300,360 528,415 756,250 984,250 1212,360 1440,470"/>
+      <g class="pts ent" data-fx="fade" data-at="1.0"><circle cx="300" cy="85" r="7"/><circle cx="528" cy="195" r="7"/><circle cx="756" cy="85" r="7"/><circle cx="984" cy="382" r="7"/><circle cx="1212" cy="360" r="7"/><circle cx="1440" cy="426" r="7"/>
+        <circle cx="300" cy="360" r="7" class="st"/><circle cx="528" cy="415" r="7" class="st"/><circle cx="756" cy="250" r="7" class="st"/><circle cx="984" cy="250" r="7" class="st"/><circle cx="1440" cy="470" r="7" class="st"/>
+        <text class="nm ent" x="1488" y="418">Enterprise suites</text><text class="nm st" x="1488" y="478">AI start-ups</text></g>
+      <polyline class="ln us" data-fx="draw" data-draw="data" data-at="1.6" points="300,470 528,470 756,360 984,30 1212,259 1440,30"/>
+      <g class="pts us" data-fx="fade" data-at="2.1"><circle cx="300" cy="470" r="9"/><circle cx="528" cy="470" r="9"/><circle cx="756" cy="360" r="9"/><circle cx="984" cy="30" r="9"/><circle cx="1212" cy="259" r="9"/><circle cx="1440" cy="30" r="9"/>
+        <text class="nm us" x="1488" y="39">Prior-Art Radar</text></g>
+    </svg>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.3">Scores are team judgment, not a benchmark.</p>
+    
+  </section>
+
+<section class="slide sc s-errc" data-id="errc" data-title="ERRC" data-chrome="none" data-recipe="hand-diagram"
+    data-claim="ERRC (eliminate and reduce are design goals): raise takes other-shelf finds from 78 to 114, create takes them from 78 to 146"
+    data-metaphor="가는 괘선 십자가 무대를 네 칸으로 나눈다. 왼쪽 열(제거, 감소)은 흐린 글 한 줄씩이고 제거는 줄을 그어 지운다. 오른쪽 열(증가, 창출)에만 큰 숫자 쌍 78 → 114, 78 → 146 이 서고 146 만 초록. 클릭 없음"
+    data-beats="1.8/5">
+    <h2 class="pa-title er-title" style="left:120px;top:150px" data-fx="rise">ERRC: what we add finds more on other shelves.</h2>
+    <svg class="er-grid" style="left:120px;top:288px" width="1680" height="688" viewBox="0 0 1680 688" aria-hidden="true">
+      <line x1="560" y1="0" x2="560" y2="688" data-fx="draw" data-at="0.3-0.7"/>
+      <line x1="0" y1="344" x2="1680" y2="344" data-fx="draw" data-at="0.3-0.7"/>
+    </svg>
+    <div class="er-q er-cut er-elim" style="left:120px;top:288px" data-fx="rise" data-at="0.6"><span class="er-k">Eliminate</span><span class="er-p"><s>Boolean queries</s><br><s>Class browsing</s></span></div>
+    <div class="er-q er-cut" style="left:120px;top:632px" data-fx="rise" data-at="0.75"><span class="er-k">Reduce</span><span class="er-p">Search price</span></div>
+    <div class="er-q er-add" style="left:744px;top:288px" data-fx="rise" data-at="0.95"><span class="er-t"><span class="er-k">Raise</span><span class="er-p">Citations in the ranking</span></span><span class="er-n"><span class="er-v"><span class="pa-num er-num dim">78</span><span class="er-u">words only</span></span><span class="er-ar">&rarr;</span><span class="er-v"><span class="pa-num er-num" data-fx="num" data-at="1.0">114</span><span class="er-u">&nbsp;</span></span></span></div>
+    <div class="er-q er-add" style="left:744px;top:632px" data-fx="rise" data-at="1.25"><span class="er-t"><span class="er-k">Create</span><span class="er-p">A separate second list</span></span><span class="er-n"><span class="er-v"><span class="pa-num er-num dim">78</span><span class="er-u">words only</span></span><span class="er-ar">&rarr;</span><span class="er-v"><span class="pa-num er-num hi" data-fx="num" data-at="1.3">146</span><span class="er-u">&nbsp;</span></span></span></div>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-at="1.6">Eliminate and reduce are design goals. Raise and create: 1,645 graded test searches; raise p = 0.006.</p>
+    
+  </section>
+
+<section class="slide sc s-closing" data-id="closing" data-title="Thank you" data-chrome="none" data-recipe="bookend-return"
+    data-claim="The one the examiner cited sat on the rim"
+    data-metaphor="표지와 같은 레이더로 돌아온다: 점은 모두 옅어지고 표지에서 다른 분야라 불렀던 가장자리 점 하나만 강조색 고리와 심사관 인용이라는 이름을 달고 남은 뒤, 감사 인사가 저절로 놓인다"
+    data-beats="1.6/6/0.4" data-page="none" data-enter="wipe-circle" data-enter-why="reveal"
+    data-bleed="레이더 캔버스가 장 전체를 덮는다" data-scene="radar" data-radar="rim" data-radar-x="1330" data-radar-y="540" data-radar-r="470">
+    <div class="ti-scope" style="left:830px;top:40px" data-part="echo" data-bleed="표지와 같은 레이더 원판이 화면 아래 가장자리 가까이 닿는다" data-fx="fade" data-at="0-0.8"><img src="img/cover_scope.png" alt="The same radar scope as the cover"></div>
+    <svg class="cl-dots" style="left:830px;top:40px" width="1000" height="1000" viewBox="830 40 1000 1000" data-fx="fade" data-at="0-0.8" data-overlap-why="옅은 점은 스코프 사진과 한 묶음으로 같이 켜지는 레이더 바탕이다" aria-hidden="true"><circle cx="1456.0" cy="494.4" r="5"/><circle cx="1271.2" cy="589.5" r="5"/><circle cx="1149.7" cy="525.2" r="5"/><circle cx="1232.5" cy="589.3" r="5"/><circle cx="1148.2" cy="563.8" r="5"/><circle cx="1238.8" cy="555.3" r="5"/><circle cx="1263.8" cy="502.2" r="5"/><circle cx="1258.9" cy="477.1" r="5"/><circle cx="1396.2" cy="464.7" r="5"/><circle cx="1560.0" cy="270.4" r="7"/><circle cx="1717.6" cy="484.3" r="7"/><circle cx="1445.7" cy="154.5" r="7"/><circle cx="1711.1" cy="572.9" r="7"/><circle cx="1219.3" cy="954.9" r="7"/><circle cx="1729.0" cy="625.2" r="7"/></svg>
+    <h2 class="pa-title cl-line" style="left:120px;top:368px" data-part="closing" data-fx="rise" data-at="0.5"><span class="soft">The one the examiner cited</span>sat on the rim.</h2>
+    <svg class="cl-pick" style="left:740px;top:760px" width="380" height="96" viewBox="740 760 380 96" data-baseline="free" data-fx="fade" data-at="1.0" role="img" aria-label="examiner's citation"><circle class="ring" cx="1078.4" cy="807.9" r="22"/><circle class="dot" cx="1078.4" cy="807.9" r="8"/><text x="1040" y="817" text-anchor="end">examiner's citation</text></svg>
+    <p class="cl-thanks" style="left:120px;top:648px" data-fx="fade" data-at="1.3">Thank you.</p>
+    
+  </section>
+
+<section class="slide s-hub" data-layout="stack" data-id="hub" data-title="Backup slides" data-chrome="none" data-recipe="appendix-hub" data-appendix data-static="appendix list for Q&amp;A"
+    data-claim="Backup slides: 21 pages, one link each" data-metaphor="수량 없음: 부록 21장을 두 단 목록으로, 줄을 누르면 그 장으로 간다. 강조색 없음">
+    <h2 class="pa-title anchor-left">Backup slides</h2>
+    <div class="hb-cols anchor-left" data-part="hub"><div class="hb-col"><p class="hb-h">How the system works</p><a data-part="jump" href="#/queries">Five queries</a><a data-part="jump" href="#/q1b">Q1, data check</a><a data-part="jump" href="#/q2">Q2, word search</a><a data-part="jump" href="#/q3o">Q3, one scored candidate</a><a data-part="jump" href="#/q4a">Q4, two lists, part 1</a><a data-part="jump" href="#/q4b">Q4, two lists, part 2</a><a data-part="jump" href="#/q5a">Q5, evaluation</a><a data-part="jump" href="#/family">Family rule</a><a data-part="jump" href="#/pool">Candidate pool</a><a data-part="jump" href="#/run">Behind the screen</a><a data-part="jump" href="#/movielens">MovieLens, with patents</a></div><div class="hb-col"><p class="hb-h">Evidence and business</p><a data-part="jump" href="#/compete">Eight tools compared</a><a data-part="jump" href="#/shelves">Card reader, two shelves</a><a data-part="jump" href="#/evidence-words">No shared words</a><a data-part="jump" href="#/elsewhere">Where else it shows up</a><a data-part="jump" href="#/value-calc">Business value</a><a data-part="jump" href="#/worth">What the second list costs</a><a data-part="jump" href="#/buyers">First buyers</a><a data-part="jump" href="#/limits">Five limits</a><a data-part="jump" href="#/lesson">First run lessons</a><a data-part="jump" href="#/qa">Four data questions</a></div></div>
+    <p class="pa-src anchor-left">21 backup slides. Open a line to jump to it; every one links back to this list.</p>
+    
+  </section>
+
+<section class="slide s-compete" data-layout="stack" data-id="compete" data-title="Competitors" data-chrome="none" data-recipe="criteria-check" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Of the 8 tools we checked, public docs show no separate other-field list"
+    data-metaphor="부록 기준표: 행 하나가 도구 하나, 표식 ✓△✕ 과 낱말, 우리 행의 &#x27;다른 분야 목록&#x27; 칸만 강조색">
+    <h2 class="pa-title anchor-left"><span class="soft">Of the 8 tools we checked,</span><br>public docs show no separate other-field list</h2>
+    <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger anchor-left cmp-tab">
+      <caption class="mx-legend"><span class="mx-legend-item"><span class="mx-mark mx-mark-yes" aria-hidden="true">✓</span>stated in public docs</span><span class="mx-legend-item"><span class="mx-mark mx-mark-part" aria-hidden="true">△</span>partial or manual</span><span class="mx-legend-item"><span class="mx-mark mx-mark-no" aria-hidden="true">✕</span>not found in public docs</span><span class="mx-legend-item cmp-ours">Our row: prototype and our 2,000-patent test</span></caption>
+      <thead><tr><th>Product</th><th>Text search</th><th>Shows citations</th><th>Citations in ranking</th><th>Other-field list</th><th>Published test</th></tr></thead>
+      <tbody>
+        <tr><td class="who">PQAI</td><td data-mark="yes"></td><td data-mark="no"></td><td data-mark="part"></td><td data-mark="no" class="of">not found in public docs</td><td data-mark="no"></td></tr>
+        <tr><td class="who">PatSnap</td><td data-mark="yes"></td><td data-mark="part"></td><td data-mark="no"></td><td data-mark="no" class="of">not found in public docs</td><td data-mark="no"></td></tr>
+        <tr><td class="who">Questel Orbit</td><td data-mark="yes"></td><td data-mark="yes"></td><td data-mark="part"></td><td data-mark="no" class="of">not found in public docs</td><td data-mark="no"></td></tr>
+        <tr><td class="who">Clarivate Derwent</td><td data-mark="yes"></td><td data-mark="yes"></td><td data-mark="no"></td><td data-mark="no" class="of">not found in public docs</td><td data-mark="no"></td></tr>
+        <tr><td class="who">IPRally</td><td data-mark="yes"></td><td data-mark="no"></td><td data-mark="part"></td><td data-mark="no" class="of">not found in public docs</td><td data-mark="yes"></td></tr>
+        <tr><td class="who">Ambercite</td><td data-mark="no"></td><td data-mark="yes"></td><td data-mark="yes"></td><td data-mark="no" class="of">not found in public docs</td><td data-mark="no"></td></tr>
+        <tr><td class="who">Keywert</td><td data-mark="yes"></td><td data-mark="yes"></td><td data-mark="no"></td><td data-mark="part" class="of">browse other classes by hand</td><td data-mark="no"></td></tr>
+        <tr><td class="who">Wintelips (WIPS)</td><td data-mark="yes"></td><td data-mark="yes"></td><td data-mark="part"></td><td data-mark="no" class="of">not found in public docs</td><td data-mark="no"></td></tr>
+        <tr class="ours"><td class="who">Prior-Art Radar</td><td data-mark="yes"></td><td data-mark="yes"></td><td data-mark="yes"></td><td data-mark="yes" class="of">a separate list, in our prototype</td><td data-mark="part"></td></tr>
+      </tbody>
+    </table>
+    <p class="pa-src anchor-left">Public product documentation, checked November 2026. Not found means we did not find it in public docs; it does not prove the feature is absent.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-shelves" data-layout="stack" data-id="shelves" data-title="Patents too" data-chrome="none" data-recipe="ledger-table" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Patents work the same way: the card reader sits on another shelf"
+    data-metaphor="부록 표: 같은 서가 두 건과 다른 서가 두 건, 다른 서가 이름만 강조색">
+    <h2 class="pa-title anchor-left"><span class="soft">Patents work the same way:</span><br>the card reader sits on another shelf</h2>
+    <div class="anchor-left sh-wrap">
+      <p class="sh-ref">Reference list of <span class="pa-mono">US 8,534,546</span>, Square's phone card reader, granted 2013-09-17</p>
+      <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger sh-tab">
+        <thead><tr><th>Shelf</th><th>Patent</th><th>Title as granted</th><th>Class</th></tr></thead>
+        <tbody>
+          <tr class="g1"><td class="who">Payment shelf: what a payment search would turn up</td><td class="pa-mono">US 6,234,389</td><td>PCMCIA-based point of sale transaction system</td><td>G06Q, business methods</td></tr>
+          <tr><td></td><td class="pa-mono">US 6,032,859</td><td>Method for processing debit purchase transactions using a counter-top terminal system</td><td>G06Q, business methods</td></tr>
+          <tr class="g2"><td class="who">Another shelf: also cited, filed elsewhere</td><td class="pa-mono">US 4,609,957</td><td>Magnetic card reader-encoder apparatus</td><td>G06K, card readers</td></tr>
+          <tr><td></td><td class="pa-mono">US 4,035,614</td><td>Card validating apparatus</td><td>G06K, card readers</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pa-src anchor-left">The four patents are in the References Cited of US 8,534,546 B2 (Square, 2013). Titles and CPC classes checked on Google Patents, 2026-12-07. Shelf names are CPC classes.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-queries" data-layout="stack" data-id="queries" data-title="Five queries" data-chrome="none" data-recipe="ledger-table" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Five queries run from a data check (Q1) to an evaluation (Q5); Q3 finds the co-cited candidates"
+    data-metaphor="부록 표: 쿼리 다섯이 한 행씩, 후보를 만드는 Q3 행만 강조색">
+    <h2 class="pa-title anchor-left"><span class="soft">Five queries, from a data check to an evaluation.</span><br>Q3 is where the other-field candidates come from</h2>
+    <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger anchor-left qs-tab">
+      <thead><tr><th>Query</th><th>Step</th><th>What it does</th><th>Details</th></tr></thead>
+      <tbody>
+        <tr><td class="pa-mono">Q1</td><td class="who">Data check</td><td>shows where examiner citations point</td><td><a href="#/q1b">SQL and output</a></td></tr>
+        <tr><td class="pa-mono">Q2</td><td class="who">Text</td><td>FULLTEXT search, top 10 earlier abstracts</td><td><a href="#/q2">SQL</a></td></tr>
+        <tr class="ours"><td class="pa-mono">Q3</td><td class="who">Co-citation</td><td>patents cited together with the text results</td><td><a href="#/q3o">scored example</a></td></tr>
+        <tr><td class="pa-mono">Q4</td><td class="who">Two lists</td><td>5 text results and 5 co-cited patents</td><td><a href="#/q4a">SQL, two slides</a></td></tr>
+        <tr><td class="pa-mono">Q5</td><td class="who">Evaluation</td><td>Recall@10 and Hit@10 for every method</td><td><a href="#/q5a">SQL</a></td></tr>
+      </tbody>
+    </table>
+    <div class="anchor-left qs-call">
+      <p class="pa-label">Three stored procedures run Q2 to Q4 for every test patent with one call:</p>
+      <p class="qs-code"><span class="pa-mono">CALL run_all(10, 5, 5, 2)</span><span class="qs-args">run_all(k, n_seed, n_co, min_co)</span></p>
+    </div>
+    <p class="pa-src anchor-left">SQL from 03_queries.sql, output from MySQL 8.4. The call shows prototype settings; the full test used the top 10 text results as seeds and every citation category.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-q1b" data-layout="stack" data-id="q1b" data-title="Q1 data check" data-chrome="none" data-recipe="code-focus" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="46.3% of examiner citations on 2023 to 2025 G06Q patents point outside G06Q"
+    data-metaphor="부록 코드와 결과: 왼쪽 SQL, 오른쪽 결과 표, 46.3 하나만 강조색">
+    <h2 class="pa-title anchor-left"><span class="soft">Q1, on 2023 to 2025 G06Q patents:</span><br>46.3% of examiner citations point outside G06Q</h2>
+    <div class="anchor-left q1-grid">
+      <pre class="code" data-lines="0:all" role="group" aria-label="Q1, where examiner citations point"><code><span class="k">SELECT</span> <span class="k">CASE</span>
+         <span class="k">WHEN</span> <span class="k">EXISTS</span> <span class="p">(</span><span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> cpc_current g
+                      <span class="k">WHERE</span> g<span class="p">.</span>patent_id <span class="p">=</span> u<span class="p">.</span>citation_patent_id
+                        <span class="k">AND</span> g<span class="p">.</span>cpc_subclass <span class="p">=</span> <span class="s">'G06Q'</span><span class="p">)</span>
+           <span class="k">THEN</span> <span class="s">'same field (G06Q)'</span>
+         <span class="k">WHEN</span> <span class="k">EXISTS</span> <span class="p">(</span><span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> cpc_current a
+                      <span class="k">WHERE</span> a<span class="p">.</span>patent_id <span class="p">=</span> u<span class="p">.</span>citation_patent_id<span class="p">)</span>
+           <span class="k">THEN</span> <span class="s">'other field'</span>
+         <span class="k">ELSE</span> <span class="s">'no CPC row'</span>
+       <span class="k">END</span> <span class="k">AS</span> bucket<span class="p">,</span>
+       <span class="f">COUNT</span><span class="p">(</span><span class="p">*</span><span class="p">)</span> <span class="k">AS</span> examiner_citations<span class="p">,</span>
+       <span class="f">ROUND</span><span class="p">(</span><span class="n">100</span> <span class="p">*</span> <span class="f">COUNT</span><span class="p">(</span><span class="p">*</span><span class="p">)</span> <span class="p">/</span> <span class="f">SUM</span><span class="p">(</span><span class="f">COUNT</span><span class="p">(</span><span class="p">*</span><span class="p">)</span><span class="p">)</span> <span class="k">OVER</span> <span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span> <span class="k">AS</span> pct
+<span class="k">FROM</span> us_patent_citation u
+<span class="k">JOIN</span> tgt <span class="k">ON</span> tgt<span class="p">.</span>patent_id <span class="p">=</span> u<span class="p">.</span>patent_id
+<span class="k">WHERE</span> u<span class="p">.</span>citation_category <span class="p">=</span> <span class="s">'cited by examiner'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> bucket
+<span class="k">ORDER</span> <span class="k">BY</span> examiner_citations <span class="k">DESC</span><span class="p">;</span></code></pre>
+      <div class="q1-out">
+        <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger">
+          <thead><tr><th>bucket</th><th class="n">citations</th><th class="n">%</th></tr></thead>
+          <tbody>
+            <tr><td>same field (G06Q)</td><td class="n">56,012</td><td class="n">53.0</td></tr>
+            <tr class="ours"><td>other field</td><td class="n">48,998</td><td class="n hi">46.3</td></tr>
+            <tr><td>no CPC row</td><td class="n">728</td><td class="n">0.7</td></tr>
+            <tr class="tot"><td>all examiner citations</td><td class="n">105,738</td><td class="n">100.0</td></tr>
+          </tbody>
+        </table>
+        <p class="pa-body q1-calc">48,998 of 105,738 = 46.3%</p>
+      </div>
+    </div>
+    <p class="pa-src anchor-left">Q1 in 03_queries.sql; the CTE tgt above it selects the 2023 to 2025 G06Q utility patents. Output on the full PatentsView data.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-q2" data-layout="stack" data-id="q2" data-title="Q2 text" data-chrome="none" data-recipe="code-focus" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Q2 word search: FULLTEXT ranks earlier abstracts, after the date and family filters"
+    data-metaphor="부록 코드: 정지, 검색 줄과 두 필터 줄이 읽히게 한 장에 전부">
+    <h2 class="pa-title anchor-left"><span class="soft">Q2, word search:</span><br>FULLTEXT ranks earlier abstracts, after the date and family filters</h2>
+    <div class="anchor-left q2-wrap"><pre class="code" data-lines="0:all" role="group" aria-label="Q2, FULLTEXT top k"><code><span class="k">INSERT</span> <span class="k">INTO</span> rec <span class="p">(</span>query_id<span class="p">,</span> method<span class="p">,</span> rnk<span class="p">,</span> patent_id<span class="p">,</span> score<span class="p">,</span> source<span class="p">,</span> field<span class="p">)</span>
+<span class="k">SELECT</span> qid<span class="p">,</span> <span class="s">'text'</span><span class="p">,</span> <span class="f">ROW_NUMBER</span><span class="p">(</span><span class="p">)</span> <span class="k">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> s<span class="p">.</span>score <span class="k">DESC</span><span class="p">,</span> s<span class="p">.</span>patent_id<span class="p">)</span><span class="p">,</span>
+       s<span class="p">.</span>patent_id<span class="p">,</span> s<span class="p">.</span>score<span class="p">,</span> <span class="s">'text'</span><span class="p">,</span>
+       <span class="f">IF</span><span class="p">(</span><span class="k">EXISTS</span> <span class="p">(</span><span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> cpc_current c                 <span class="c">-- field only for the top k</span>
+                  <span class="k">WHERE</span> c<span class="p">.</span>patent_id <span class="p">=</span> s<span class="p">.</span>patent_id <span class="k">AND</span> c<span class="p">.</span>cpc_subclass <span class="p">=</span> <span class="s">'G06Q'</span><span class="p">)</span><span class="p">,</span> <span class="s">'same'</span><span class="p">,</span> <span class="s">'other'</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="p">(</span>
+  <span class="k">SELECT</span> a<span class="p">.</span>patent_id<span class="p">,</span>
+         <span class="k">MATCH</span> <span class="p">(</span>a<span class="p">.</span>patent_abstract<span class="p">)</span> <span class="k">AGAINST</span> <span class="p">(</span>qtext <span class="k">IN</span> <span class="k">NATURAL</span> <span class="k">LANGUAGE</span> <span class="k">MODE</span><span class="p">)</span> <span class="k">AS</span> score
+  <span class="k">FROM</span> patent_abstract a
+  <span class="k">JOIN</span> patent p <span class="k">ON</span> p<span class="p">.</span>patent_id <span class="p">=</span> a<span class="p">.</span>patent_id
+  <span class="k">WHERE</span> <span class="k">MATCH</span> <span class="p">(</span>a<span class="p">.</span>patent_abstract<span class="p">)</span> <span class="k">AGAINST</span> <span class="p">(</span>qtext <span class="k">IN</span> <span class="k">NATURAL</span> <span class="k">LANGUAGE</span> <span class="k">MODE</span><span class="p">)</span>
+    <span class="k">AND</span> p<span class="p">.</span>patent_date <span class="p">&lt;</span> qdate                       <span class="c">-- granted before the query was filed</span>
+    <span class="k">AND</span> a<span class="p">.</span>patent_id <span class="p">&lt;&gt;</span> qid
+    <span class="k">AND</span> <span class="k">NOT</span> <span class="k">EXISTS</span> <span class="p">(</span><span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> family_block f
+                    <span class="k">WHERE</span> f<span class="p">.</span>query_id <span class="p">=</span> qid <span class="k">AND</span> f<span class="p">.</span>patent_id <span class="p">=</span> a<span class="p">.</span>patent_id<span class="p">)</span>
+  <span class="k">ORDER</span> <span class="k">BY</span> score <span class="k">DESC</span><span class="p">,</span> a<span class="p">.</span>patent_id
+  <span class="k">LIMIT</span> k
+<span class="p">)</span> s<span class="p">;</span></code></pre></div>
+    <p class="pa-src anchor-left">From procedure text_top(qid, k) on the example data. On the full data BM25 in DuckDB replaced it (see first run lessons).</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-q3o" data-layout="stack" data-id="q3o" data-title="Q3 output" data-chrome="none" data-recipe="ledger-table" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="One candidate, scored: X1103 gets 1.5"
+    data-metaphor="부록 결과 표: 후보 X1103의 두 행이 밝고 합계 1.5 하나만 강조색">
+    <h2 class="pa-title anchor-left"><span class="soft">One candidate, scored:</span><br>X1103 gets 1.5</h2>
+    <div class="anchor-left q3-grid">
+      <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger q3-tab">
+        <thead><tr><th>co-cited</th><th>seed</th><th class="n">co</th><th class="n">n seed</th><th class="n">n item</th><th class="n">adds</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td class="pa-mono">X1103</td><td class="pa-mono">X1101</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">1</td></tr>
+          <tr class="ours"><td class="pa-mono">X1103</td><td class="pa-mono">X1102</td><td class="n">1</td><td class="n">2</td><td class="n">2</td><td class="n">0.5</td></tr>
+          <tr><td class="pa-mono">X1301</td><td class="pa-mono">X1302</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">1</td></tr>
+          <tr><td class="pa-mono">X1202</td><td class="pa-mono">X1204</td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">0.816</td></tr>
+          <tr><td class="pa-mono">X1104</td><td class="pa-mono">X1102</td><td class="n">1</td><td class="n">2</td><td class="n">1</td><td class="n">0.707</td></tr>
+          <tr><td class="pa-mono">X1203</td><td class="pa-mono">X1204</td><td class="n">2</td><td class="n">2</td><td class="n">4</td><td class="n">0.707</td></tr>
+        </tbody>
+      </table>
+      <div class="q3-calc">
+        <p class="pa-label">X1103, two seeds</p>
+        <p class="pa-num hi q3-big">1 + 0.5 = 1.5</p>
+        <p class="pa-body">With seed X1101: 2 shared citers, 2 citations each, so 2 / sqrt(2 x 2) = 1.</p>
+        <p class="q3-formula">score(x) = SUM over seeds s of co(s,x) / SQRT(n_s * n_x)</p>
+      </div>
+    </div>
+    <p class="pa-src anchor-left">Output of out:Q3 in 03_queries.sql, toy query X2501; min_co is 1 in this toy run and 2 in the full run.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-q4a" data-layout="stack" data-id="q4a" data-title="Q4 code 1" data-chrome="none" data-recipe="code-focus" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Q4 builds the list from five text results first, then five co-cited patents"
+    data-metaphor="부록 코드: 정지, 묶음 1(텍스트)과 묶음 2(공동 인용)가 한 장에">
+    <h2 class="pa-title anchor-left"><span class="soft">Q4, part 1 of 2:</span><br>five text results first, then five co-cited patents</h2>
+    <div class="anchor-left q4a-wrap"><pre class="code" data-lines="0:all" role="group" aria-label="Q4 part 1"><code><span class="k">INSERT</span> <span class="k">INTO</span> rec <span class="p">(</span>query_id<span class="p">,</span> method<span class="p">,</span> rnk<span class="p">,</span> patent_id<span class="p">,</span> score<span class="p">,</span> source<span class="p">,</span> field<span class="p">)</span>
+<span class="k">WITH</span> pool <span class="k">AS</span> <span class="p">(</span>
+  <span class="k">SELECT</span> <span class="n">1</span> <span class="k">AS</span> grp<span class="p">,</span> rnk <span class="k">AS</span> ord<span class="p">,</span> patent_id <span class="k">AS</span> pid<span class="p">,</span> score <span class="k">AS</span> sc<span class="p">,</span> <span class="s">'text'</span> <span class="k">AS</span> src<span class="p">,</span> field <span class="k">AS</span> fld
+  <span class="k">FROM</span> rec <span class="k">WHERE</span> query_id <span class="p">=</span> qid <span class="k">AND</span> method <span class="p">=</span> <span class="s">'text'</span> <span class="k">AND</span> rnk <span class="p">&lt;=</span> n_text
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> <span class="n">2</span><span class="p">,</span> c<span class="p">.</span>rk<span class="p">,</span> c<span class="p">.</span>item_id<span class="p">,</span> c<span class="p">.</span>score<span class="p">,</span> <span class="s">'cocite'</span><span class="p">,</span> c<span class="p">.</span>fld
+  <span class="k">FROM</span> <span class="p">(</span><span class="k">SELECT</span> item_id<span class="p">,</span> score<span class="p">,</span>
+               <span class="f">ROW_NUMBER</span><span class="p">(</span><span class="p">)</span> <span class="k">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> score <span class="k">DESC</span><span class="p">,</span> best_seed<span class="p">,</span> item_id<span class="p">)</span> <span class="k">AS</span> rk<span class="p">,</span>
+               <span class="f">IF</span><span class="p">(</span><span class="k">EXISTS</span> <span class="p">(</span><span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> cpc_current g
+                          <span class="k">WHERE</span> g<span class="p">.</span>patent_id <span class="p">=</span> item_id <span class="k">AND</span> g<span class="p">.</span>cpc_subclass <span class="p">=</span> <span class="s">'G06Q'</span><span class="p">)</span><span class="p">,</span>
+                  <span class="s">'same'</span><span class="p">,</span> <span class="s">'other'</span><span class="p">)</span> <span class="k">AS</span> fld
+        <span class="k">FROM</span> cocite
+        <span class="k">WHERE</span> query_id <span class="p">=</span> qid
+          <span class="k">AND</span> item_id <span class="k">NOT</span> <span class="k">IN</span> <span class="p">(</span><span class="k">SELECT</span> patent_id <span class="k">FROM</span> rec <span class="k">WHERE</span> query_id <span class="p">=</span> qid
+                              <span class="k">AND</span> method <span class="p">=</span> <span class="s">'text'</span> <span class="k">AND</span> rnk <span class="p">&lt;=</span> n_text<span class="p">)</span><span class="p">)</span> c
+  <span class="k">WHERE</span> c<span class="p">.</span>rk <span class="p">&lt;=</span> n_co</code></pre></div>
+    <p class="pa-src anchor-left">Excerpt from procedure hybrid_list(qid, n_text, n_co) in 03_queries.sql, part 1 of 2. A co-cited patent that is already a text result is skipped.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-q4b" data-layout="stack" data-id="q4b" data-title="Q4 code 2" data-chrome="none" data-recipe="code-focus" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="If co-citation finds fewer than 5 patents, text ranks 6 to 10 fill the gap"
+    data-metaphor="부록 코드와 읽기 안내: 코드 8줄, 아래에 세 칸 해설">
+    <h2 class="pa-title anchor-left"><span class="soft">Q4, part 2 of 2:</span><br>if co-citation finds fewer than 5, text ranks 6 to 10 fill the gap</h2>
+    <div class="anchor-left q4b-wrap"><pre class="code" data-lines="0:all" role="group" aria-label="Q4 part 2"><code>  <span class="k">UNION</span> <span class="k">ALL</span>                                 <span class="c">-- top up from text if co-citation runs short</span>
+  <span class="k">SELECT</span> <span class="n">3</span><span class="p">,</span> rnk<span class="p">,</span> patent_id<span class="p">,</span> score<span class="p">,</span> <span class="s">'text'</span><span class="p">,</span> field
+  <span class="k">FROM</span> rec <span class="k">WHERE</span> query_id <span class="p">=</span> qid <span class="k">AND</span> method <span class="p">=</span> <span class="s">'text'</span> <span class="k">AND</span> <span class="hl-on">rnk <span class="p">&gt;</span> n_text</span>
+<span class="p">)</span><span class="p">,</span> dedup <span class="k">AS</span> <span class="p">(</span>                               <span class="c">-- a patent listed twice keeps its earlier slot</span>
+  <span class="k">SELECT</span> pool<span class="p">.</span><span class="p">*</span><span class="p">,</span> <span class="f">ROW_NUMBER</span><span class="p">(</span><span class="p">)</span> <span class="k">OVER</span> <span class="p">(</span><span class="k">PARTITION</span> <span class="k">BY</span> pid <span class="k">ORDER</span> <span class="k">BY</span> grp<span class="p">,</span> ord<span class="p">)</span> <span class="k">AS</span> dup <span class="k">FROM</span> pool
+<span class="p">)</span><span class="p">,</span> ranked <span class="k">AS</span> <span class="p">(</span>
+  <span class="k">SELECT</span> dedup<span class="p">.</span><span class="p">*</span><span class="p">,</span> <span class="f">ROW_NUMBER</span><span class="p">(</span><span class="p">)</span> <span class="k">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> grp<span class="p">,</span> ord<span class="p">)</span> <span class="k">AS</span> rn <span class="k">FROM</span> dedup <span class="k">WHERE</span> dup <span class="p">=</span> <span class="n">1</span>
+<span class="p">)</span>
+<span class="k">SELECT</span> qid<span class="p">,</span> <span class="s">'hybrid'</span><span class="p">,</span> rn<span class="p">,</span> pid<span class="p">,</span> sc<span class="p">,</span> src<span class="p">,</span> fld <span class="k">FROM</span> ranked <span class="k">WHERE</span> rn <span class="p">&lt;=</span> n_text <span class="p">+</span> n_co<span class="p">;</span></code></pre>
+      <ol class="guide">
+        <li><b>Top up</b>Group 3 holds the text results below rank n_text. It is used only when co-citation runs short.</li>
+        <li><b>Dedup</b>A patent listed twice keeps its earlier slot: dup = 1 keeps one row per patent.</li>
+        <li><b>Cut</b>The list ends at n_text + n_co rows. The field column then decides which of the two lists a patent goes to.</li>
+      </ol>
+    </div>
+    <p class="pa-src anchor-left">Excerpt from procedure hybrid_list in 03_queries.sql, part 2 of 2.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-q5a" data-layout="stack" data-id="q5a" data-title="Q5 code" data-chrome="none" data-recipe="code-focus" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Q5 scores each method by field, per query first, then averages"
+    data-metaphor="부록 코드와 읽기 안내: 질의별로 먼저 세고 평균">
+    <h2 class="pa-title anchor-left"><span class="soft">Q5:</span> score each method by field, per query first, then average</h2>
+    <div class="anchor-left q5-wrap"><pre class="code" data-lines="0:all" role="group" aria-label="Q5 code"><code><span class="k">SELECT</span> x<span class="p">.</span>method<span class="p">,</span> x<span class="p">.</span>field<span class="p">,</span>
+       <span class="f">COUNT</span><span class="p">(</span><span class="p">*</span><span class="p">)</span> <span class="k">AS</span> queries<span class="p">,</span>
+       <span class="f">SUM</span><span class="p">(</span>x<span class="p">.</span>answers<span class="p">)</span> <span class="k">AS</span> answers<span class="p">,</span>
+       <span class="f">SUM</span><span class="p">(</span>x<span class="p">.</span>reachable<span class="p">)</span> <span class="k">AS</span> reachable<span class="p">,</span>
+       <span class="f">SUM</span><span class="p">(</span>x<span class="p">.</span>hits<span class="p">)</span> <span class="k">AS</span> hits_at_10<span class="p">,</span>
+       <span class="f">ROUND</span><span class="p">(</span><span class="hl-on"><span class="f">AVG</span><span class="p">(</span>x<span class="p">.</span>hits <span class="p">/</span> x<span class="p">.</span>answers<span class="p">)</span></span><span class="p">,</span> <span class="n">3</span><span class="p">)</span> <span class="k">AS</span> recall_at_10<span class="p">,</span>
+       <span class="f">ROUND</span><span class="p">(</span><span class="f">AVG</span><span class="p">(</span>x<span class="p">.</span>hits <span class="p">&gt;</span> <span class="n">0</span><span class="p">)</span><span class="p">,</span> <span class="n">3</span><span class="p">)</span> <span class="k">AS</span> hit_at_10
+<span class="k">FROM</span> <span class="p">(</span>
+  <span class="k">SELECT</span> m<span class="p">.</span>method<span class="p">,</span> g<span class="p">.</span>field<span class="p">,</span> g<span class="p">.</span>query_id<span class="p">,</span>
+         <span class="f">COUNT</span><span class="p">(</span><span class="p">*</span><span class="p">)</span> <span class="k">AS</span> answers<span class="p">,</span>
+         <span class="f">SUM</span><span class="p">(</span>p<span class="p">.</span>patent_date <span class="p">&lt;</span> q<span class="p">.</span>filing_date <span class="k">AND</span> a<span class="p">.</span>patent_id <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">)</span> <span class="k">AS</span> reachable<span class="p">,</span>
+         <span class="f">SUM</span><span class="p">(</span><span class="k">EXISTS</span> <span class="p">(</span><span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> rec r
+                     <span class="k">WHERE</span> r<span class="p">.</span>query_id <span class="p">=</span> g<span class="p">.</span>query_id <span class="k">AND</span> r<span class="p">.</span>method <span class="p">=</span> m<span class="p">.</span>method
+                       <span class="k">AND</span> r<span class="p">.</span>patent_id <span class="p">=</span> g<span class="p">.</span>cited_id <span class="k">AND</span> r<span class="p">.</span>rnk <span class="p">&lt;=</span> <span class="n">10</span><span class="p">)</span><span class="p">)</span> <span class="k">AS</span> hits</code></pre>
+      <ol class="guide">
+        <li><b>reachable</b>answers granted before the filing date that sit in the candidate pool</li>
+        <li><b>hits_at_10</b>answers inside the top 10 of the method's list</li>
+        <li><b>recall_at_10</b>hits divided by answers, averaged over queries; hit_at_10 is the share of queries with at least one hit</li>
+      </ol>
+    </div>
+    <p class="pa-src anchor-left">Q5 in 03_queries.sql, outer query; the per-query part joins gold, query_set, patent and patent_abstract and is not shown.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-family" data-layout="stack" data-id="family" data-title="Family rule" data-chrome="none" data-recipe="code-focus" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="A recursive CTE blocks the whole continuation family, at any depth"
+    data-metaphor="부록 코드: 정지, 재귀 CTE 전체가 한 장에">
+    <h2 class="pa-title anchor-left">A recursive CTE blocks the whole continuation family, at any depth</h2>
+    <div class="anchor-left fam-wrap"><pre class="code" data-lines="0:all" role="group" aria-label="Family block recursive CTE"><code><span class="k">INSERT</span> <span class="k">IGNORE</span> <span class="k">INTO</span> family_block <span class="p">(</span>query_id<span class="p">,</span> patent_id<span class="p">)</span>
+<span class="k">WITH</span> <span class="hl-on"><span class="k">RECURSIVE</span></span> fam <span class="k">AS</span> <span class="p">(</span>
+  <span class="k">SELECT</span> q<span class="p">.</span>query_id<span class="p">,</span> a<span class="p">.</span>application_id <span class="k">AS</span> app
+  <span class="k">FROM</span> query_set q <span class="k">JOIN</span> application a <span class="k">ON</span> a<span class="p">.</span>patent_id <span class="p">=</span> q<span class="p">.</span>query_id
+  <span class="k">UNION</span>                                                <span class="c">-- UNION stops on cycles</span>
+  <span class="k">SELECT</span> f<span class="p">.</span>query_id<span class="p">,</span> r<span class="p">.</span>related_doc_number              <span class="c">-- numbers this application lists</span>
+  <span class="k">FROM</span> fam f
+  <span class="k">JOIN</span> application a <span class="k">ON</span> a<span class="p">.</span>application_id <span class="p">=</span> f<span class="p">.</span>app
+  <span class="k">JOIN</span> us_rel_doc r <span class="k">ON</span> r<span class="p">.</span>patent_id <span class="p">=</span> a<span class="p">.</span>patent_id
+  <span class="k">WHERE</span> <span class="p">(</span>r<span class="p">.</span>related_doc_kind <span class="k">IN</span> <span class="p">(</span><span class="s">'parent-doc'</span><span class="p">,</span> <span class="s">'child-doc'</span><span class="p">)</span> <span class="k">OR</span> r<span class="p">.</span>related_doc_type <span class="p">=</span> <span class="s">'us-provisional-application'</span><span class="p">)</span>
+    <span class="k">AND</span> <span class="f">NULLIF</span><span class="p">(</span>r<span class="p">.</span>related_doc_number<span class="p">,</span> <span class="s">''</span><span class="p">)</span> <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+  <span class="k">UNION</span>
+  <span class="k">SELECT</span> f<span class="p">.</span>query_id<span class="p">,</span> a<span class="p">.</span>application_id                  <span class="c">-- applications that list this number</span>
+  <span class="k">FROM</span> fam f
+  <span class="k">JOIN</span> us_rel_doc r <span class="k">ON</span> r<span class="p">.</span>related_doc_number <span class="p">=</span> f<span class="p">.</span>app
+  <span class="k">JOIN</span> application a <span class="k">ON</span> a<span class="p">.</span>patent_id <span class="p">=</span> r<span class="p">.</span>patent_id
+  <span class="k">WHERE</span> <span class="p">(</span>r<span class="p">.</span>related_doc_kind <span class="k">IN</span> <span class="p">(</span><span class="s">'parent-doc'</span><span class="p">,</span> <span class="s">'child-doc'</span><span class="p">)</span> <span class="k">OR</span> r<span class="p">.</span>related_doc_type <span class="p">=</span> <span class="s">'us-provisional-application'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> f<span class="p">.</span>query_id<span class="p">,</span> a<span class="p">.</span>patent_id
+<span class="k">FROM</span> fam f
+<span class="k">JOIN</span> application a <span class="k">ON</span> a<span class="p">.</span>application_id <span class="p">=</span> f<span class="p">.</span>app
+<span class="k">WHERE</span> a<span class="p">.</span>patent_id <span class="p">&lt;&gt;</span> f<span class="p">.</span>query_id<span class="p">;</span></code></pre></div>
+    <p class="pa-src anchor-left">From 03_queries.sql. On the toy data, X1901, the grandparent of X2502, is blocked; the parent-grant trap on X2503 blocks nothing.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-pool" data-layout="stack" data-id="pool" data-title="Candidate pool" data-chrome="none" data-recipe="code-focus" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="The candidate pool is built without the 2025 test patents&#x27; citations"
+    data-metaphor="부록 코드와 읽기 안내: 풀의 세 출처">
+    <h2 class="pa-title anchor-left">The candidate pool is built without the 2025 test patents' citations</h2>
+    <div class="anchor-left pool-wrap"><pre class="code" data-lines="0:all" role="group" aria-label="Candidate pool in DuckDB"><code><span class="c">-- 3. candidate pool, built WITHOUT the 2025 test patents' citations:</span>
+<span class="c">--    what 2010-2024 G06Q patents cited + a fixed 2% sample of all 2005-2024 utility</span>
+<span class="c">--    patents as distractors. An answer cited only by a 2025 patent is left out of the</span>
+<span class="c">--    pool on purpose: it stays in the Recall denominator as unreachable.</span>
+<span class="k">CREATE</span> <span class="k">OR</span> <span class="k">REPLACE</span> <span class="k">TABLE</span> pool <span class="k">AS</span>
+<span class="k">SELECT</span> u<span class="p">.</span>citation_patent_id <span class="k">AS</span> patent_id
+<span class="k">FROM</span> cit u <span class="k">JOIN</span> g06q g <span class="k">USING</span> <span class="p">(</span>patent_id<span class="p">)</span>
+<span class="k">WHERE</span> <span class="hl-on">g<span class="p">.</span>patent_date <span class="p">&lt;</span> <span class="s">'2025-01-01'</span></span> <span class="k">AND</span> <span class="f">coalesce</span><span class="p">(</span>u<span class="p">.</span>citation_patent_id<span class="p">,</span> <span class="s">''</span><span class="p">)</span> <span class="p">&lt;&gt;</span> <span class="s">''</span>
+<span class="k">UNION</span>
+<span class="k">SELECT</span> patent_id <span class="k">FROM</span> <span class="f">tsv</span><span class="p">(</span><span class="s">'g_patent.tsv'</span><span class="p">)</span>
+<span class="k">WHERE</span> patent_type <span class="p">=</span> <span class="s">'utility'</span>
+  <span class="k">AND</span> patent_date <span class="k">BETWEEN</span> <span class="s">'2005-01-01'</span> <span class="k">AND</span> <span class="s">'2024-12-31'</span>
+  <span class="k">AND</span> <span class="f">hash</span><span class="p">(</span>patent_id<span class="p">)</span> <span class="p">%</span> <span class="n">50</span> <span class="p">=</span> <span class="n">0</span>                      <span class="c">-- 2%, same rows on every run</span>
+<span class="k">UNION</span>
+<span class="k">SELECT</span> patent_id <span class="k">FROM</span> g06q<span class="p">;</span>                         <span class="c">-- citers and test queries</span></code></pre>
+      <ol class="guide">
+        <li><b>2010 to 2024</b>what the G06Q patents granted before 2025 cited</li>
+        <li><b>2%</b>a fixed sample of all 2005 to 2024 utility patents, as distractors</li>
+        <li><b>g06q</b>the citers and the test queries themselves</li>
+      </ol>
+    </div>
+    <p class="pa-src anchor-left">From 00_reduce_duckdb.sql. On the toy run, X1304, cited only by test patent X2503, stays outside the pool.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-limits" data-layout="stack" data-id="limits" data-title="Limits" data-chrome="none" data-recipe="ledger-table" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Five limits apply to our numbers; the biggest is an incomplete examiner answer key, so only Hit@10 is a safe lower bound"
+    data-metaphor="부록 표: 한계 다섯이 한 행씩, 첫 행(정답 목록 불완전)이 가장 또렷하고 Hit@10만 강조색">
+    <h2 class="pa-title anchor-left"><span class="soft">Five limits on our numbers.</span><br>The biggest: examiners cite some relevant patents, not all</h2>
+    <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger anchor-left tb2">
+      <thead><tr><th>Limit</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td>Incomplete answer key</td><td>Examiners cite some relevant patents, not all; only <span class="hi">Hit@10</span> is a safe lower bound.</td></tr>
+        <tr><td>US patents only</td><td>The citation table holds US granted patents only, so 812 of 2,000 test patents have no answer at all.</td></tr>
+        <tr><td>New technology</td><td>No cited neighbors, no co-citation; a wrong text seed pulls in wrong neighbors.</td></tr>
+        <tr><td>Applicant habits</td><td>Part of the every-citation gain may come from applicants repeating their own citation lists; untested, no assignee table loaded.</td></tr>
+        <tr><td>Scope</td><td>US patents, G06Q only, current CPC codes rather than the codes at grant.</td></tr>
+      </tbody>
+    </table>
+    <p class="pa-src anchor-left">Buckley and Voorhees 2004 on incomplete judgments; MySQL 8.4 manual; PatentsView data dictionary.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-lesson" data-layout="stack" data-id="lesson" data-title="First run lessons" data-chrome="none" data-recipe="ledger-table" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="The first full run taught us four fixes before the 2,000-patent test"
+    data-metaphor="부록 표: 발견 넷이 한 행씩, 제목의 &#x27;네 가지 수정&#x27;만 강조색">
+    <h2 class="pa-title anchor-left"><span class="soft">What the first full run taught us:</span><br><em>four fixes</em> before the 2,000-patent test</h2>
+    <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger anchor-left tb2">
+      <thead><tr><th>We found</th><th>Fix and its effect</th></tr></thead>
+      <tbody>
+        <tr><td>MySQL FULLTEXT has no length normalisation</td><td>Long, off-topic abstracts ranked first. BM25 on the same 200 queries: same-field Hit@10 <span class="num">0.011</span> to <span class="num">0.055</span>.</td></tr>
+        <tr><td>Family walk matched patent numbers to application numbers</td><td>Parent-grant rows hold patent numbers. Walking only parent, child and provisional links: <span class="num">5,618</span> to <span class="num">594</span> blocked rows on 200 queries.</td></tr>
+        <tr><td>Pool admitted candidates through later citations</td><td>A per-query rule now uses only citations made before filing; it removed <span class="num">59,191</span> candidates over 2,000 queries.</td></tr>
+        <tr><td>Co-citation could barely reach the answers</td><td>With 5 seeds and examiner citations, <span class="num">3</span> of 195 other-field answers were reachable; with 10 seeds and every citation, <span class="num">16</span>. v2 uses the second setting.</td></tr>
+      </tbody>
+    </table>
+    <p class="pa-src anchor-left">Run 1: 200 queries. Defects 2 and 3 were found by an adversarial audit of our SQL; numbers from MySQL and DuckDB outputs (sql/full_run).</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-qa" data-layout="stack" data-id="qa" data-title="Backup: questions" data-chrome="none" data-recipe="ledger-table" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="The data behind the test: 152,631,929 citation rows, 2,000 test queries, 12 tables"
+    data-metaphor="부록 표: 교수가 되묻는 네 질문(몇 개, 가장 중요한 변수, 출처, 기능)이 한 행씩">
+    <h2 class="pa-title anchor-left"><span class="soft">How many, which variable, where from, which feature:</span><br>the data behind the test, in four answers</h2>
+    <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger anchor-left tb2">
+      <thead><tr><th>Question</th><th>Our answer</th></tr></thead>
+      <tbody>
+        <tr><td>How many?</td><td>Six PatentsView tables, <span class="num">152,631,929</span> citation rows; <span class="num">2,000</span> test queries; <span class="num">12</span> tables in our schema (6 source, 6 derived).</td></tr>
+        <tr><td>Most important variable?</td><td>citation_category: it decides the answers and the training signal. Then cpc_subclass, which splits same field from other field.</td></tr>
+        <tr><td>Where from?</td><td>USPTO PatentsView bulk tables, Q4 2025 update (grants to 2025-12-30), served from the USPTO Open Data Portal.</td></tr>
+        <tr><td>Which feature?</td><td>The two-list screen: ten slots, the other-field list on the right, each co-cited result with its evidence.</td></tr>
+      </tbody>
+    </table>
+    <p class="pa-src anchor-left">Raw row counts counted with DuckDB on the Q4 2025 files; loaded counts are printed by 01_load_mysql.sql.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide s-buyers" data-layout="stack" data-id="buyers" data-title="Buyers" data-chrome="none" data-recipe="ledger-table" data-appendix data-static="appendix for Q&amp;A"
+    data-claim="Fintech IP teams first, software start-ups next; search agencies are today&#39;s paying market"
+    data-metaphor="부록 표: 구매자 셋이 한 행씩, 첫 구매자만 강조색, 가격 형태는 가정으로 표시">
+    <h2 class="pa-title anchor-left"><span class="soft">Fintech IP teams first, start-ups next;</span><br>search agencies already buy today</h2>
+    <table data-part="ledger" data-fx="rows" data-row-stagger="0.1" class="pa-ledger anchor-left tb2 by-tab">
+      <thead><tr><th>Buyer</th><th>They get</th><th>What we know</th><th>Priced as (assumed)</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td>Fintech IP teams, first</td><td>a second list next to their current tool</td><td>46.3% of G06Q examiner citations sit on other shelves; a human search costs about <span class="num">$2,500</span> (AIPLA 2023 median)</td><td>seat, monthly</td></tr>
+        <tr><td>Software start-ups, next</td><td>two lists before a <span class="num">$2,500</span> search</td><td>3 in 4 did not search patents regularly</td><td>per report</td></tr>
+        <tr><td>Search agencies, today&#39;s market</td><td>an other-field list for each case</td><td>KIPO budgets <span class="num">KRW 367,000</span> per outsourced search</td><td>API, per case</td></tr>
+      </tbody>
+    </table>
+    <p class="pa-body anchor-left by-gap">Willingness to pay is not confirmed yet. The cheapest check is to ask a few IP managers.</p>
+    <p class="pa-src anchor-left">PatentsView; AIPLA Economic Survey 2023; Berkeley Patent Survey 2008; KIPO notice 2024-37. Pricing forms are our assumption, not tested with buyers.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide sc s-words" data-id="evidence-words" data-appendix data-static="evidence for Q&amp;A" data-title="No shared words" data-chrome="none" data-recipe="two-columns"
+    data-claim="The patent the examiner cited shares none of the search's key words"
+    data-metaphor="두 특허의 실제 도면을 나란히: 왼쪽은 표의 셀을 고르는 화면, 오른쪽은 사용자 묶음과 자원 묶음. 여섯 낱말이 오른쪽 초록에 하나도 없음을 줄 긋기로"
+    data-beats="0.9/3/0.4, 1.0/3, 1.0/3, 1.2/4">
+    <p class="pa-act" style="left:120px;top:64px" data-fx="fade" data-at="0-0.3"><b>A real case</b>from our 2,000-patent test</p>
+    <h2 class="pa-title" style="left:120px;top:104px" data-fx="rise" data-at="0.05"><span class="soft">The patent the examiner cited</span><br>shares none of the search's key words</h2>
+    <div class="cols-2 wd-cols" style="left:120px;top:322px" data-baseline="free">
+      <figure class="wd-fig" data-part="is" data-fx="fade" data-b="1">
+        <div class="wd-img a"><img src="img/fig_splunk_menu.png" alt="Detail of a drawing in US 12,360,991: a selected value in a log table and the menu of search options it opens"></div>
+        <figcaption><b>US 12,360,991</b><span class="who">Splunk, 2025 · the search</span><span class="what">Click cells in a table of events; the tool writes the search command</span></figcaption>
+      </figure>
+      <figure class="wd-fig" data-part="isnot" data-fx="fade" data-b="2">
+        <div class="wd-img b"><img src="img/fig_varonis_top.png" alt="Detail of FIG. 2 in US 9,641,334: group users by access permissions, group computer resources by access control lists"></div>
+        <figcaption><b class="hi">US 9,641,334</b><span class="who">Varonis, 2017 · cited by the examiner</span><span class="what">Group users and files, then decide who may open what</span></figcaption>
+      </figure>
+    </div>
+    <p class="wd-words" style="left:1040px;top:930px" data-fx="fade" data-b="3"><span class="lab">Words in its abstract</span>
+      <s data-fx="strike" data-b="3" data-at="0.25">table</s> <s data-fx="strike" data-b="3" data-at="0.25">cell</s> <s data-fx="strike" data-b="3" data-at="0.25">search</s> <s data-fx="strike" data-b="3" data-at="0.25">command</s> <s data-fx="strike" data-b="3" data-at="0.25">event</s> <s data-fx="strike" data-b="3" data-at="0.25">query</s> <span class="zero">0 of 6</span></p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="3" data-at="1.25">Words checked against the abstract of US 9,641,334 B2.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide sc s-value" data-id="value-calc" data-appendix data-static="evidence for Q&amp;A" data-title="Business value" data-chrome="none" data-recipe="calc-line mixed-certainty"
+    data-claim="Found before launch, a patent is a design choice; found after, it is a dispute"
+    data-metaphor="같은 특허 하나를 제품 시간선의 두 자리(설계 중, 출시 뒤)에 놓고, 두 자리의 비용 차이를 식 한 줄로 손익분기까지 잇는다. 금액은 모두 가정 모양"
+    data-beats="0.9/3/0.2, 1.2/3, 1.0/3, 1.6/3, 1.0/4">
+    <h2 class="pa-title va-title" style="left:120px;top:96px" data-fx="rise"><span class="soft">Found before launch, a patent is a design choice.</span><br>Found after, it is a dispute.</h2>
+    <p class="pa-body va-legal" style="left:120px;top:262px" data-fx="fade" data-at="0.5">After launch, a patent holder's claim leaves three exits: change a shipped feature, take a license, or fight a dispute.</p>
+    <svg class="va-line" style="left:0;top:470px" width="1920" height="120" viewBox="0 0 1920 120" aria-hidden="true">
+      <g data-fx="fade" data-b="1" data-at="0-0.5">
+        <line class="axis" x1="120" y1="50" x2="1800" y2="50"/>
+        <line class="tick" x1="120" y1="40" x2="120" y2="60"/><line class="tick" x1="520" y1="40" x2="520" y2="60"/><line class="tick" x1="880" y1="40" x2="880" y2="60"/><line class="tick" x1="1600" y1="40" x2="1600" y2="60"/>
+        <line class="launch" x1="1240" y1="0" x2="1240" y2="66"/>
+        <text x="120" y="100">Idea</text><text x="520" y="100">Design</text><text x="880" y="100">Build</text><text class="lt" x="1240" y="100">Launch</text><text x="1600" y="100">On the market</text>
+      </g>
+      <circle class="dot early" cx="520" cy="50" r="13" data-fx="scale" data-b="1" data-at="0.65-1.05"/>
+      <circle class="dot late" cx="1380" cy="50" r="13" data-fx="scale" data-b="2" data-at="0-0.4"/>
+    </svg>
+    <div class="va-mark early" style="left:520px;top:378px" data-baseline="free" data-fx="fade" data-b="1" data-at="0.65"><span class="va-k">Found at design</span><span class="va-v" data-claim="assume">500,000 won to change the design</span></div>
+    <div class="va-mark late" style="left:1380px;top:378px" data-baseline="free" data-fx="fade" data-b="2" data-at="0"><span class="va-k">The same patent, found after launch</span><span class="va-v" data-claim="assume">3,500,000 won to rework</span></div>
+    <figure class="vis va-calc" style="left:120px;top:650px;--calc-num-size:76px;--calc-label-size:26px;--calc-op-size:56px;--calc-gap:34px" data-vis="calc" data-w="1680" data-h="150" data-b="3"><script type="application/json">{"terms": [{"label": "saved per early change (3,500,000 − 500,000)", "v": 3000000, "unit": "won", "claim": "assume"}, {"label": "extra review per case", "v": 30000, "unit": "won", "claim": "assume"}], "ops": ["÷"], "result": {"label": "break-even: one early change in every", "v": 100, "unit": "cases", "dec": 0}}</script></figure>
+    <p class="va-m" style="left:120px;top:846px" data-fx="fade" data-b="4" data-claim="fact"><b>Measured</b>, after the test: 68 extra cited patents beyond the first ten; 18 queries got their first other-field find.</p>
+    <p class="va-m" style="left:120px;top:892px" data-fx="fade" data-b="4" data-at="0.25" data-claim="unknown"><b>Not measured</b>: review time, disputes avoided.</p>
+    <aside class="claim-key" style="left:1240px;top:958px" data-scope="slide" data-label-fact="measured" data-label-assume="assumed" data-label-unknown="not measured" data-fx="fade" data-b="4" data-at="0.5"></aside>
+    <p class="pa-src" style="left:120px;top:960px" data-fx="fade" data-b="4" data-at="0.5">All won amounts are assumed, for illustration. Measured values: post-hoc analysis of the 2,000-patent confirmation run.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section data-appendix data-static="evidence for Q&amp;A" class="slide sc s-elsewhere" data-id="elsewhere" data-title="Where else it shows up" data-chrome="none" data-recipe="hand-diagram"
+    data-claim="Google Patents' ten similar documents miss it; it appears only in the citation list, after the examiner has done the work"
+    data-metaphor="찾는 길 = 도구마다 가로 줄 하나, 줄 끝 표식(✓ 찾음, ✕ 없음, ? 이 사례에서 안 돌림)이 특허가 나타나는 때(쓰는 중 / 등록 뒤)에 선다. 줄 길이 = 그 특허를 보기까지 기다리는 시간. 우리 줄만 짧고, 8th 만 강조색"
+    data-beats="0.8/3/0.2, 2.9/5, 2.0/4">
+    <h2 class="pa-title" style="left:120px;top:104px" data-fx="rise"><span class="soft">Google Patents shows it only after the examiner cites it.</span><br>We rank it 8th.</h2>
+    <div class="el-head" style="left:120px;top:318px" data-fx="fade" data-at="0.45"><span class="el-target"><b>US 9,641,334</b> (Varonis)</span><span class="el-col" style="left:480px">while drafting</span><span class="el-col" style="left:1240px">after grant</span></div>
+    <svg class="el-art" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" data-bleed="찾는 길 여섯 줄을 장 좌표에 바로 그리는 한 장짜리 svg" aria-hidden="true">
+      <g class="el-axis" data-fx="fade" data-at="0.65"><path d="M780 372V900M1540 372V900"/></g>
+      <g class="el-lane" data-fx="draw" data-b="1" data-at="0.2"><path d="M640 410H1508"/></g>
+      <g class="el-no" data-fx="draw" data-b="1" data-at="0.8"><path d="M1526 396L1554 424M1554 396L1526 424"/></g>
+      <g class="el-lane" data-fx="draw" data-b="1" data-at="1.2"><path d="M640 490H1508"/></g>
+      <g class="el-yes" data-fx="draw" data-b="1" data-at="1.85"><path d="M1524 490L1536 503L1558 474"/></g>
+      <g class="el-unk" data-fx="fade" data-b="1" data-at="2.45"><path d="M640 590H1120M1180 590H1600M640 650H1120M1180 650H1600M640 710H1120M1180 710H1600"/></g>
+      <g class="el-ours" data-fx="draw" data-b="2" data-at="0.4"><path d="M640 830H748"/></g>
+      <g class="el-yes hi" data-fx="draw" data-b="2" data-at="1.0"><path d="M764 830L776 843L798 814"/></g>
+    </svg>
+    <div class="el-lab" style="left:120px;top:380px" data-fx="rise" data-b="1" data-at="0.0"><b>Google Patents</b><span style="top:12px">similar documents</span><span style="top:92px">citations list</span></div>
+    <p class="el-tag" style="left:1580px;top:476px" data-fx="fade" data-b="1" data-at="2.2">examiner-cited</p>
+    <div class="el-lab unk" style="left:120px;top:560px" data-fx="fade" data-b="1" data-at="2.45"><b>Keywert</b><br><b>Ambercite</b><br><b>PatSnap</b><span class="q" style="left:1018px;top:-4px">?</span><span class="q" style="left:1018px;top:56px">?</span><span class="q" style="left:1018px;top:116px">?</span></div>
+    <p class="el-tag" style="left:1640px;top:636px" data-fx="fade" data-b="1" data-at="2.75">not checked</p>
+    <div class="el-lab" style="left:120px;top:800px" data-fx="rise" data-b="2" data-at="0.1"><b>Prior-Art Radar</b><span style="top:12px">your description</span></div>
+    <p class="pa-num hi el-8" style="left:820px;top:790px" data-fx="num" data-b="2" data-at="1.35">8<small>th</small></p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="2" data-at="1.75">Google Patents page of US 12,360,991 B1, December 2026</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide sc s-movielens" data-appendix data-static="appendix for Q&amp;A" data-id="movielens" data-title="MovieLens, with patents" data-chrome="none" data-recipe="cards-row"
+    data-claim="Liked together in the MovieLens lab is cited together for patents"
+    data-metaphor="왼쪽에 MovieLens 실제 영화 화면(비슷한 영화 줄)과 '함께 좋아함', 클릭하면 오른쪽에 2020년 특허의 실제 인용 목록(세 줄이 함께 인용됨)과 '함께 인용됨', 아래 한 줄로 낱말 대응"
+    data-beats="1.4/3, 1.2/4">
+    <h2 class="pa-title ml-title" style="left:120px;top:150px" data-fx="rise"><span class="soft">It is the MovieLens lab,</span> with patents.</h2>
+
+    <figure class="ml-fig a" data-part="card" style="left:120px;top:296px" data-fx="rise" data-at="0.4">
+      <figcaption><b>Liked together</b><span>MovieLens, our class lab</span></figcaption>
+      <img src="img/ml_similar_crop.jpg" alt="MovieLens page for Castle in the Sky with its Similar Movies row" style="width:737px;height:448px">
+    </figure>
+    <figure class="ml-fig b" data-part="card" style="left:937px;top:296px" data-fx="rise" data-b="1" data-at="0.1">
+      <figcaption><b class="hi">Cited together</b><span>One 2020 patent's reference list</span></figcaption>
+      <img src="img/gp_bridge_cited.jpg" alt="Reference rows of a 2020 patent on Google Patents, with one Varonis row and two Splunk rows highlighted" style="width:863px;height:448px">
+    </figure>
+
+    <p class="ml-map" data-baseline="free" style="left:120px;top:880px" data-fx="fade" data-b="1" data-at="0.7"><span>user <i>=</i> citing patent</span><span>movie <i>=</i> cited patent</span><span>rating <i>=</i> citation</span></p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide sc s-run" data-appendix data-static="appendix for Q&amp;A" data-id="run" data-title="Behind the screen" data-chrome="none" data-recipe="ledger-rows"
+    data-claim="Word search ranks Varonis 228,653; the second list holds it at rank 8, and the examiner cited it"
+    data-metaphor="검은 터미널 창 두 개가 나란히 선다. 왼쪽 단어 검색 출력 맨 아래에 Varonis 행이 228,653위로 흐리게 크고, 클릭하면 오른쪽 둘째 목록 출력에서 같은 특허가 8위 초록으로 올라온다"
+    data-beats="1.6/3/0.2, 1.2/4">
+    <h2 class="pa-title rn-title" style="left:120px;top:150px" data-fx="rise">Behind the screen, real rows.</h2>
+
+    <div class="rn-pane" style="left:120px;top:320px" data-fx="fade" data-at="0.3-0.8">
+      <div class="rn-head"><span class="rn-bar"><span class="q">Q2</span>Word search<span class="eng">DuckDB</span></span><code class="rn-sql">SELECT patent_id,
+  match_bm25(patent_id, :idea) AS score</code></div>
+      <table class="rn-out" data-fx="rows" data-at="0.6-1.6" data-row-stagger="0.5">
+        <thead><tr><th class="r">word rank</th><th>patent</th></tr></thead>
+        <tbody>
+          <tr><td class="r">1</td><td>9,977,803</td></tr>
+          <tr><td class="r">2</td><td>10,013,454</td></tr>
+          <tr><td class="r">3</td><td>10,795,555</td></tr>
+          <tr class="gap"><td class="r">...</td><td></td></tr>
+          <tr class="v lo"><td class="r rk">228,653</td><td>9,641,334 <span class="who">Varonis</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rn-pane" style="left:984px;top:320px" data-fx="fade" data-at="0.3-0.8">
+      <div class="rn-head"><span class="rn-bar"><span class="q">Q4</span>Second list<span class="eng">MySQL</span></span><code class="rn-sql" data-fx="fade" data-b="1" data-at="0-0.4">AND source = 'cocite'
+AND field = 'other'</code></div>
+      <div class="rn-res" data-fx="fade" data-b="1" data-at="0.25-0.45">
+      <table class="rn-out" data-fx="rows" data-b="1" data-at="0.3-1.0" data-row-stagger="0.4">
+        <thead><tr><th class="r">blend rank</th><th>patent</th><th>examiner</th></tr></thead>
+        <tbody>
+          <tr class="v hi"><td class="r rk">8</td><td>9,641,334 <span class="who">Varonis</span></td><td class="ex">cited</td></tr>
+          <tr><td class="r">9</td><td>9,842,160</td><td class="ex">no</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+<section class="slide sc s-worth" data-appendix data-static="appendix for Q&amp;A" data-id="worth" data-title="What the second list costs and buys" data-chrome="none" data-recipe="big-number"
+    data-claim="The second list costs 3.4 more abstracts a search and found 68 more cited references on other shelves in 1,645 searches; as an illustration, $2,500 a search pays if one $500,000 dispute is avoided in 200 searches"
+    data-metaphor="가운데에 실측한 초록 3.4 하나와 두 줄이 서고, 클릭하면 그 자리에서 물러나며 예시라고 밝힌 1 in 200 과 손익분기 식 한 줄로 바뀐다"
+    data-beats="1.6/3/0.2, 1.4/4">
+    <h2 class="pa-title wo-title" data-baseline="free" style="left:0;top:150px;width:1920px" data-fx="rise" data-at="0.2">A little more reading finds what words missed.</h2>
+    <p class="pa-num hi wo-big" data-baseline="free" style="left:0;top:312px;width:1920px" data-fx="num" data-at="0.5" data-out="1">3.4</p>
+    <p class="wo-key" data-baseline="free" style="left:0;top:656px;width:1920px" data-fx="fade" data-at="0.9" data-out="1">more abstracts to read per search</p>
+    <p class="wo-sub" data-baseline="free" style="left:0;top:712px;width:1920px" data-fx="fade" data-at="1.2" data-out="1">+68 cited references found on other shelves across 1,645 searches</p>
+    <p class="wo-tag" data-baseline="free" style="left:0;top:264px;width:1920px" data-fx="fade" data-b="1" data-at="0.25">Break-even illustration, not a measurement</p>
+    <p class="pa-num wo-big wo-ill" data-baseline="free" style="left:0;top:368px;width:1920px" data-fx="num" data-b="1" data-at="0.55">1 in 200</p>
+    <p class="wo-key" data-baseline="free" style="left:0;top:712px;width:1920px" data-fx="fade" data-b="1" data-at="0.95">If the extra review cost a $2,500 search and one dispute costs $500,000, avoiding one in 200 breaks even.</p>
+    <p class="wo-sub" data-baseline="free" style="left:0;top:784px;width:1920px" data-fx="fade" data-b="1" data-at="1.25">Measured: 3.4 more abstracts a search, +68 cited references, 1,645 searches. Not measured: dollars saved.</p>
+    <p class="pa-src" style="left:120px;top:1000px" data-fx="fade" data-b="1" data-at="1.4">AIPLA 2023 medians.</p>
+    <a class="pa-back" href="#/hub">Back to appendix list</a>
+    
+  </section>
+
+</main>
+<!--
+  엔진 스크립트 묶음(recipes.json base_modules.script_order, 순서를 바꾸지 않는다). certainty 는 stage 앞, beat 는 scene 바로 뒤,
+  vis-* 원형 파일은 vis 뒤, continuous-flow 는 flow-scenes 앞이다.
+  안 쓰는 모듈도 지우지 않는다. 그 기법을 쓰는 장을 나중에 더해도 덱 머리를 다시 고칠 일이 없게 한다.
+-->
+<script src="../engine/certainty.js"></script>
+<script src="../engine/stage.js"></script>
+<script src="../engine/scene.js"></script>
+<script src="../engine/beat.js"></script>
+<script src="../engine/transitions.js"></script>
+<script src="../engine/morph.js"></script>
+<script src="../engine/gesture.js"></script>
+<script src="../engine/vis.js"></script>
+<script src="../engine/vis-part.js"></script>
+<script src="../engine/vis-compare2.js"></script>
+<script src="../engine/vis-range.js"></script>
+<script src="../engine/vis-plan.js"></script>
+<script src="../engine/vis-map.js"></script>
+<script src="../engine/board.js"></script>
+<script src="../engine/calc.js"></script>
+<script src="../engine/continuous-flow.js"></script>
+<script src="../engine/flow-scenes.js"></script>
+<script src="../engine/craft.js"></script>
+<script src="../engine/matrix.js"></script>
+<script src="../engine/fold.js"></script>
+<script src="../engine/mark.js"></script>
+<script src="../engine/code.js"></script>
+<script src="../engine/spine.js"></script>
+<script src="../engine/sfx.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

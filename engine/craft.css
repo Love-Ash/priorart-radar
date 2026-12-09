@@ -1,0 +1,338 @@
+/*
+  모션 마감 도구 스타일 (craft, 2026-11-29). craft.js, scene.js 와 짝이다. 근거 시점은 craft.js 머리 주석에 있다.
+  - 값은 scene.js 의 --k(이징 뒤), --kr(이징 전)와 craft.js 의 --rk, --ry, --press, --turn, --ring 이다.
+  - 움직임은 transform, opacity, clip-path, background-position 으로만 한다. 색은 테마 토큰(--fg, --bg, --accent, --line)만 쓴다.
+  - 끝 상태(--k 1)는 변형이 없는 모습이다. 그래서 내보내기와 인쇄 화면이 그대로 깨끗하다.
+  - 둥근 알약 버튼(press)과 테두리·바탕이 있는 판(depth)은 제품 UI·구조도를 그린 그림일 때만 쓴다. 장의 배치 칸으로 쓰지 않으며, 이 파일의 클래스는 어느 것도 장 배치용 카드 모양을 주지 않는다.
+*/
+
+/* ── sheen: 반사 띠 + 카메라 도착 (Apple 55:20, 57:25) ── */
+
+[data-fx~="sheen"] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* 도착: 4.5% 가까이에서 제자리로. 사진 자체를 키우고 테두리 상자는 그대로라 배치가 흔들리지 않는다 */
+[data-fx~="sheen"] > img,
+[data-fx~="sheen"] > picture,
+[data-fx~="sheen"] > video {
+  display: block;
+  transform: scale(calc(1 + (1 - var(--k)) * var(--sheen-arrive, 0.045)));
+  transform-origin: var(--sheen-origin, 50% 55%);
+}
+
+/* 띠 한 쌍: 앞의 어두운 띠와 밝은 띠. 띠는 왼쪽 밖에서 오른쪽 밖으로 지나가고 끝나면 보이지 않는다 */
+.craft-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: linear-gradient(var(--sheen-angle, 104deg),
+    transparent 40%,
+    color-mix(in srgb, var(--bg) 22%, transparent) 46%,
+    color-mix(in srgb, var(--sheen-color, var(--fg)) var(--sheen-strength, 20%), transparent) 50%,
+    color-mix(in srgb, var(--sheen-color, var(--fg)) 8%, transparent) 53%,
+    transparent 57%);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: calc((1 - var(--kr)) * 100%) 0;
+  opacity: clamp(0, calc(min(var(--kr), 1 - var(--kr)) * 6), 1);
+  /* screen 은 밝히기만 해서 어두운 화면에서도 띠가 보이고 밝은 곳이 하얗게 타지 않는다. 앞의 어두운 띠는 normal 블렌드로 바꿀 때만 보인다 */
+  mix-blend-mode: var(--sheen-blend, screen);
+}
+
+.craft-sheen.is-masked {
+  -webkit-mask-image: var(--sheen-mask);
+  mask-image: var(--sheen-mask);
+  -webkit-mask-size: var(--sheen-mask-size, contain);
+  mask-size: var(--sheen-mask-size, contain);
+  -webkit-mask-position: var(--sheen-mask-pos, 50% 50%);
+  mask-position: var(--sheen-mask-pos, 50% 50%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* ── depth: 뒤로 겹친 판이 벌어진다 (NVIDIA 1:08:35, 4117.5초, 4126.0초) ── */
+
+[data-fx~="depth"] {
+  display: grid;
+  position: relative;
+}
+
+/* 모든 판이 같은 칸에 겹친다. 첫 자식(--z 0)이 맨 앞. 뒤 판은 테두리가 어둡고 조금 작고 흐리다 */
+[data-fx~="depth"] > .craft-plane {
+  grid-area: 1 / 1;
+  z-index: calc(20 - var(--z));
+  transform:
+    translate3d(calc(var(--z) * var(--k) * var(--depth-dx, 44px)), calc(var(--z) * var(--k) * var(--depth-dy, -36px)), 0)
+    scale(calc(1 - var(--z) * var(--k) * var(--depth-shrink, 0.035)));
+  transform-origin: 0 100%;
+  /* 판은 불투명하다(뒤 판의 세부가 앞 판에 비치지 않게). 어두워지는 것은 바탕·테두리·글자색이고 투명도가 아니다 */
+  border: var(--depth-border, 1.5px) solid color-mix(in srgb, var(--fg) calc(62% - var(--z) * 18%), var(--bg));
+  background: color-mix(in srgb, var(--fg) calc(6% - var(--z) * 2.5%), var(--bg));
+  color: color-mix(in srgb, var(--fg) calc(100% - var(--z) * 24%), var(--bg));
+}
+
+/* 판 위 라벨은 판이 다 벌어진 뒤에 대상 가까이 나타난다 */
+[data-fx~="depth"] .depth-label {
+  opacity: clamp(0, calc((var(--k) - 0.6) * 2.5), 1);
+}
+
+/* ── rows: 열 기준선을 지키는 행 잘림 등장 (Stripe 표 클립 0.8초, 4.6초, 6.8초) ── */
+
+[data-fx~="rows"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 합친 괘선(border-collapse: collapse)은 표가 그려서 칸의 잘림 상자를 벗어난다. 떨어진 괘선(간격 0)이면 칸이 그려 행과 함께 들어온다 */
+table[data-fx~="rows"] {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* 머리행은 발표 화면에서 24px 아래로 내려가지 않는다. 크기는 --rows-head-size 로 정한다(없으면 표 글자 크기. th 에 직접 준 font-size 는 이 규칙이 덮는다) */
+table[data-fx~="rows"] > thead th {
+  font-size: max(24px, var(--rows-head-size, 1em));
+}
+
+/* 표의 행은 칸마다 같은 값을 물려받는다. 가로로는 움직이지 않으니 열이 흔들리지 않는다 */
+[data-fx~="rows"] .craft-row {
+  --rk: 0;
+  --ry: 1;
+}
+
+/* 칸(또는 목록의 행)이 잘림 상자이고, craft.js 가 감싼 안쪽(.craft-cell)이 그 아래에서 올라온다.
+   상자는 위에서 아래로 열려 칸의 괘선이 행과 함께 도착한다(빈 괘선 줄이 먼저 서 있지 않게). 열 너비와 정렬은 처음부터 그대로다 */
+[data-fx~="rows"] .craft-row > td,
+[data-fx~="rows"] .craft-row > th,
+[data-fx~="rows"] .craft-row:not(tr) {
+  opacity: clamp(0, calc(var(--rk) / 0.55), 1); /* 12/3: 위에서부터 잘려 열리던 행은 숫자가 반토막으로 보였다(E8). 칸이 통째로 옅게 켜지고 안쪽이 15px 오른다 */
+}
+
+[data-fx~="rows"] .craft-cell {
+  display: block;
+  transform: translate3d(0, calc(var(--ry) * 15px), 0);
+}
+
+/* ── press: 눌림, 되튐, 상태 바뀜 (Stripe 아이콘 클립 3초) ── */
+
+[data-fx~="press"] {
+  --press: 0;
+  --turn: 0;
+  --ring: 0;
+  position: relative;
+  transform: scale(calc(1 - var(--press) * var(--press-depth, 0.06))) translate3d(0, calc(var(--press) * 3px), 0);
+}
+
+/* 되튈 때 테두리 고리 하나가 퍼지며 옅어진다(빛 덩어리가 아니라 선 하나) */
+[data-fx~="press"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ring) * -16px);
+  border-radius: inherit;
+  border: 2px solid color-mix(in srgb, var(--press-ring, var(--accent)) calc((1 - var(--ring)) * 70%), transparent);
+  opacity: clamp(0, calc((1 - var(--ring)) * min(1, var(--ring) * 40)), 1);
+  pointer-events: none;
+}
+
+[data-fx~="press"] [data-press-icon] {
+  display: inline-block;
+  transform: rotate(calc(var(--turn) * var(--press-turn, 180deg))) translate3d(0, calc(var(--press) * -4px), 0);
+}
+
+[data-fx~="press"] .press-b {
+  display: none;
+}
+
+[data-fx~="press"].is-done .press-a {
+  display: none;
+}
+
+[data-fx~="press"].is-done .press-b {
+  display: inline;
+}
+
+/* ── world: 빛이 있는 그림 바탕 (2026-12-02 최종 검토 F2) ──
+   왜: 비유 그림이 평평한 바탕 위 2~3px 외곽선이라 레퍼런스의 '빛이 있는 세계'와 가장 멀었다(The Last Boring Slide 의 등불 하나가
+   비추는 검은 바닥과 반사, 땅거미 지평선과 안개, 사람 그림자). 그래서 그림 영역은 기본으로 광원 하나, 바닥면, 지평선 안개를 깐다.
+   어디에: scene.js 가 그림으로 고른 svg(.scene-pic, 글이 겹치지 않는 svg.field 나 data-camera 를 단 svg)와 data-world 를 단 요소.
+           data-world="off" 는 끈다. "top" 은 위에서 내려다본 그림(지도)이라 바닥면과 안개 없이 빛과 그늘만. "grain" 은 낟알을 더한다.
+   색은 테마 토큰에서만 온다(--accent 빛, --fg 바닥, --bg 바탕). 밝은 테마에서는 빛이 바탕보다 밝을 수 없으니 빛 자리는 따뜻하게
+   물들이고(옅게) 빛에서 먼 가장자리를 어둡게 해 빛의 감쇠를 그늘로 보인다. 보라·인디고 색이나 글자 둘레 빛은 쓰지 않는다.
+   빛 자리와 지평선은 토큰으로 옮긴다(장이나 svg 에 인라인으로 준다):
+     --world-light-x, --world-light-y  광원 자리(그 요소 상자 기준 %), --world-light-r 빛이 닿는 반지름, --world-light-a 세기
+     --world-horizon  지평선 높이(%), --world-floor-a 바닥면 짙기, --world-haze-a 지평선 안개(색 --world-haze, 기본은 빛과 글색 반반),
+     --world-shade-a 가장자리 그늘
+   그림 재료(같은 토큰을 쓴다): .world-body(빛을 받는 몸통, 위가 밝고 아래가 어둡다), .world-body-side(오른쪽이 밝다),
+     .world-ground(땅), .world-rim(빛을 받는 윗선), .world-shadow(접지 그림자, 흐린 타원), .world-far(먼 것은 안개 쪽으로 옅다),
+     .world-glint(물 위 반사 줄). 바탕은 움직이지 않는다(카메라는 그 위의 그림만 민다).
+   재료 선택자는 .slide 를 앞에 둔 형태도 함께 준다. 덱 CSS 의 '.field path { fill: none }'(0,1,1)보다 세야 칠이 산다. */
+
+:root {
+  /* --world-light(빛 색)은 여기 두지 않는다. :root 에서 var(--accent) 로 풀리면 장마다 바뀐 강조색(밝은 장)을 못 따라간다. 기본은 그 장의 --accent */
+  --world-light-x: 70%;
+  --world-light-y: 34%;
+  --world-light-r: 900px;
+  --world-light-a: 20%;
+  --world-horizon: 72%;
+  --world-floor-a: 7%;
+  --world-haze-a: 9%;
+  --world-shade-a: 34%;
+  --world-shadow-a: 55%;
+}
+
+/* 밝은 장: 빛은 옅게 물들이고 그늘로 감쇠를 보인다. scene.js 가 장 바탕색을 재서 밝으면 world-on-light 를 단다
+   (data-tone="light" 장과 바탕이 흰 방향 테마 모두) */
+.slide[data-tone="light"],
+.world-on-light {
+  --world-light-a: 9%;
+  --world-haze-a: 5%;
+  --world-shade-a: 9%;
+  --world-shadow-a: 22%;
+  --world-floor-a: 5%;
+}
+
+svg.scene-pic:not([data-world="off"]),
+[data-world]:not([data-world="off"]) {
+  background-color: transparent;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-image:
+    var(--world-grain-img, none),
+    /* 1 광원: 한 점에서 멀어질수록 빠르게 준다(거리 제곱 감쇠를 마디 다섯으로) */
+    radial-gradient(circle var(--world-light-r) at var(--world-light-x) var(--world-light-y),
+      color-mix(in srgb, var(--world-light, var(--accent)) var(--world-light-a), transparent) 0%,
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.5), transparent) 9%,
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.22), transparent) 24%,
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.07), transparent) 50%,
+      transparent 100%),
+    /* 2 바닥에 떨어진 빛 웅덩이(광원 아래 바닥면 위의 납작한 타원) */
+    radial-gradient(ellipse calc(var(--world-light-r) * 0.62) calc(var(--world-light-r) * 0.1) at var(--world-light-x) calc(var(--world-horizon) + 8%),
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.55), transparent) 0%,
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.15), transparent) 45%,
+      transparent 100%),
+    /* 3 지평선 안개(대기 원근: 먼 곳일수록 빛 색 쪽으로 옅어진다) */
+    linear-gradient(to bottom,
+      transparent calc(var(--world-horizon) - 18%),
+      color-mix(in srgb, var(--world-haze, color-mix(in srgb, var(--world-light, var(--accent)) 50%, var(--fg))) calc(var(--world-haze-a) * 0.4), transparent) calc(var(--world-horizon) - 6%),
+      color-mix(in srgb, var(--world-haze, color-mix(in srgb, var(--world-light, var(--accent)) 50%, var(--fg))) var(--world-haze-a), transparent) var(--world-horizon),
+      color-mix(in srgb, var(--world-haze, color-mix(in srgb, var(--world-light, var(--accent)) 50%, var(--fg))) calc(var(--world-haze-a) * 0.3), transparent) calc(var(--world-horizon) + 5%),
+      transparent calc(var(--world-horizon) + 14%)),
+    /* 4 바닥면: 지평선에서 시작해 가까울수록 짙다 */
+    linear-gradient(to bottom,
+      transparent var(--world-horizon),
+      color-mix(in srgb, var(--fg) calc(var(--world-floor-a) * 0.45), transparent) calc(var(--world-horizon) + 0.3%),
+      color-mix(in srgb, var(--fg) var(--world-floor-a), transparent) 100%),
+    /* 5 빛에서 먼 가장자리 그늘 */
+    radial-gradient(circle calc(var(--world-light-r) * 1.9) at var(--world-light-x) var(--world-light-y),
+      transparent 38%,
+      color-mix(in srgb, #000 calc(var(--world-shade-a) * 0.5), transparent) 72%,
+      color-mix(in srgb, #000 var(--world-shade-a), transparent) 100%);
+}
+
+/* 위에서 내려다본 그림: 바닥면과 안개 없이 빛과 그늘만 */
+[data-world~="top"]:not([data-world="off"]) {
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-image:
+    var(--world-grain-img, none),
+    radial-gradient(circle var(--world-light-r) at var(--world-light-x) var(--world-light-y),
+      color-mix(in srgb, var(--world-light, var(--accent)) var(--world-light-a), transparent) 0%,
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.5), transparent) 9%,
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.22), transparent) 24%,
+      color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.07), transparent) 50%,
+      transparent 100%),
+    radial-gradient(circle calc(var(--world-light-r) * 1.9) at var(--world-light-x) var(--world-light-y),
+      transparent 38%,
+      color-mix(in srgb, #000 calc(var(--world-shade-a) * 0.5), transparent) 72%,
+      color-mix(in srgb, #000 var(--world-shade-a), transparent) 100%);
+}
+
+/* 낟알(고를 때만, data-world 에 grain): 회색 잡음 6% 를 맨 위 겹으로 얹는다. 씨앗이 정해진 무늬라 내보내기가 매번 같다 */
+[data-world~="grain"] {
+  --world-grain-img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 .06'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* 빛을 받는 몸통: 위(광원 쪽)가 밝고 아래로 어두워진다. 그라디언트는 scene.js 가 재료를 쓰는 svg 안에 넣고 --world-lit 로 넘긴다 */
+.slide .world-body,
+.world-body {
+  fill: var(--world-lit, color-mix(in srgb, var(--fg) 12%, var(--bg)));
+}
+
+.slide .world-body-side,
+.world-body-side {
+  fill: var(--world-lit-side, color-mix(in srgb, var(--fg) 12%, var(--bg)));
+}
+
+.world-lit-0 {
+  stop-color: color-mix(in srgb, var(--world-light, var(--accent)) 26%, color-mix(in srgb, var(--fg) 22%, var(--bg)));
+}
+
+.world-lit-1 {
+  stop-color: color-mix(in srgb, var(--fg) 12%, var(--bg));
+}
+
+.world-lit-2 {
+  stop-color: color-mix(in srgb, #000 22%, color-mix(in srgb, var(--fg) 6%, var(--bg)));
+}
+
+.slide .world-ground,
+.world-ground {
+  fill: color-mix(in srgb, #000 18%, color-mix(in srgb, var(--fg) 9%, var(--bg)));
+}
+
+.slide .world-rim,
+.world-rim {
+  fill: none;
+  stroke: color-mix(in srgb, var(--world-light, var(--accent)) 55%, var(--fg));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .7;
+}
+
+.slide .world-shadow,
+.world-shadow {
+  fill: var(--world-shadow-fill, color-mix(in srgb, #000 var(--world-shadow-a), transparent));
+  background: radial-gradient(closest-side, color-mix(in srgb, #000 var(--world-shadow-a), transparent), transparent);
+}
+
+.world-shadow-0 {
+  stop-color: color-mix(in srgb, #000 var(--world-shadow-a), var(--bg));
+  stop-opacity: 1;
+}
+
+.world-shadow-1 {
+  stop-color: var(--bg);
+  stop-opacity: 0;
+}
+
+.world-far {
+  opacity: .5;
+}
+
+.slide .world-glint,
+.world-glint {
+  fill: none;
+  stroke: var(--world-light, var(--accent));
+  stroke-linecap: round;
+}
+
+/* ── 인쇄는 값과 상관없이 끝 모습 ── */
+
+@media print {
+  [data-fx~="sheen"] > img,
+  [data-fx~="depth"] > .craft-plane,
+  [data-fx~="rows"] .craft-row > td,
+  [data-fx~="rows"] .craft-row:not(tr),
+  [data-fx~="press"],
+  [data-fx~="rows"] .craft-cell {
+    clip-path: none;
+    transform: none;
+    opacity: 1;
+  }
+  .craft-sheen,
+  [data-fx~="press"]::after {
+    display: none;
+  }
+}

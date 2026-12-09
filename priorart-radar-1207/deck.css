@@ -1,0 +1,1111 @@
+:root {
+  --say-max: 1680px;
+}
+
+/* 정의용 SVG 는 자리를 차지하지 않는다 */
+svg.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ── 장면 장 공통 ── */
+
+/* HUD 가 쪽 위치를 알려 주므로 엔진의 위쪽 진행 막대는 숨긴다 */
+.stage-progress {
+  display: none;
+}
+
+.slide.sc {
+  padding: 0;
+  overflow: hidden;
+}
+
+.slide.sc > :not(aside) {
+  position: absolute;
+}
+
+.slide.sc .say {
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.slide.sc .say-num {
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+/* 큰 숫자 뒤의 단위는 작게(숫자가 주장이고 단위는 읽기만 하면 된다) */
+.slide.sc .say-num small {
+  margin-left: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 0.3em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--fg-2);
+}
+
+.kick {
+  margin: 0;
+  font-size: calc(26px * var(--say-label-scale, 1));
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 설명 글의 기준은 30px 이다. 방향 테마(themes/dir-*.css)의 --say-cap-scale 이 이 값에 맞춰 잡혀 있다
+   (kr-caption, single-diagram 이 38px 안팎, test_tokens.py 가 잰다). 큰 문장은 88px 아래로 두지 않는다(방향 배율 0.87 에서 76px) */
+.cap {
+  margin: 0;
+  font-size: calc(30px * var(--say-cap-scale, 1));
+  font-weight: var(--say-cap-weight, inherit);
+  line-height: 1.42;
+  color: var(--fg-2);
+  max-width: 1400px;
+}
+
+.cap.hi {
+  color: var(--accent);
+}
+
+.num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--say-num-weight, 400);
+}
+
+.field {
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+}
+
+.field path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 도해는 figure 의 자리만 준다(크기는 data-w, data-h) */
+.slide.sc figure.vis {
+  margin: 0;
+}
+
+
+/* 엔진 HUD 는 인쇄에서 숨긴다(PDF 끝 빈 쪽 방지) */
+@media print { .scene-hud { display: none !important; } }
+.slide .ph-grain { --grain-a: .05; }
+.slide figure.vis::before { content: none; }
+
+/* ══ Prior-Art Radar 재료 (2026-12-07) ══
+   글꼴: 제목은 Newsreader(편집 세리프, 특허 공보와 판결문의 결), 본문·라벨·숫자는 Archivo(좁은 폭 축으로 큰 숫자를 세운다),
+   특허 번호와 SQL 은 JetBrains Mono. 셋 다 덱 폴더 fonts/ 에서 url() 로 싣는다(V9).
+   색: 검은 무대 하나, 강조는 레이더 인광 초록 하나(--accent). 그 장이 짚는 값 하나에만 쓴다. 구조는 괘선과 여백으로만. */
+@font-face { font-family: "Archivo PA"; src: url("fonts/Archivo-var.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "Newsreader PA"; src: url("fonts/Newsreader-var.ttf") format("truetype"); font-weight: 200 800; font-display: block; }
+
+/* 기호 글꼴: 덱 글꼴에 없는 수식·화살표·표식(Σ √ × → ✕ △)은 JetBrains Mono 전체판, ✓ 는 Noto Sans Symbols 2 가 그린다.
+   이 PC 의 시스템 글꼴(Georgia, Consolas, Segoe UI Symbol)로 떨어지지 않게 모든 글꼴 줄 끝에 둔다(screen V9) */
+@font-face { font-family: "JetBrains Mono PA"; src: url("fonts/JetBrainsMono-var.ttf") format("truetype"); font-weight: 100 800; font-display: block; }
+@font-face { font-family: "PA Symbols"; src: url("fonts/JetBrainsMono-var.ttf") format("truetype"); font-weight: 100 800; font-display: block;
+  unicode-range: U+00B7, U+00D7, U+0391-03C9, U+2190-21FF, U+2200-22FF, U+2264-2265, U+25A0-25FF, U+2715-2717; }
+@font-face { font-family: "PA Check"; src: url("fonts/NotoSansSymbols2-Regular.ttf") format("truetype"); font-display: block; unicode-range: U+2713-2714, U+2610-2612; }
+:root {
+  --font-sans: "Archivo PA", "PA Symbols", "PA Check", "NanumSquare Neo", sans-serif;
+  --font-display: "Newsreader PA", "PA Symbols", "PA Check", serif;
+  --font-serif: "Newsreader PA", "PA Symbols", "PA Check", serif;
+  --font-mono: "JetBrains Mono PA", "JetBrains Mono", "PA Check", monospace;
+  --hair: rgba(250, 250, 250, .16);
+  --hair-2: rgba(250, 250, 250, .30);
+  --pa-dim: #9b9ba4;
+}
+html[lang="en"] body { font-family: var(--font-sans); }
+
+/* 제목: 주장 문장. 세리프 500, 문장 대소문자. 장마다 왼쪽 기준선 x=120 */
+.slide .pa-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 68px;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+  white-space: normal;
+  max-width: 1500px;
+  font-variation-settings: "opsz" 72;
+  margin: 0;
+}
+.slide .pa-title .soft { color: var(--pa-dim); }
+.slide .pa-title em { font-style: normal; color: var(--accent); }
+/* 막 첫 장에만 붙는 작은 막 이름 */
+.slide .pa-act {
+  margin: 0;
+  font: 500 24px/1.2 var(--font-sans);
+  letter-spacing: .02em;
+  color: var(--pa-dim);
+}
+.slide .pa-act b { color: var(--fg-2); font-weight: 600; margin-right: 14px; }
+/* 출처 줄: 아래 왼쪽, 작게 */
+.slide .pa-src {
+  margin: 0;
+  font: 400 24px/1.35 var(--font-sans);
+  color: var(--muted, #8a8a93);
+  max-width: 1500px;
+}
+.slide .pa-body { margin: 0; font: 400 32px/1.4 var(--font-sans); color: var(--fg-2); }
+.slide .pa-mono, .slide.sc code.pa-mono { font-family: var(--font-mono); font-size: .86em; letter-spacing: 0; }
+/* 큰 숫자: 좁은 폭 Archivo */
+.slide .pa-num {
+  font-family: var(--font-sans);
+  font-stretch: 72%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+  line-height: .92;
+  color: var(--fg);
+  margin: 0;
+}
+.slide .pa-num.hi { color: var(--accent); }
+.slide .pa-num small { font-size: .28em; font-stretch: 100%; font-weight: 500; color: var(--fg-2); letter-spacing: 0; margin-left: .12em; }
+.slide .pa-label { margin: 0; font: 500 26px/1.3 var(--font-sans); color: var(--fg-2); }
+/* 괘선 장부(표). 칸 색칠 없이 가는 선과 여백 */
+.slide table.pa-ledger { border-collapse: collapse; font: 400 30px/1.3 var(--font-sans); color: var(--fg-2); }
+.slide table.pa-ledger th { font: 500 22px/1.2 var(--font-sans); color: var(--pa-dim); text-align: left; padding: 0 28px 14px 0; border-bottom: 1px solid var(--hair-2); }
+.slide table.pa-ledger td { padding: 18px 28px 18px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.slide table.pa-ledger td.n, .slide table.pa-ledger th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.slide table.pa-ledger tr.ours td { color: var(--fg); }
+.slide table.pa-ledger .who { color: var(--fg); font-weight: 600; }
+@font-face { font-family: "Newsreader PA"; src: url("fonts/Newsreader-Italic-var.ttf") format("truetype"); font-weight: 200 800; font-style: italic; font-display: block; }
+
+
+/* 00 code: 덱 공통 코드 면(2026-12-07). engine/code.css 위에 얹는다. 상자 없이 편집기처럼 조용하게.
+   왼쪽에 가는 세로 괘선 하나(거터), 그 왼쪽에 흐린 줄 번호. 줄 높이 1.5 안팎.
+   토큰은 parts 의 SQL 을 파이썬으로 감싼 span 이다(글자는 그대로): k 키워드, f 함수, s 문자열, n 숫자, p 구두점, c 주석.
+   색의 위계: 테이블과 열 이름(표시 없음)이 가장 밝고, 키워드는 물러난 찬 회색, 값(문자열·숫자)은 모래색 하나, 주석은 세리프로 흐리게.
+   강조색은 그 장이 짚는 구절(.hl) 하나에만: .hl-on 은 늘, .hl 은 그 줄이 고른 줄(.is-on)일 때만.
+   줄 크기는 장마다 --code-fs, --code-lh 로만 바꾼다. 리거처는 끈다(<= 가 한 글자로 붙지 않게). */
+.slide pre.code {
+  --code-fs: 22px;
+  --code-lh: 33px;
+  --c-id: #ededf0;
+  --c-kw: #8b96a8;
+  --c-fn: #ededf0;
+  --c-lit: #d4bc91;
+  --c-cm: #8a8a93;
+  --c-p: #85858d;
+  --c-gutter: rgba(250, 250, 250, .5);
+  --vis-dim-text: .34;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--code-fs);
+  line-height: var(--code-lh);
+  font-weight: 400;
+  letter-spacing: 0;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  color: var(--c-id);
+  white-space: pre;
+}
+.slide pre.code > code { position: relative; }
+/* 거터 괘선: 글 왼쪽 24px 에 1px */
+.slide pre.code > code::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--hair);
+}
+.slide pre.code .code-line { min-height: var(--code-lh); }
+/* 줄 번호: 작게(.68em), 괘선 왼쪽 18px. 작은 글이 같은 줄 높이 안에서 위로 뜨지 않게 바탕선을 맞춘다(.36 x 글자 차) */
+.slide pre.code .code-line::before {
+  right: calc(100% + 42px);
+  top: calc((var(--code-fs) - 20px) * .5 + .1em);
+  font-size: max(20px, .68em);
+  line-height: var(--code-lh);
+  font-weight: 400;
+  color: var(--c-gutter);
+}
+.slide pre.code .code-line.is-on::before { color: var(--pa-dim); }
+/* 고른 줄의 막대: 거터 괘선 위에 겹치는 3px */
+.slide pre.code .code-line::after { left: -25px; width: 3px; }
+.slide pre.code .code-line.is-on { font-weight: 500; }
+
+.slide pre.code .k { color: var(--c-kw); }
+.slide pre.code .f { color: var(--c-fn); }
+.slide pre.code .s,
+.slide pre.code .n { color: var(--c-lit); }
+.slide pre.code .p { color: var(--c-p); }
+.slide pre.code .c {
+  font-family: var(--font-serif);
+  font-size: 1.1em;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: "opsz" 18;
+  color: var(--c-cm);
+}
+
+/* 강조 구절: 구절 전체(키워드, 구두점까지)가 강조색 하나로 읽힌다 */
+.slide pre.code .hl,
+.slide pre.code .hl * { transition: color var(--code-t, .3s) var(--code-ease, ease); }
+.slide pre.code .hl-on,
+.slide pre.code .hl-on *,
+.slide pre.code .code-line.is-on .hl,
+.slide pre.code .code-line.is-on .hl * { color: var(--accent); }
+html.mode-export .slide pre.code .hl,
+html.mode-export .slide pre.code .hl *,
+.slide pre.code.code-still .hl,
+.slide pre.code.code-still .hl * { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .slide pre.code .hl,
+  .slide pre.code .hl * { transition: none; }
+}
+@media print {
+  .slide pre.code .code-line.is-on { font-weight: 400; }
+}
+
+
+/* 00 story: real case (name withheld). Left: patient monitor, grayscale (the shelf they searched). Click: wireframe 3D graphics tinted to the accent (the shelf that blocked them).
+   Both pictures sit on near-black; lighten blend lets the stage colour show through so no rectangle edge is visible. Bottoms share y=860. */
+.s-story .sy-title { font-size: 64px; white-space: nowrap; }
+.s-story .sy-img { margin: 0; }
+.s-story .sy-img img { display: block; mix-blend-mode: lighten; }
+.s-story .sy-scan img { width: 560px; height: 560px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: soft rectangular alpha mask on the photo edge, not a background gradient */
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: same photo edge mask */
+  mask-composite: intersect; }
+.s-story .sy-wire img { width: 900px; height: auto; filter: saturate(.45) hue-rotate(28deg) brightness(.92);
+  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); /* deslop-ignore: alpha mask on the wireframe image edge, not a background gradient */
+  mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); } /* deslop-ignore: same image edge mask */
+.s-story .sy-lab { margin: 0; display: grid; gap: 8px; white-space: nowrap; }
+.s-story .sy-lab b { font: 600 36px/1.2 var(--font-sans); color: var(--fg); }
+.s-story .sy-lab span { font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-story .sy-hit b { color: var(--accent); }
+
+
+/* 01 title: 스코프 사진 원판 위에 deck.js 의 radar 장면을 같은 중심(1330, 540)으로 그린다.
+   클릭이 없어 deck.js 의 점(비트 1)이 켜지지 않으므로, 같은 씨앗으로 계산한 점 자리를 .ti-dots 에 그린다(정지 각도 기준 밝기).
+   세 이름(your patent, your shelf, other shelves)은 점 옆에 붙는 svg 글이고 고리와 함께 차례로 켜진다. */
+.s-title .ti-scope { width: 1000px; height: 1000px; }
+.s-title .ti-scope img { width: 1000px; height: 1000px; display: block; opacity: .5; }
+.s-title .ti-dots, .s-title .ti-lab { position: absolute; overflow: visible; }
+.s-title .ti-dots .s { fill: var(--fg); }
+.s-title .ti-dots .o { fill: var(--accent); }
+.s-title .ti-lab .ring { fill: none; stroke-width: 1.5; }
+.s-title .ti-lab .ring.c { stroke: var(--fg); opacity: .6; }
+.s-title .ti-lab .ring.s { stroke: var(--fg-2); opacity: .6; }
+.s-title .ti-lab .ring.o { stroke: var(--accent); opacity: .85; }
+.s-title .ti-lab text { font: 500 26px var(--font-sans); }
+.s-title .ti-lab text.c { fill: var(--fg); }
+.s-title .ti-lab text.s { fill: var(--fg-2); }
+.s-title .ti-lab text.o { fill: var(--accent); }
+.s-title .ti-name { font-size: 150px; line-height: .98; letter-spacing: -0.02em; font-weight: 500; }
+.s-title .ti-promise { margin: 0; width: 640px; font: 400 36px/1.32 var(--font-sans); color: var(--fg-2); }
+.s-title .ti-by { line-height: 1.5; }
+
+/* 세 이름은 svg 글이 아니라 html 글로 둔다(R1: 1/4 즉시 그림에서 svg 글이 빠졌다, 12/8) */
+.s-title .ti-names { width: 760px; height: 360px; pointer-events: none; }
+.s-title .ti-names span { position: absolute; font: 500 26px/26px var(--font-sans); white-space: nowrap; }
+.s-title .ti-names span.s, .s-title .ti-names span.o { width: 200px; text-align: right; }
+.s-title .ti-names .c { color: var(--fg); }
+.s-title .ti-names .s { color: var(--fg-2); }
+.s-title .ti-names .o { color: var(--accent); }
+
+/* v15 story twist: one click lights the rim dot as the patent that blocked the health-tech filing */
+.s-title .ti-twist { margin: 0; font: 600 28px/1.25 var(--font-sans); color: var(--accent); white-space: nowrap; }
+.s-title .ti-twist span { font-weight: 400; font-size: 24px; color: var(--fg-2); }
+
+/* v15: QR for phones, inserted by assemble.py only when Supabase is configured */
+.s-title .pa-qr { width: 160px; margin: 0; text-align: center; }
+.s-title .pa-qr .qr { width: 160px; height: 160px; }
+.s-title .pa-qr .qr svg { display: block; width: 100%; height: 100%; }
+.s-title .pa-qr p { margin: 12px 0 0; font: 500 20px/1.2 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+
+
+/* 03 blind: 오른쪽 서고 사진 판, 왼쪽에 숫자 둘을 위아래로. 회색 13-15%(200px) 뒤에 클릭으로 초록 46.3%(300px) */
+.s-blind .bl-title { font-size: 64px; white-space: nowrap; }
+.s-blind .bl-a { font-size: 200px; letter-spacing: -0.03em; color: var(--pa-dim); }
+.s-blind .bl-b { font-size: 300px; letter-spacing: -0.03em; }
+.s-blind .pa-num small { font-size: .5em; font-weight: inherit; font-stretch: inherit; color: inherit; letter-spacing: 0; margin-left: .02em; }
+.s-blind .bl-la { margin: 0; font: 400 28px/1.2 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-blind .bl-lb { margin: 0; font: 500 34px/1.2 var(--font-sans); color: var(--fg); white-space: nowrap; }
+
+
+/* 03 cost (v15, team plan: old 5 + 8): left the cost gap (200x and two bars), click brings the Microsoft Word case as a
+   photo panel on the right. Accent only on 200x and $200M. Bars are data marks, not decoration */
+.s-cost .co-title { font-size: 64px; }
+.s-cost .co-big { font-size: 300px; letter-spacing: -0.03em; white-space: nowrap; }
+.s-cost .co-big small { font-size: .5em; font-weight: 700; font-stretch: 100%; color: inherit; margin-left: .01em; vertical-align: baseline; }
+.s-cost .co-bars { width: 860px; }
+.s-cost .co-k { margin: 0 0 8px; font: 400 26px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-cost .co-row { display: flex; align-items: center; gap: 16px; height: 40px; margin: 0 0 24px; }
+.s-cost .co-row b { font: 600 32px/1 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-cost .co-bar { display: block; height: 24px; background: var(--fg-2); transform-origin: left center; }
+.s-cost .co-bar.a { width: 4px; }
+.s-cost .co-bar.b { width: 640px; background: var(--accent); }
+.s-cost .co-case { font-size: 200px; letter-spacing: -0.03em; white-space: nowrap; }
+.s-cost .co-case-l { margin: 0; font: 500 34px/1.3 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-cost .co-case-s { margin: 0; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+
+
+/* 02 today: 도구 넷의 실제 화면을 무대 가로 전체의 띠로. 이름만 아래에, 앰버사이트 입력칸만 밝게 두고 초록 테두리 하나 */
+.s-today .td-title { font-size: 64px; white-space: nowrap; }
+.s-today .td-strip { display: flex; gap: 8px; width: 1920px; height: 520px; }
+.s-today .td-shot { position: relative; flex: 0 0 398px; height: 520px; margin: 0; overflow: hidden; }
+.s-today .td-shot.td-amber { flex-basis: 700px; }
+/* --td-z: 1 이면 원본 높이 전체(0.564 배), 1.1 이면 위아래 잘린 글줄을 덜어 낸다. --td-y 는 위쪽 덜어 낼 양 */
+.s-today .td-shot img { display: block; width: 100%; height: calc(520px * var(--td-z, 1)); margin-top: var(--td-y, 0px); object-fit: cover; object-position: var(--td-pos, 0% 0%); filter: brightness(.94); }
+/* 앰버사이트 "Enter Starting Patent Numbers" 입력칸에 조명: 칸 밖은 어둡게, 칸 둘레는 강조색. 원본 y158~285 를 0.62 배로, 위 11px 덜어 냄 */
+.s-today .td-mark { position: absolute; left: 3px; top: 93px; width: 667px; height: 110px; border: 4px solid var(--accent); border-radius: 4px; box-sizing: border-box; box-shadow: 0 0 0 900px color-mix(in srgb, var(--bg) 50%, transparent); }
+.s-today .td-names { display: grid; grid-template-columns: 398px 398px 398px 700px; column-gap: 8px; width: 1920px; margin: 0; font: 500 32px/1.2 var(--font-sans); color: var(--fg); text-align: center; }
+
+/* v15: input -> result under each tool, and the Google Patents conclusion line under the title */
+.s-today .td-io { display: grid; grid-template-columns: 398px 398px 398px 700px; column-gap: 8px; width: 1920px; margin: 0; font: 400 24px/1.25 var(--font-sans); color: var(--fg-2); text-align: center; }
+.s-today .td-gp { margin: 0; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+
+
+/* 06 answer (fix2): 초점 구성. 우리 실제 화면 전체(1520 폭)가 흐리고 어둡게 깔리고, 같은 자리의 입력 칸 한 줄만 선명하다.
+   결과 목록은 읽히지 않게 흐려 10장 제품 장의 공개를 지킨다. 강조색은 제목의 cited together 하나 */
+.s-answer .an-say { font-size: 64px; line-height: 1.12; width: 1600px; max-width: none; text-align: center; }
+.s-answer .an-back { margin: 0; width: 1520px; height: 680px; border-radius: 16px; overflow: hidden; }
+.s-answer .an-back > img { display: block; width: 1520px; height: 680px; object-fit: cover; object-position: top; filter: blur(14px) brightness(.2) saturate(.5); }
+.s-answer .an-shot { margin: 0; width: 1520px; height: 179px; }
+.s-answer .an-glass { width: 1520px; height: 179px; overflow: hidden; outline: 1px solid var(--hair-2); }
+.s-answer .an-glass > img { display: block; width: 1520px; height: 179px; }
+
+
+/* v15 how: old 9 (shop) on beat 0, old 45 (receipts) on clicks 1-3 */
+/* 09 shop: 같은 크기의 실사진 두 판. 왼쪽 재킷 행거(검색 = 같은 것 더), 오른쪽은 초점이 빠진 어둠에서 클릭에 쇼윈도로 맞춰진다(함께 산 기록 = 다른 칸의 물건).
+   글은 제목 하나와 판 아래 캡션 둘. 강조색은 신발을 짚는 모서리와 그 낱말에만 */
+.s-shop .sh-title { font-size: 64px; }
+.s-shop .sh-pnl { background: var(--bg); }
+/* 클릭 전 오른쪽 판: 같은 사진을 크게 흐리고 어둡게. 아직 보이지 않는 것으로 읽힌다 */
+.s-shop .sh-ghost > img:not(.aes-pnl-free) { filter: blur(22px) saturate(.7) brightness(.5); transform: scale(1.08); }
+.s-shop .sh-cap { margin: 0; font: 500 34px/1.25 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-shop .sh-cap .hi { color: var(--accent); }
+/* 사진 위 표지: 강조색 모서리 넷. 등장 효과가 걸린 요소에 filter 를 주면 엔진이 지우므로 그늘은 안쪽 b 에 둔다 */
+.s-shop .sh-mark { display: block; }
+.s-shop .sh-mark b {
+  position: absolute;
+  inset: 0;
+  --c: var(--accent);
+  --t: 3px;
+  --l: 24px;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l) no-repeat;
+}
+
+/* 10 how: 영수증 두 장(가는 선, 글자 A~D 와 지운 줄, 찢긴 아랫변), 함께 나온 두 줄을 묶는 괄호, 오른쪽 A ━ 2× ━ B 연결 */
+.s-how .pa-title { font-size: 64px; }
+.s-how .how-receipts > .rc { position: absolute; }
+.s-how .rc { width: 380px; height: 440px; box-sizing: border-box; border: 1px solid var(--hair-2); border-bottom: 0; }
+.s-how .rc-t { position: absolute; left: 36px; top: 32px; width: 308px; border-collapse: collapse; }
+.s-how .rc-t th { height: 68px; padding: 0 0 22px; text-align: left; vertical-align: top; border-bottom: 1px dashed var(--hair-2); }
+.s-how .rc-k { display: block; height: 24px; font: 500 20px/24px var(--font-mono); letter-spacing: .1em; color: var(--pa-dim); }
+.s-how .rc-h { display: block; margin-top: 10px; height: 34px; font: 500 28px/34px var(--font-sans); color: var(--fg); }
+.s-how .rc-t td { height: 96px; padding: 0; vertical-align: middle; }
+.s-how .rc-t tbody tr:last-child td { border-bottom: 1px dashed var(--hair-2); }
+.s-how .rc-t td.k { width: 58px; font: 500 40px/1 var(--font-mono); color: var(--fg); }
+/* 지운 글 줄: 실제 목록의 특허 이름 자리. 글 대신 가는 선 */
+.s-how .rc-t td i { display: block; height: 0; border-top: 3px solid rgba(250, 250, 250, .34); border-radius: 2px; }
+.s-how .rc-t tr.ab td i { border-top-color: rgba(250, 250, 250, .66); }
+.s-how .rc-br { position: absolute; right: 24px; overflow: visible; }
+.s-how .rc-br path { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-linecap: square; stroke-linejoin: miter; }
+.s-how .rc-tear { position: absolute; left: -1px; bottom: -15px; overflow: visible; }
+.s-how .rc-tear path { fill: none; stroke: var(--hair-2); stroke-width: 1; stroke-linejoin: miter; }
+
+/* 오른쪽 연결: 노드 둘, 선 하나, 선 위 2× */
+.s-how .how-link { overflow: visible; }
+.s-how .how-link .nd { fill: none; stroke: var(--fg-2); stroke-width: 2.5; }
+.s-how .how-link .nd.b { stroke: rgba(250, 250, 250, .45); }
+.s-how .how-link .nd.hi { stroke: var(--accent); stroke-width: 3.5; }
+.s-how .how-link .ln { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.s-how .how-link .nl { text-anchor: middle; font: 500 60px/1 var(--font-mono); fill: var(--fg); stroke: none; }
+.s-how .how-link .nl.b { fill: var(--accent); }
+.s-how .how-two { text-align: center; font-size: 190px; }
+.s-how .how-two small { font-size: 64px; margin-left: .06em; }
+.s-how .how-ct { margin: 0; text-align: center; font: 500 30px/1.2 var(--font-sans); color: var(--fg-2); }
+.s-how .how-cap { margin: 0; text-align: center; font: 400 30px/1.25 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-how .how-cap.b { color: var(--accent); font-weight: 500; }
+
+
+/* 11 product: 어두운 제품 창 한 장이 무대의 주인공. 창 안 글은 24px 이상, 넉넉한 안쪽 여백.
+   색은 토큰에서만 섞는다(창 바탕 = 글색 5%, 입력칸 = 글색 8%, 강조 행 = 강조색 12%). 강조색은 버튼, 열린 행, 선, 확인 표시에만 */
+.s-product .pa-title { font-size: 64px; white-space: nowrap; }
+
+.s-product .pr-win { box-sizing: border-box; border: 1px solid var(--hair-2); border-radius: 16px; overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 5%, var(--bg)); color: var(--fg); }
+
+/* 창 머리: 막대(점 셋, 주소, 사례 재생 표시)와 발명 요약 입력칸. 한 덩어리 */
+.s-product .pr-top { position: absolute; left: 0; top: 0; width: 100%; height: 248px; margin: 0; }
+.s-product .pr-top::before { content: ""; position: absolute; left: 0; top: 64px; width: 100%; height: 1px; background: var(--hair); }
+.s-product .pr-top i { position: absolute; top: 26px; width: 12px; height: 12px; border-radius: 50%; /* deslop-ignore: window-control dots of the app frame */
+  box-shadow: inset 0 0 0 1.5px var(--hair-2); }
+.s-product .pr-top i:nth-child(1) { left: 32px; }
+.s-product .pr-top i:nth-child(2) { left: 56px; }
+.s-product .pr-top i:nth-child(3) { left: 80px; }
+.s-product .pr-url { position: absolute; left: 128px; top: 18px; font: 400 24px/28px var(--font-mono); color: var(--pa-dim); white-space: nowrap; }
+.s-product .pr-tag { position: absolute; right: 32px; top: 18px; font: 500 24px/28px var(--font-sans); font-style: normal; color: var(--pa-dim); white-space: nowrap; }
+.s-product .pr-qt { position: absolute; left: 48px; top: 96px; width: 1584px; box-sizing: border-box; padding: 28px 32px 0; height: 136px;
+  border: 1px solid var(--hair-2); border-radius: 12px; background: color-mix(in srgb, var(--fg) 4%, transparent);
+  font: 400 36px/40px var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-product .pr-qm { position: absolute; left: 81px; top: 180px; font: 400 24px/28px var(--font-sans); color: var(--pa-dim); white-space: nowrap; }
+
+/* 왼쪽: 단어 검색 결과 */
+.s-product .pr-tab { position: absolute; left: 48px; top: 280px; width: 760px; table-layout: fixed; border-collapse: collapse;
+  font: 400 30px/1.2 var(--font-sans); }
+.s-product .pr-tab th { height: 64px; padding: 0; text-align: left; vertical-align: middle; border-bottom: 1.5px solid var(--fg-2);
+  font: 600 28px/1 var(--font-sans); color: var(--fg); }
+.s-product .pr-tab th b { margin-left: 12px; font-weight: 500; color: var(--pa-dim); }
+.s-product .pr-tab td { height: 88px; padding: 0; border-bottom: 1px solid var(--hair); vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-product .pr-tab .rk { width: 48px; color: var(--pa-dim); font-variant-numeric: tabular-nums; }
+.s-product .pr-tab td.t { color: var(--fg-2); }
+.s-product .pr-tab tr.more td { height: 72px; border-bottom: 0; }
+.s-product .pr-tab tr.more td.t { color: var(--pa-dim); font-size: 26px; }
+
+/* 오른쪽: 함께 인용 버튼, 눌리면 채워진다 */
+.s-product .pr-btn { position: absolute; left: 920px; top: 280px; height: 64px; margin: 0; padding: 0 32px; box-sizing: border-box;
+  border: 1.5px solid var(--accent); border-radius: 10px; background: none; color: var(--accent);
+  font: 600 28px/1 var(--font-sans); white-space: nowrap; --press-ring: var(--accent); }
+.s-product .pr-btn.is-done { background: var(--accent); color: var(--bg); }
+
+.s-product .pr-hit { position: absolute; left: 920px; top: 376px; width: 712px; box-sizing: border-box; margin: 0; padding: 24px 32px;
+  border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.s-product .pr-hit .t { display: block; font: 600 32px/1.25 var(--font-sans); color: var(--fg); }
+.s-product .pr-hit .who { display: block; margin-top: 12px; font: 400 24px/1.2 var(--font-sans); color: var(--fg-2); }
+.s-product .pr-why { position: absolute; left: 952px; top: 584px; margin: 0; font: 400 26px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-product .pr-why b { font-weight: 600; color: var(--accent); }
+.s-product .pr-stamp { position: absolute; left: 952px; top: 640px; margin: 0; font: 600 28px/1 var(--font-sans); color: var(--accent); white-space: nowrap; }
+.s-product .pr-stamp .ok { margin-right: 8px; }
+
+.s-product .pr-link { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.s-product .pr-link circle { fill: var(--accent); }
+.s-product .pr-link path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+/* 오른쪽 목록 칸의 머리 괘선: 왼쪽 표 머리선과 같은 높이. 열리기 전에도 목록 자리임을 보인다 */
+.s-product .pr-rule { position: absolute; left: 920px; top: 343px; width: 712px; height: 0; border-top: 1.5px solid var(--hair-2); }
+/* 열리기 전 둘째 목록 한 줄이 들어올 빈 자리. Varonis 행과 같은 크기의 가는 테두리만 */
+.s-product .pr-slot { position: absolute; left: 920px; top: 376px; width: 712px; height: 169px; box-sizing: border-box;
+  border: 1px solid var(--hair); border-radius: 12px; }
+
+/* v15 case, click 2 (old 42): the real reference page and three steps */
+.s-product .cs-rc-title { font-size: 64px; }
+.s-product .rc-paper { width: 900px; height: 431px; }
+.s-product .rc-paper img { display: block; width: 900px; height: auto; -webkit-mask-image: linear-gradient(180deg, transparent 0, black 14%, black 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, black 14%, black 86%, transparent 100%); }
+.s-product .rc-mark { position: absolute; left: -22px; width: 6px; height: 26px; }
+.s-product .rc-mark.w { background: var(--fg-2); }
+.s-product .rc-mark.g { background: var(--accent); }
+.s-product .rc-steps { margin: 0; padding: 0; list-style: none; width: 700px; display: grid; gap: 48px; }
+.s-product .rc-steps li { font: 400 34px/1.3 var(--font-sans); color: var(--fg); }
+.s-product .rc-steps b { font: 500 32px/1.3 var(--font-mono); color: var(--fg); }
+.s-product .rc-steps b.hi { color: var(--accent); }
+.s-product .rc-steps small { display: block; margin-top: 8px; font-size: 26px; color: var(--fg-2); line-height: 1.35; }
+
+
+/* v15 database: old 12 (flow) on beat 0, old 13 (ERD) on click 1 */
+/* 13 data: 흐린 152M 에서 선 다발이 후보 풀 한 점으로 모이고, 한 줄로 초록 12 에 닿는다. 숫자 기준선 y=660 */
+.s-data .dt-title { font-size: 64px; white-space: nowrap; }
+.s-data .dt-col { margin: 0; }
+.s-data .dt-n { display: block; }
+.s-data .dt-a .dt-n { font-size: 200px; color: var(--pa-dim); margin-left: -8px; }
+.s-data .dt-c .dt-n { font-size: 300px; margin-left: -16px; }
+.s-data .dt-l { display: block; font: 500 34px/1.2 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-data .dt-d { display: block; margin-top: 8px; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-data .dt-a .dt-l { margin-top: 24px; }
+.s-data .dt-c .dt-l { margin-top: 11px; }
+.s-data .dt-b { text-align: center; }
+.s-data .dt-flow { overflow: visible; }
+.s-data .dt-flow path, .s-data .dt-flow circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.s-data .dt-fan { stroke: var(--hair-2); stroke-width: 1.5; }
+.s-data .dt-node { stroke: var(--fg-2); stroke-width: 2; }
+.s-data .dt-out { stroke: var(--fg-2); stroke-width: 2; }
+
+/* unit after the number: 0.5em, same color (deck rule, as on 21-market) */
+.s-data .dt-n small { font-size: .5em; font-stretch: inherit; font-weight: inherit; color: inherit; letter-spacing: -0.02em; margin-left: .02em; }
+
+/* 14 erd: ERD 하나가 장의 주인(1680x582, 순수 svg). 테이블은 이름과 키 열만, 속칠 없음.
+   외곽선: 피어 pa-dim 1.5px(대비 7.26:1), 허브 fg-2 2px. 글자 세 단: 테이블 이름 32, 키 28, 태그·관계 라벨 24.
+   관계선은 까마귀발 표기. 클릭하면 spot 이 patent·인용 테이블·다대다 두 선만 남기고 나머지를 흐리며,
+   두 선과 인용 테이블 외곽, 셀프 조인 고리가 강조색으로 다시 그려진다 */
+.s-erd .pa-title { font-size: 64px; }
+.s-erd svg.erd { position: absolute; overflow: visible; pointer-events: none; }
+
+.s-erd .tb rect { fill: none; stroke: var(--pa-dim); stroke-width: 1.5; }
+.s-erd .tb.hub rect { stroke: var(--fg-2); stroke-width: 2; }
+.s-erd .tb .hd { stroke: var(--hair); stroke-width: 1; }
+.s-erd .tn { font: 600 32px var(--font-mono); fill: var(--fg); }
+.s-erd .hub .tn { font-weight: 700; }
+.s-erd .tg { font: 500 24px var(--font-sans); letter-spacing: .04em; fill: var(--pa-dim); }
+.s-erd .pk, .s-erd .col { font: 400 28px var(--font-mono); fill: var(--fg-2); }
+.s-erd .pk { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+
+.s-erd .lk { fill: none; stroke: var(--fg-2); stroke-width: 2; stroke-linecap: butt; stroke-linejoin: miter; }
+.s-erd .ring { fill: var(--bg); stroke: var(--fg-2); stroke-width: 2; }
+.s-erd .lk.hi { stroke: var(--accent); stroke-width: 3; }
+.s-erd .ring.hi { stroke: var(--accent); stroke-width: 3; }
+.s-erd .hi-box { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+
+.s-erd .rl { font: 500 24px var(--font-sans); fill: var(--fg-2); }
+.s-erd .rl.hi { fill: var(--accent); }
+
+.s-erd .erd-line { margin: 0; text-align: center; white-space: nowrap; font: 500 34px/1.2 var(--font-sans); color: var(--fg); }
+.s-erd .erd-line em { font-style: normal; color: var(--accent); }
+
+/* quiet tag under the diagram: the six source tables here plus six derived ones (matches 13-data's 12 tables) */
+.s-erd .erd-tag { margin: 0; white-space: nowrap; }
+
+
+/* 16 sql: real Q3, shortened to 14 lines, is the hero. Mono 28px on a 44px line. The score line stays accent the whole time
+   (.hl-on); the click brings in the row that line produced, on the right, at the score line's height. */
+.s-sql .sq-title { font-size: 64px; white-space: nowrap; }
+.s-sql pre.sq-code { --code-fs: 30px; --code-lh: 44px; }
+.s-sql pre.sq-code .code-line.is-on { font-weight: 400; }
+
+.s-sql .sq-x {
+  margin: 0;
+  font: 400 32px/1 var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.s-sql .sq-x .k { margin-right: 16px; color: var(--pa-dim); }
+.s-sql .sq-big { font-size: 200px; letter-spacing: -0.02em; }
+.s-sql .sq-l { margin: 0; font: 500 34px/1.2 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-sql .sq-s { margin: 0; font: 400 28px/1.2 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+
+
+/* 17 test (fix2): 왼쪽 사진 판(사무원들이 온전히 보이게), 오른쪽에 제목과 1,645, 두 줄. 1,645 만 강조색. 클릭 없음 */
+.s-test .ts-title { font-size: 64px; }
+.s-test .ts-big { font-size: 300px; letter-spacing: -0.03em; }
+.s-test .ts-key { margin: 0; white-space: nowrap; font: 500 34px/1.3 var(--font-sans); color: var(--fg); }
+.s-test .ts-sub { margin: 0; white-space: nowrap; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
+
+/* v15: two answer keys on beat 0, the two leak rules on click 1 (old 14 merged) */
+.s-test .ts-k2, .s-test .ts-rules { margin: 0; white-space: nowrap; font: 400 28px/1.5 var(--font-sans); color: var(--fg-2); }
+.s-test .ts-k2 b, .s-test .ts-rules b { display: inline-block; width: 160px; font-weight: 600; color: var(--fg); }
+.s-test .ts-rules { font-size: 30px; }
+
+
+/* 11 results (v15, old 46 + 47): two columns. Left strict key (no gain, dim), right broad key after the click (78 -> 114).
+   Accent only on 114 and +46%, the title's claim */
+.s-results .rs-title { font-size: 64px; white-space: nowrap; }
+.s-results .rs-k { margin: 0; font: 500 28px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-results .rs-no { font-size: 200px; color: var(--pa-dim); letter-spacing: -0.03em; white-space: nowrap; }
+.s-results .rs-a { font-size: 200px; color: var(--pa-dim); letter-spacing: -0.03em; }
+.s-results .rs-b { font-size: 200px; letter-spacing: -0.03em; }
+.s-results .rs-arrow { margin: 0; font: 300 96px/1 var(--font-sans); color: var(--fg-2); }
+.s-results .rs-line { margin: 0; font: 500 34px/1.45 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-results .rs-line .hi { color: var(--accent); font-weight: 600; }
+.s-results .rs-tiny { margin: 0; font: 400 24px/1.5 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-results .rs-div { display: block; width: 1px; height: 480px; background: var(--hair-2); }
+
+
+/* 20 decision: 숫자 둘을 무대 가운데에 같은 기준선으로. 78 은 200px 회색(전), 146 은 300px 강조색(후).
+   제목만 x=120 기준선, 숫자 쌍과 단위 줄, 아랫줄은 가운데 정렬(data-baseline="free") */
+.s-decision .dc-title { font-size: 64px; }
+.s-decision .dc-unit,
+.s-decision .dc-sub { width: 1920px; margin: 0; text-align: center; white-space: nowrap; }
+.s-decision .dc-unit { font: 500 28px/1.2 var(--font-sans); color: var(--pa-dim); }
+.s-decision .dc-row { width: 1920px; display: flex; justify-content: center; align-items: baseline; gap: 64px; }
+.s-decision .dc-n { display: flex; flex-direction: column; }
+.s-decision .dc-n.a { width: 296px; align-items: flex-end; text-align: right; }
+.s-decision .dc-n.b { width: 408px; align-items: flex-start; }
+.s-decision .dc-small { font-size: 200px; color: var(--pa-dim); }
+.s-decision .dc-big { font-size: 300px; }
+.s-decision .dc-l { margin: 24px 0 0; font: 500 28px/1.2 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+.s-decision .dc-n.a .dc-l { color: var(--pa-dim); margin-top: 37px; }
+.s-decision .dc-ar { overflow: visible; position: relative; top: -56px; left: 8px; }
+.s-decision .dc-n.b .dc-l { margin-left: 16px; }
+.s-decision .dc-ar path { fill: none; stroke: var(--pa-dim); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.s-decision .dc-sub { font: 400 34px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-decision .dc-sub b { font-weight: 600; color: var(--fg); }
+
+/* v15: click 1 swaps the bottom line for the cost and the gain, one row, accent only on +68 */
+.s-decision .dc-k { width: 1920px; margin: 0; display: flex; justify-content: center; gap: 96px; white-space: nowrap; font: 400 30px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-decision .dc-k b { font: 600 64px/1 var(--font-num, var(--font-sans)); color: var(--fg); margin-right: 14px; vertical-align: -6px; }
+.s-decision .dc-k b.hi { color: var(--accent); }
+
+
+/* 21 market: one centered range is the whole slide. No clicks; the arithmetic sits in one small line under it */
+.s-market .m2-title { font-size: 64px; max-width: none; text-align: center; }
+.s-market .m2-big { font-size: 300px; letter-spacing: -0.03em; text-align: center; white-space: nowrap; }
+.s-market .m2-big small { font-size: .5em; font-stretch: inherit; font-weight: inherit; color: inherit; letter-spacing: -0.02em; margin-left: .02em; }
+.s-market .m2-to { display: inline-block; margin: 0 .4em 0 .45em; font: 400 80px/1 var(--font-sans); letter-spacing: 0; color: var(--pa-dim); vertical-align: .9em; }
+.s-market .m2-cap { margin: 0; font: 500 34px/1.25 var(--font-sans); color: var(--fg); text-align: center; white-space: nowrap; }
+.s-market .m2-sub { margin: 0; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* v15 click 1: noncustomer rings (from old 23 tiers) */
+/* 23 tiers: 화면 왼쪽 밖에 중심을 둔 겹원 셋이 무대를 가로질러 굽은 띠 셋을 만든다. 띠마다 누구, 숫자 하나, 뜻 한 줄.
+   강조는 안쪽 띠(1계층) 하나: 고리 선과 옅은 띠 바탕, 숫자 46.3%. 고리는 제목과 출처 줄 근처에서 사라진다(mask) */
+.s-market { word-break: keep-all; }
+.s-market .ti-title { font-size: 64px; }
+.s-market .ti-field { overflow: hidden; }
+.s-market .ti-field circle { fill: none; stroke: var(--hair-2); stroke-width: 1.5; }
+.s-market .ti-field circle.core { stroke: var(--fg-2); stroke-width: 2; }
+.s-market .ti-field circle.r1 { stroke: var(--accent); stroke-width: 3; }
+.s-market .ti-field .band1 { fill: var(--accent); fill-opacity: .07; stroke: none; }
+.s-market .ti-field .core-t { font: 500 28px var(--font-sans); fill: var(--fg-2); }
+
+.s-market .ti-t { margin: 0; }
+.s-market .ti-t > span { display: block; white-space: nowrap; }
+.s-market .ti-w { font: 600 34px/1.2 var(--font-sans); color: var(--fg); }
+.s-market .ti-n { margin-top: 24px; font-size: 200px; letter-spacing: -0.03em; color: var(--fg); }
+.s-market .ti-n.hi { color: var(--accent); }
+/* 단위는 숫자와 같은 색, 0.5em, 기준선 정렬(견본 리뷰 03) */
+.s-market .ti-n small { font-size: .5em; font-weight: 700; font-stretch: 72%; color: inherit; letter-spacing: 0; margin-left: .04em; }
+.s-market .ti-n small.w { font-weight: 500; margin: 0 .14em; }
+.s-market .ti-m { margin-top: 16px; max-width: 380px; white-space: normal !important; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-market .ti-field .core-k { font-size: 24px; fill: var(--pa-dim); }
+
+
+/* 22 canvas: 요인 일곱 위의 선 셋이 장의 그림이다. 회색 둘이 먼저, 클릭하면 초록 하나. 이름은 선 끝에 바로 붙여 범례를 없앤다 */
+.s-canvas .cv-title { font-size: 64px; }
+.s-canvas .cv-chart { overflow: visible; }
+.s-canvas .cv-chart .grid { stroke: var(--hair); stroke-width: 1; }
+.s-canvas .cv-chart .grid.faint { stroke: var(--hair); stroke-dasharray: 2 8; }
+.s-canvas .cv-chart .grid.base { stroke: var(--hair-2); stroke-width: 1.5; }
+.s-canvas .cv-chart .brk { stroke: var(--hair); stroke-width: 1.5; }
+.s-canvas .cv-chart text { font-family: var(--font-sans); }
+.s-canvas .cv-chart .ylab { font-size: 24px; font-weight: 500; fill: var(--pa-dim); }
+.s-canvas .cv-chart .fx { font-size: 28px; font-weight: 400; fill: var(--fg-2); }
+.s-canvas .cv-chart .errc { font-size: 24px; font-weight: 500; fill: var(--pa-dim); letter-spacing: .02em; }
+.s-canvas .cv-chart .ln { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.s-canvas .cv-chart .ln.ent { stroke: var(--fg-2); stroke-width: 3; }
+.s-canvas .cv-chart .ln.st { stroke: var(--pa-dim); stroke-width: 3; }
+.s-canvas .cv-chart .ln.us { stroke: var(--accent); stroke-width: 6; }
+.s-canvas .cv-chart .pts.ent circle { fill: var(--fg-2); stroke: var(--bg); stroke-width: 3; }
+.s-canvas .cv-chart .pts.ent circle.st { fill: var(--pa-dim); }
+.s-canvas .cv-chart .pts.us circle { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
+.s-canvas .cv-chart .nm { font-size: 28px; font-weight: 600; }
+.s-canvas .cv-chart .nm.ent { fill: var(--fg-2); }
+.s-canvas .cv-chart .nm.st { fill: var(--pa-dim); }
+.s-canvas .cv-chart .nm.us { fill: var(--accent); }
+.s-canvas .cv-chart .lift { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.s-canvas .cv-chart .tag { font-size: 26px; font-weight: 600; fill: var(--fg); }
+
+
+/* 24 errc: 가는 괘선 십자 하나가 무대를 네 칸으로 나눈다. 왼쪽 열(덜어 내기)은 좁고 흐리다, 오른쪽 열(더하기)은 넓고 숫자 쌍이 선다.
+   큰 숫자는 덱 공용 200px 한 단계만. 78(전)은 --pa-dim, 114 는 --fg, 이 장이 짚는 146 하나만 강조색. 클릭 없음 */
+.s-errc .er-title { font-size: 64px; white-space: nowrap; }
+.s-errc .er-grid { overflow: visible; }
+.s-errc .er-grid line { stroke: var(--hair-2); stroke-width: 1; }
+
+.s-errc .er-q { height: 344px; display: flex; align-items: center; }
+.s-errc .er-q .er-k, .s-errc .er-q .er-p, .s-errc .er-q .er-t, .s-errc .er-q .er-u, .s-errc .er-q .er-num { display: block; }
+.s-errc .er-k { font: 500 56px/1.05 var(--font-serif); letter-spacing: -0.01em; color: var(--fg); font-variation-settings: "opsz" 72; white-space: nowrap; }
+.s-errc .er-p { margin-top: 16px; font: 400 32px/1.35 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+
+/* 왼쪽 열: 덜어 내는 일. 흐리게, 제거는 줄을 긋는다 */
+.s-errc .er-cut { width: 496px; flex-direction: column; align-items: flex-start; justify-content: center; }
+.s-errc .er-cut .er-k { color: var(--fg-2); }
+.s-errc .er-cut .er-p { color: var(--pa-dim); }
+.s-errc .er-elim s { text-decoration-thickness: 2px; text-decoration-color: var(--pa-dim); }
+
+/* 오른쪽 열: 더하는 일. 이름 왼쪽, 숫자 쌍 오른쪽 끝 */
+.s-errc .er-add { width: 1056px; justify-content: space-between; }
+.s-errc .er-t { padding-bottom: 48px; }
+.s-errc .er-q .er-n { display: flex; align-items: flex-start; }
+.s-errc .er-q .er-v { display: flex; flex-direction: column; align-items: flex-start; }
+.s-errc .er-num { font-size: 200px; letter-spacing: -0.03em; }
+.s-errc .er-num.dim { color: var(--pa-dim); }
+.s-errc .er-u { margin-top: 16px; font: 500 24px/1.3 var(--font-sans); color: var(--pa-dim); white-space: nowrap; }
+.s-errc .er-q .er-ar { height: 184px; margin: 0 40px; display: flex; align-items: center; font: 300 80px/1 var(--font-sans); color: var(--pa-dim); }
+
+
+
+/* 26 closing: 표지와 같은 스코프와 레이더(deck.js radar, data-radar="rim", 같은 중심 1330, 540).
+   클릭이 없어 deck.js 의 점(비트 1)이 켜지지 않으므로 같은 씨앗의 점 자리를 .cl-dots 에 옅게 그린다.
+   표지에서 "other shelves" 이름을 달았던 가장자리 점(1078.4, 807.9) 하나만 강조색 고리로 남기고 이름을 바꿔 단다. */
+.s-closing .ti-scope { width: 1000px; height: 1000px; }
+.s-closing .ti-scope img { width: 1000px; height: 1000px; display: block; opacity: .45; }
+.s-closing .cl-dots, .s-closing .cl-pick { position: absolute; overflow: visible; }
+.s-closing .cl-dots circle { fill: var(--fg); opacity: .22; }
+.s-closing .cl-pick .dot { fill: var(--accent); }
+.s-closing .cl-pick .ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .85; }
+.s-closing .cl-pick text { font: 500 26px var(--font-sans); fill: var(--accent); }
+.s-closing .cl-line { font-size: 104px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+/* 앞 구절은 작고 옅게, 맺는 구절만 크게: 두 줄 모두 레이더 원판(x 860) 앞에서 끝난다 */
+.s-closing .cl-line .soft { display: block; font-size: 56px; line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 16px; }
+.s-closing .cl-thanks { margin: 0; font: 500 56px/1 var(--font-serif); color: var(--fg-2); }
+
+
+/* 29 hub: 부록 목록. 괘선과 여백으로만 짠다. 줄 하나가 링크 하나, 강조색은 쓰지 않는다(눌렀을 때 hover 만 흰색으로 올린다) */
+.slide.s-hub { --stack-gap: 34px; }
+.s-hub .pa-title { font-size: 68px; max-width: 1680px; }
+.slide.s-hub .hb-cols { width: 1680px; display: grid; grid-template-columns: 810px 810px; column-gap: 60px; align-items: start; }
+.slide.s-hub .hb-h { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--hair-2); font: 500 24px/1.2 var(--font-sans); color: var(--pa-dim); }
+.slide.s-hub .hb-col a[data-part="jump"] { display: block; padding: 11px 0 11px; border-bottom: 1px solid var(--hair); font: 400 30px/1.2 var(--font-sans); color: var(--fg-2); text-decoration: none; }
+.slide.s-hub .hb-col a[data-part="jump"]:hover, .slide.s-hub .hb-col a[data-part="jump"]:focus-visible { color: var(--fg); outline: none; border-bottom-color: var(--fg-2); }
+
+
+/* 30 compete: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-compete .pa-title { font-size: 60px; max-width: 1680px; }
+.s-compete .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-compete .cmp-tab { width: 1680px; font-size: 28px; }
+.slide.s-compete .cmp-tab th, .s-compete .cmp-tab td { padding-right: 20px; }
+.slide.s-compete .cmp-tab td { padding-top: 8px; padding-bottom: 8px; line-height: 1.15; white-space: nowrap; color: var(--fg-2); }
+.slide.s-compete .cmp-tab .mx-mark { line-height: 1; font-size: 26px; }
+.slide.s-compete .cmp-tab th:nth-child(1) { width: 290px; }
+.slide.s-compete .cmp-tab th:nth-child(2) { width: 170px; }
+.slide.s-compete .cmp-tab th:nth-child(3) { width: 200px; }
+.slide.s-compete .cmp-tab th:nth-child(4) { width: 250px; }
+.slide.s-compete .cmp-tab th:nth-child(5) { width: 540px; }
+.slide.s-compete .cmp-tab th:nth-child(2), .s-compete .cmp-tab th:nth-child(3), .s-compete .cmp-tab th:nth-child(4), .s-compete .cmp-tab th:nth-child(6) { text-align: center; }
+.slide.s-compete .cmp-tab td.of { color: var(--fg); text-align: left; }
+.slide.s-compete .cmp-tab tr.ours td { border-bottom: 0; border-top: 1px solid var(--hair-2); }
+.slide.s-compete .cmp-tab tr.ours td.of, .s-compete .cmp-tab tr.ours td.of .mx-mark { color: var(--accent); }
+.slide.s-compete .cmp-tab caption.mx-legend { padding-top: 22px; padding-left: 0; font-size: 24px; }
+.slide.s-compete .cmp-tab .mx-legend-item { font-size: 24px; }
+.slide.s-compete .cmp-tab .mx-legend-item.cmp-ours { color: var(--pa-dim); margin-left: 2.4em; }
+
+
+/* 31 shelves: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-shelves .pa-title { font-size: 60px; max-width: 1680px; }
+.s-shelves .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-shelves .sh-wrap { width: 1680px; }
+.slide.s-shelves .sh-ref { margin: 0 0 30px; font: 400 30px/1.3 var(--font-sans); color: var(--fg-2); }
+.slide.s-shelves .sh-ref .pa-mono { color: var(--fg); font-size: 28px; }
+.slide.s-shelves .sh-tab { width: 1680px; font-size: 30px; }
+.slide.s-shelves .sh-tab th:nth-child(1) { width: 420px; }
+.slide.s-shelves .sh-tab th:nth-child(2) { width: 230px; } .s-shelves .sh-tab td:last-child { white-space: nowrap; }
+.slide.s-shelves .sh-tab th:nth-child(3) { width: 690px; }
+.slide.s-shelves .sh-tab td { padding-top: 22px; padding-bottom: 22px; }
+.slide.s-shelves .sh-tab td.pa-mono { color: var(--fg); font-size: 27px; }
+.slide.s-shelves .sh-tab tr.g1 td, .s-shelves .sh-tab tr.g2 td { padding-top: 26px; }
+.slide.s-shelves .sh-tab tr.g1 td:first-child, .s-shelves .sh-tab tr.g2 td:first-child { font-size: 26px; line-height: 1.3; font-weight: 500; color: var(--pa-dim); }
+.slide.s-shelves .sh-tab tr.g2 td:first-child { color: var(--accent); }
+.slide.s-shelves .sh-tab tr.g1 td, .s-shelves .sh-tab tr.g2 td { border-bottom-color: transparent; }
+.slide.s-shelves .sh-tab tr.g1 + tr td, .s-shelves .sh-tab tr.g2 + tr td { padding-top: 6px; }
+.slide.s-shelves .sh-tab tr.g2 { border-top: 1px solid var(--hair-2); }
+
+
+/* 32 queries: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-queries .pa-title { font-size: 60px; max-width: 1680px; }
+.s-queries .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-queries .qs-tab { width: 1680px; font-size: 30px; }
+.slide.s-queries .qs-tab th:nth-child(1) { width: 150px; }
+.slide.s-queries .qs-tab th:nth-child(2) { width: 320px; }
+.slide.s-queries .qs-tab th:nth-child(3) { width: 880px; }
+.slide.s-queries .qs-tab td { padding-top: 17px; padding-bottom: 17px; }
+.slide.s-queries .qs-tab td.pa-mono { color: var(--pa-dim); font-size: 28px; }
+.slide.s-queries .qs-tab tr.ours td { color: var(--fg); }
+.slide.s-queries .qs-tab tr.ours td.who { color: var(--accent); }
+.slide.s-queries .qs-tab tr.ours td.pa-mono { color: var(--accent); }
+.slide.s-queries .qs-tab td a { color: var(--pa-dim); text-decoration: none; border-bottom: 1px solid var(--hair-2); }
+.slide.s-queries .qs-tab tr.ours td a { color: var(--accent); }
+.slide.s-queries .qs-call { width: 1680px; }
+.slide.s-queries .qs-call .pa-label { margin-bottom: 14px; }
+.slide.s-queries .qs-code { margin: 0; display: flex; align-items: baseline; gap: 40px; }
+.slide.s-queries .qs-code .pa-mono { font-size: 34px; color: var(--fg); }
+.slide.s-queries .qs-args { font: 400 26px/1.3 var(--font-mono); color: var(--pa-dim); }
+
+
+/* 33 q1b: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-q1b .pa-title { font-size: 60px; max-width: 1680px; }
+.s-q1b .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-q1b pre.code { --code-fs: 22px; --code-lh: 32px; }
+.slide.s-q1b .q1-grid { display: grid; grid-template-columns: 980px 600px; column-gap: 80px; align-items: start; width: 1680px; }
+.slide.s-q1b .q1-out { padding-top: 0; }
+.slide.s-q1b .q1-out table { width: 600px; font-size: 28px; }
+.slide.s-q1b .q1-out td, .s-q1b .q1-out th { padding-right: 18px; }
+.slide.s-q1b .q1-out tr.ours td.hi { color: var(--accent); font-weight: 700; }
+.slide.s-q1b .q1-out tr.ours td { color: var(--fg); }
+.slide.s-q1b .q1-out tr.tot td { border-top: 1px solid var(--hair-2); color: var(--pa-dim); }
+.slide.s-q1b .q1-calc { margin-top: 28px; font-size: 30px; color: var(--fg); }
+
+
+/* 34 q2: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-q2 .pa-title { font-size: 60px; max-width: 1680px; }
+.s-q2 .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-q2 pre.code { --code-fs: 22px; --code-lh: 32px; }
+.slide.s-q2 .q2-wrap { width: 1680px; } .s-q2 .pa-title { font-size: 56px; }
+
+
+/* 35 q3o: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-q3o .pa-title { font-size: 60px; max-width: 1680px; }
+.s-q3o .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-q3o .q3-grid { display: grid; grid-template-columns: 1000px 560px; column-gap: 120px; align-items: start; width: 1680px; }
+.slide.s-q3o .q3-tab { width: 1000px; font-size: 30px; }
+.slide.s-q3o .q3-tab td { padding-top: 16px; padding-bottom: 16px; padding-right: 22px; }
+.slide.s-q3o .q3-tab td.pa-mono { font-size: 27px; color: var(--fg-2); }
+.slide.s-q3o .q3-tab tr.ours td { color: var(--fg); }
+.slide.s-q3o .q3-tab td.n { color: var(--fg-2); }
+.slide.s-q3o .q3-tab tr.ours td.n { color: var(--fg); }
+.slide.s-q3o .q3-calc { padding-top: 6px; }
+.slide.s-q3o .q3-calc .pa-label { margin-bottom: 18px; }
+.slide.s-q3o .q3-big { font-size: 96px; font-stretch: 80%; line-height: 1; margin: 0 0 26px; white-space: nowrap; }
+.slide.s-q3o .q3-calc .pa-body { font-size: 30px; margin-bottom: 26px; }
+.slide.s-q3o .q3-formula { margin: 0; padding-top: 18px; border-top: 1px solid var(--hair-2); font: 400 24px/1.4 var(--font-mono); color: var(--pa-dim); }
+
+
+/* 36 q4a: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-q4a .pa-title { font-size: 60px; max-width: 1680px; }
+.s-q4a .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-q4a pre.code { --code-fs: 24px; --code-lh: 34px; }
+.slide.s-q4a .q4a-wrap { width: 1680px; }
+
+
+/* 37 q4b: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-q4b .pa-title { font-size: 60px; max-width: 1680px; }
+.s-q4b .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-q4b pre.code { --code-fs: 28px; --code-lh: 40px; }
+.slide.s-q4b .q4b-wrap { width: 1680px; }
+.slide.s-q4b .guide { margin: 36px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 56px; }
+.slide.s-q4b .guide li { padding-top: 16px; border-top: 1px solid var(--hair-2); font: 400 27px/1.38 var(--font-sans); color: var(--fg-2); }
+.slide.s-q4b .guide b { display: block; margin-bottom: 8px; font: 500 24px/1 var(--font-mono); color: var(--fg); }
+
+
+/* 38 q5a: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-q5a .pa-title { font-size: 60px; max-width: 1680px; }
+.s-q5a .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-q5a pre.code { --code-fs: 22px; --code-lh: 32px; }
+.slide.s-q5a .q5-wrap { width: 1680px; }
+.slide.s-q5a .guide { margin: 32px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 56px; }
+.slide.s-q5a .guide li { padding-top: 16px; border-top: 1px solid var(--hair-2); font: 400 26px/1.38 var(--font-sans); color: var(--fg-2); }
+.slide.s-q5a .guide b { display: block; margin-bottom: 8px; font: 500 24px/1 var(--font-mono); color: var(--fg); }
+
+
+/* 39 family: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-family .pa-title { font-size: 60px; max-width: 1680px; }
+.s-family .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-family pre.code { --code-fs: 20px; --code-lh: 29px; }
+.slide.s-family .fam-wrap { width: 1680px; }
+.slide.s-family .pa-title { font-size: 56px; }
+
+
+/* 40 pool: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-pool .pa-title { font-size: 60px; max-width: 1680px; }
+.s-pool .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-pool pre.code { --code-fs: 22px; --code-lh: 32px; }
+.slide.s-pool .pool-wrap { width: 1680px; } .s-pool .pa-title { font-size: 54px; }
+.slide.s-pool .guide { margin: 30px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 56px; }
+.slide.s-pool .guide li { padding-top: 16px; border-top: 1px solid var(--hair-2); font: 400 26px/1.38 var(--font-sans); color: var(--fg-2); }
+.slide.s-pool .guide b { display: block; margin-bottom: 8px; font: 500 26px/1 var(--font-mono); color: var(--fg); }
+
+
+/* 41 limits: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-limits .pa-title { font-size: 60px; max-width: 1680px; }
+.s-limits .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-limits .tb2 { width: 1680px; font-size: 30px; }
+.slide.s-limits .tb2 th:nth-child(1) { width: 460px; }
+.slide.s-limits .tb2 td { padding-top: 18px; padding-bottom: 18px; padding-right: 36px; }
+.slide.s-limits .tb2 td:first-child { color: var(--fg); font-weight: 600; }
+.slide.s-limits .tb2 .num { font-variant-numeric: tabular-nums; color: var(--fg); }
+.slide.s-limits .tb2 .hi { color: var(--accent); font-weight: 700; }
+.slide.s-limits .tb2 tr.ours td:last-child { color: var(--fg); }
+
+
+/* 42 lesson: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-lesson .pa-title { font-size: 60px; max-width: 1680px; }
+.s-lesson .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-lesson .tb2 { width: 1680px; font-size: 29px; }
+.slide.s-lesson .tb2 th:nth-child(1) { width: 560px; }
+.slide.s-lesson .tb2 td { padding-top: 20px; padding-bottom: 20px; padding-right: 36px; }
+.slide.s-lesson .tb2 td:first-child { color: var(--fg); font-weight: 600; }
+.slide.s-lesson .tb2 .num { font-variant-numeric: tabular-nums; color: var(--fg); }
+
+
+/* 43 qa: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-qa .pa-title { font-size: 60px; max-width: 1680px; }
+.s-qa .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-qa .tb2 { width: 1680px; font-size: 30px; }
+.slide.s-qa .tb2 th:nth-child(1) { width: 430px; }
+.slide.s-qa .tb2 td { padding-top: 20px; padding-bottom: 20px; padding-right: 36px; }
+.slide.s-qa .tb2 td:first-child { color: var(--fg); font-weight: 600; }
+.slide.s-qa .tb2 .num { font-variant-numeric: tabular-nums; color: var(--fg); }
+.slide.s-qa .tb2 .num { color: var(--fg); }
+
+
+/* 44 buyers: 부록(질의응답용) 정지 장. 괘선과 여백으로만 짠다 */
+.s-buyers .pa-title { font-size: 60px; max-width: 1680px; }
+.s-buyers .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+.slide.s-buyers .tb2 { width: 1680px; font-size: 28px; }
+.slide.s-buyers .tb2 th:nth-child(1) { width: 330px; }
+.slide.s-buyers .tb2 td { padding-top: 22px; padding-bottom: 22px; padding-right: 36px; }
+.slide.s-buyers .tb2 td:first-child { color: var(--fg); font-weight: 600; }
+.slide.s-buyers .tb2 .num { font-variant-numeric: tabular-nums; color: var(--fg); }
+.slide.s-buyers .by-tab th:nth-child(2) { width: 430px; }
+.slide.s-buyers .by-tab th:nth-child(3) { width: 560px; }
+.slide.s-buyers .by-tab tr.ours td:first-child { color: var(--accent); }
+.slide.s-buyers .by-gap { font-size: 32px; color: var(--fg); }
+
+
+/* 07a words: 실제 도면 둘을 나란히. 도면은 검은 무대에 맞게 반전했다 */
+.s-words .wd-cols { width: 1680px; --cols-gap: 80px; grid-template-columns: 840px 760px; align-items: start; }
+.s-words .wd-fig { margin: 0; }
+.s-words .wd-img { height: 420px; display: flex; align-items: center; }
+.s-words .wd-img.a img { width: 800px; height: auto; -webkit-mask-image: radial-gradient(ellipse 72% 78% at 45% 52%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 78% at 45% 52%, #000 55%, transparent 100%); }
+.s-words .wd-img.b img { width: 720px; height: auto; }
+.s-words figcaption { margin-top: 18px; display: grid; gap: 6px; padding-top: 16px; border-top: 1px solid var(--hair-2); }
+.s-words figcaption b { font: 500 26px/1.2 var(--font-mono); color: var(--fg); }
+.s-words figcaption b.hi { color: var(--accent); }
+.s-words figcaption .who { font: 500 22px/1.3 var(--font-sans); color: var(--pa-dim); }
+.s-words figcaption .what { font: 400 27px/1.35 var(--font-sans); color: var(--fg-2); max-width: 760px; }
+.s-words .wd-words { margin: 0; font: 500 24px/1 var(--font-mono); color: var(--fg-2); white-space: nowrap; }
+.s-words .wd-words .lab { display: block; margin-bottom: 12px; font: 400 22px/1 var(--font-sans); color: var(--pa-dim); }
+.s-words .wd-words s { text-decoration: none; margin-right: 8px; }
+.s-words .wd-words .zero { font: 700 28px/1 var(--font-sans); color: var(--accent); margin-left: 8px; }
+
+.s-words .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+
+
+/* 25 value: 같은 특허를 시간선 두 자리에, 차액을 식 한 줄로 손익분기까지. 강조는 설계 단계에서 찾은 점 하나 */
+.s-value .va-title { font-size: 62px; }
+.s-value .va-legal { font-size: 30px; max-width: 1680px; }
+.s-value .va-line { overflow: visible; }
+.s-value .va-line .axis { stroke: var(--hair-2); stroke-width: 2; }
+.s-value .va-line .tick { stroke: var(--hair-2); stroke-width: 2; }
+.s-value .va-line .launch { stroke: var(--fg-2); stroke-width: 2; }
+.s-value .va-line text { font: 400 26px var(--font-sans); fill: var(--pa-dim); }
+.s-value .va-line text.lt { fill: var(--fg); font-weight: 600; }
+.s-value .va-line .dot.early { fill: var(--accent); stroke: var(--bg, #0a0a0a); stroke-width: 4; transform-origin: 520px 50px; }
+.s-value .va-line .dot.late { fill: var(--fg); stroke: var(--bg, #0a0a0a); stroke-width: 4; transform-origin: 1380px 50px; }
+.s-value .va-mark span { display: block; white-space: nowrap; }
+.s-value .va-k { font: 500 26px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-value .va-mark.early .va-k { color: var(--accent); }
+.s-value .va-v { margin-top: 6px; font: 600 34px/1.25 var(--font-sans); color: var(--fg); font-variant-numeric: tabular-nums; }
+.s-value .va-calc .calc-result .calc-num,
+.s-value .va-calc .calc-result .calc-unit { color: var(--fg); }
+.s-value .va-calc { border-top: 1px solid var(--hair); padding-top: 26px; }
+.s-value .va-m { margin: 0; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-value .va-m b { color: var(--fg); font-weight: 600; }
+.s-value .claim-key { position: absolute; margin: 0; --claim-key-size: 22px; --claim-key-gap: 30px; }
+
+.s-value .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+
+
+/* 08 elsewhere: 찾는 길. 세로 괘선 둘 = 쓰는 중 / 등록 뒤, 줄 끝 표식이 그 특허가 보이는 때에 선다.
+   안 돌린 도구는 점선과 ?(놓침이 아니라 미확인). 강조색은 8th 하나 */
+.s-elsewhere .pa-title { font-size: 64px; max-width: 1700px; }
+.s-elsewhere .el-art { pointer-events: none; overflow: visible; }
+.s-elsewhere .el-art path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.s-elsewhere .el-axis path { stroke: rgba(250, 250, 250, .16); stroke-width: 1.5; }
+.s-elsewhere .el-lane path { stroke: var(--fg-2); stroke-width: 2; }
+.s-elsewhere .el-no path, .s-elsewhere .el-yes path { stroke: var(--fg); stroke-width: 4; }
+.s-elsewhere .el-unk path { stroke: var(--pa-dim); stroke-width: 2; stroke-dasharray: 2 10; }
+.s-elsewhere .el-ours path { stroke: var(--fg); stroke-width: 4; }
+.s-elsewhere .el-head { width: 1680px; height: 30px; }
+.s-elsewhere .el-head span { position: absolute; top: 0; white-space: nowrap; font: 500 22px/1.2 var(--font-sans); color: var(--pa-dim); }
+.s-elsewhere .el-head .el-col { width: 360px; text-align: center; }
+.s-elsewhere .el-head .el-target { left: 0; color: var(--fg-2); }
+.s-elsewhere .el-head .el-target b { font: 500 22px/1.2 var(--font-mono); color: var(--fg); }
+.s-elsewhere .el-lab { width: 500px; font: 600 28px/60px var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-elsewhere .el-lab b { font-weight: 600; }
+.s-elsewhere .el-lab span { position: absolute; left: 260px; font: 400 26px/44px var(--font-sans); color: var(--fg-2); }
+.s-elsewhere .el-lab.unk { color: var(--pa-dim); }
+.s-elsewhere .el-lab.unk b { font-weight: 500; }
+.s-elsewhere .el-lab .q { font: 600 30px/1 var(--font-sans); color: var(--fg-2); left: 0; }
+.s-elsewhere .el-tag { margin: 0; font: 400 22px/1.2 var(--font-sans); color: var(--pa-dim); white-space: nowrap; }
+.s-elsewhere .el-8 { font-size: 112px; }
+
+.s-elsewhere .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+
+
+/* 12 movielens: two real screens side by side. Left MovieLens similar movies (beat 0), right a 2020 patent's reference rows (click), one mapping line under both */
+.s-movielens .ml-title { font-size: 64px; }
+.s-movielens .ml-fig { margin: 0; }
+.s-movielens .ml-fig figcaption { display: flex; align-items: baseline; gap: 24px; margin: 0 0 24px; white-space: nowrap; }
+.s-movielens .ml-fig figcaption b { font: 600 34px/1.2 var(--font-sans); color: var(--fg); }
+.s-movielens .ml-fig figcaption b.hi { color: var(--accent); }
+.s-movielens .ml-fig figcaption span { font: 400 24px/1.2 var(--font-sans); color: var(--pa-dim); }
+.s-movielens .ml-fig img { display: block; object-fit: cover; object-position: left top; outline: 1px solid var(--hair); filter: brightness(.94); }
+.s-movielens .ml-map { margin: 0; display: flex; justify-content: center; gap: 96px; width: 1680px; padding-top: 32px; border-top: 1px solid var(--hair); font: 400 34px/1.2 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-movielens .ml-map i { font-style: normal; color: var(--pa-dim); margin: 0 8px; }
+
+.s-movielens .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+
+
+/* 16b run: 터미널 창 두 개, 실제 출력 행. 각 창의 Varonis 행이 주인공(순위 숫자만 크게). 강조색은 오른쪽 8위 하나 */
+.s-run .rn-title { font-size: 64px; }
+.s-run .rn-pane {
+  width: 816px;
+  height: 600px;
+  box-sizing: border-box;
+  border: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+}
+.s-run .rn-head { display: block; }
+.s-run .rn-bar {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  margin: 0;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--hair);
+  font: 500 28px/1 var(--font-sans);
+  color: var(--fg);
+  white-space: nowrap;
+}
+.s-run .rn-bar .q { margin-right: 16px; font: 500 24px/1 var(--font-mono); color: var(--pa-dim); }
+.s-run .rn-bar .eng { margin-left: auto; font: 400 24px/1 var(--font-sans); color: var(--pa-dim); }
+.s-run .rn-sql {
+  display: block;
+  margin: 32px 40px 32px;
+  font: 400 24px/36px var(--font-mono);
+  font-variant-ligatures: none;
+  color: var(--pa-dim);
+  white-space: pre;
+}
+.s-run .rn-out {
+  margin: 0 40px;
+  width: calc(100% - 80px);
+  font: 400 30px/1 var(--font-mono);
+  font-variant-ligatures: none;
+  color: var(--fg-2);
+  --rows-head-size: 24px;
+}
+.s-run .rn-out th {
+  height: 48px;
+  padding: 0 32px 0 0;
+  text-align: left;
+  vertical-align: middle;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--pa-dim);
+  border-bottom: 1px solid var(--hair-2);
+}
+.s-run .rn-out td { height: 56px; padding: 0 32px 0 0; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid var(--hair); }
+.s-run .rn-out .r { text-align: right; width: 304px; box-sizing: border-box; }
+.s-run .rn-out tr.gap td { height: 40px; color: var(--pa-dim); border-bottom: 0; }
+.s-run .rn-out tr.v td { height: 104px; border-bottom: 0; }
+.s-run .rn-out tr.v .rk { font-size: 64px; font-weight: 600; letter-spacing: -0.02em; }
+.s-run .rn-out tr.v.lo td { color: var(--fg); }
+.s-run .rn-out tr.v.lo .rk { color: var(--pa-dim); }
+.s-run .rn-out tr.v.hi td { color: var(--fg); }
+.s-run .rn-out tr.v.hi .rk,
+.s-run .rn-out tr.v.hi .ex { color: var(--accent); font-weight: 600; }
+.s-run .rn-out .who { font: 500 26px/1 var(--font-sans); color: var(--fg-2); }
+.s-run .rn-out td.who { padding-right: 0; }
+
+/* fix2: 오른쪽 8위가 이 장의 결론이다. 순위를 크게 키워 오른쪽 창 아래 빈칸을 채운다(왼쪽 228,653 은 흐린 64px 그대로) */
+.s-run .rn-out tr.v.hi td { height: 236px; }
+.s-run .rn-out tr.v.hi .rk { font-size: 180px; line-height: 1; letter-spacing: -0.03em; font-family: var(--font-sans); font-stretch: 75%; }
+
+.s-run .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }
+
+
+/* 20b worth (fix2): 가운데 구성. 비트 0 은 실측(3.4, +68), 클릭하면 같은 자리에서 예시(1 in 200)로 바뀐다.
+   예시 숫자는 흰색으로 둬 실측의 강조색과 구별한다. 사진 판은 4장 사진과 겹쳐 뺐다 */
+.s-worth .wo-title { font-size: 64px; text-align: center; max-width: none; }
+.s-worth .wo-big { font-size: 300px; letter-spacing: -0.03em; text-align: center; }
+.s-worth .wo-ill { color: var(--fg); }
+.s-worth .wo-key { margin: 0; text-align: center; white-space: nowrap; font: 500 34px/1.3 var(--font-sans); color: var(--fg); }
+.s-worth .wo-sub { margin: 0; text-align: center; white-space: nowrap; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-worth .wo-tag { margin: 0; text-align: center; white-space: nowrap; font: 500 28px/1.2 var(--font-sans); color: var(--pa-dim); }
+
+.s-worth .pa-back { position: absolute; right: 120px; top: 46px; margin: 0; font: 500 22px/1 var(--font-sans); color: var(--pa-dim); text-decoration: none; }

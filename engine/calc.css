@@ -1,0 +1,356 @@
+/*
+  셈과 가정 바꾸기 스타일 (calc.css v1.0, 2026-11-30 PK2-CALC). calc.js 와 짝이고 scene.css·vis.css 뒤에 읽는다.
+  - 색은 테마 토큰만 쓴다(--fg, --fg-2, --accent). 글 크기 하한 28px(1920 폭 기준), 그림 안 글은 700 이상(vis.css 와 같은 규칙).
+  - 상자·칩·색 면을 쓰지 않는다. 바뀌는 가정 낱말은 강조색 밑줄, 결과 숫자는 강조색 글이다.
+  - 움직이는 값은 scene.js 의 --k(이징 뒤), --q(퇴장 진행)다. 내보내기·정지·인쇄는 끝 상태다.
+  - 기본값의 근거는 tools/test_calc.py 머리말(1920x1080 내보내기 화면으로 정한 값)에 있다.
+*/
+
+/* ── 1) 식 한 줄: data-vis="calc" ── */
+
+.vis[data-vis="calc"] {
+  --calc-num-size: 88px;      /* 항·결과 숫자(확인: 1600 폭에 세 항 + 결과가 줄지 않고 든다) */
+  --calc-label-size: 30px;    /* 항 이름 */
+  --calc-op-size: 64px;       /* 연산 기호 */
+  --calc-gap: 30px;           /* 칸 사이 */
+}
+
+/* svg 는 화면 읽기 글(title, desc)만 담는다. 식은 그 위의 HTML 한 줄이다 */
+.vis[data-vis="calc"] > .vis-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.calc-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  --calc-fit: 1;
+}
+
+.calc-line {
+  position: relative;
+  display: flex;
+  align-items: last baseline;
+  column-gap: calc(var(--calc-gap) * var(--calc-fit));
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  color: var(--fg);
+}
+
+.calc-cell {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.calc-label {
+  margin-bottom: calc(10px * var(--calc-fit));
+  font-size: max(28px, calc(var(--calc-label-size) * var(--calc-fit)));
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--fg-2, var(--fg));
+}
+
+.calc-v {
+  display: inline-block;
+  line-height: 1;
+}
+
+.calc-num {
+  font-size: calc(var(--calc-num-size) * var(--calc-fit));
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-unit {
+  margin-left: 0.14em;
+  font-size: max(28px, calc(var(--calc-num-size) * 0.42 * var(--calc-fit)));
+  font-weight: 700;
+}
+
+.calc-op {
+  font-size: calc(var(--calc-op-size) * var(--calc-fit));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fg-2, var(--fg));
+}
+
+.calc-result .calc-num,
+.calc-result .calc-unit {
+  color: var(--accent, var(--fg));
+}
+
+/* 반올림 규칙: 결과 밑 한 줄. 칸 밖(절대 자리)이라 숫자 기준선을 흔들지 않는다 */
+.calc-round {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 14px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--fg-2, var(--fg));
+}
+
+/* 오류 글: 그림 바로 아래(출처 주석이 있으면 그 아래). 손으로 적은 결과가 계산과 다르거나 셈을 못 했을 때만 생긴다.
+   그림 안 아래 끝에 두었더니 높이 220 그림에서 '18,000' 의 쉼표 꼬리에 닿았다(shots/calc_errors.png 첫 판) */
+.vis[data-vis="calc"] > .calc-err {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 14px);
+  margin: 0;
+  font: 800 30px/1.3 var(--font-sans);
+  white-space: nowrap;
+  color: var(--fg);
+  text-decoration: underline wavy var(--accent, var(--fg)) 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* 가정 바꾸기 장부 밑 줄: 반올림 규칙(.wi-note)과 셈 오류(.wi-err). calc.js 가 장부 안 끝에 단다. 장부 글 크기를 따르지 않고
+   식 그림의 반올림 줄·오류 글과 같은 크기다 */
+[data-whatif-ledger] > .wi-note,
+[data-whatif-ledger] > .wi-err {
+  display: block;
+  margin-top: 12px;
+  font: 700 28px/1.3 var(--font-sans);
+  color: var(--fg-2, var(--fg));
+}
+
+[data-whatif-ledger] > .wi-err {
+  font-weight: 800;
+  font-size: 30px;
+  color: var(--fg);
+  text-decoration: underline wavy var(--accent, var(--fg)) 2px;
+  text-underline-offset: 0.2em;
+}
+
+.vis[data-vis="calc"] > .vis-note ~ .calc-err {
+  top: calc(100% + 62px);
+}
+
+/* 날기 사본(data-calc-fly, 효과 이름 calc-fly): 항 숫자 자리에서 결과 숫자 자리로 --k(io3) 를 따라 간다.
+   - 길은 셋이다: 제 숫자 밑으로 내려가고(--k 0~0.15), 줄 밑을 지나(0.15~0.85), 결과 숫자 밑에서 올라간다(0.85~1).
+     깊이 --fly-depth 는 calc.js 가 잰다(사본 위 끝이 줄 아래 끝보다 6px 아래, 그림 아래 끝 + 8px 까지). 결과에 가까운 항부터 떠난다.
+     곧은 길(첫 판)은 사본이 연산 기호와 다른 항 숫자 위를 지나 R3 4회/초, 가운데만 깊은 호(둘째 판)는 결과 가까이에서 얕아져
+     다섯 항이면 사본 다섯이 = 기호 위를 지나 밝은 덱 R3 4회/초였다(2026-11-30 fix2).
+   - 투명도는 떠날 때 0, 가운데 0.6, 닿을 때 0(sin). 같은 숫자 위에서 겹쳐 진해지지 않고, 끝 상태(--k 1)는 0 이다.
+   - translate 는 scene.css .is-full 의 transform: none 과 따로 논다. sin() 을 못 읽는 브라우저는 앞 줄 값(보이지 않음, 곧은 길)을 쓴다 */
+.calc-ghost {
+  position: absolute;
+  font-size: calc(var(--calc-num-size) * var(--calc-fit));
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  pointer-events: none;
+  opacity: 0;
+  opacity: calc(var(--calc-fly-alpha, 0.45) * sin(var(--k, 1) * 180deg));
+  translate: calc(var(--fly-dx, 0px) * var(--k, 1)) calc(var(--fly-dy, 0px) * var(--k, 1));
+  translate: calc(var(--fly-dx, 0px) * clamp(0, (var(--k, 1) - 0.15) / 0.7, 1))
+             calc(var(--fly-dy, 0px) * clamp(0, (var(--k, 1) - 0.15) / 0.7, 1) + var(--fly-depth, 0.9em) * clamp(0, min(var(--k, 1), 1 - var(--k, 1)) / 0.15, 1));
+  scale: 0;
+  scale: clamp(0, sin(var(--k, 1) * 180deg) * 1000, 1);
+}
+
+/* 확실성 모양: certainty.js 가 있으면 그것이 data-cg 를 달고 certainty.css 가 그린다. 없으면 같은 모양을 여기서 그린다
+   (모양 마스크는 certainty.css 와 같은 그림이다. 추정 = 반만 채운 원, 가정 = 점선 고리, 모름 = X) */
+.calc-v[data-claim]:not([data-cg])::before {
+  content: "";
+  display: inline-block;
+  width: min(0.6em, 46px);
+  height: min(0.6em, 46px);
+  margin-right: 0.3em;
+  vertical-align: 0.02em;
+  font-size: calc(var(--calc-num-size) * var(--calc-fit));
+  background: var(--cg-color, var(--accent, var(--fg)));
+  -webkit-mask: var(--cg-mask) center / contain no-repeat;
+  mask: var(--cg-mask) center / contain no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.calc-v[data-claim="fact"]:not([data-cg])::before {
+  content: none;
+  display: none;
+}
+
+.calc-v[data-claim="estimate"]:not([data-cg]) {
+  --cg-color: var(--claim-estimate, var(--accent, var(--fg)));
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.6' fill='none' stroke='%23000' stroke-width='2.8'/%3E%3Cpath d='M10 1.2A8.8 8.8 0 0 0 10 18.8Z'/%3E%3C/svg%3E");
+}
+
+.calc-v[data-claim="assume"]:not([data-cg]) {
+  --cg-color: var(--claim-assume, var(--fg-2, var(--fg)));
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.6' fill='none' stroke='%23000' stroke-width='2.8' stroke-dasharray='3.3 2.67' transform='rotate(-101 10 10)'/%3E%3C/svg%3E");
+}
+
+/* certainty.js 가 있으면 항 값(.calc-v)의 모양 크기가 .calc-v 글 크기(32px)의 0.6배, 19px 로 숫자보다 훨씬 작게 그려졌다.
+   결과는 세는 숫자 조각(.cg-lead)에 그려 46px 이라 한 줄 안에서 크기가 달랐고, 작은 사실 점은 '•3' 이 '.3' 처럼 읽혔다
+   (2026-11-30 fix2 화면 검수). 식 줄 안에서는 숫자 크기 기준으로 맞춘다(certainty 가 없을 때의 calc.css 모양과 같은 크기) */
+.calc-line .calc-v[data-cg],
+.calc-line .calc-v [data-cg] {
+  --cg-size: min(calc(var(--calc-num-size) * var(--calc-fit) * 0.6), 46px);
+  --cg-gap: calc(var(--calc-num-size) * var(--calc-fit) * 0.3);
+}
+
+/* 식 줄 안의 모름 표시는 고리 안의 X 다. 맨 X 는 곱셈 기호 × 와 같은 꼴이라 '× 5,000명 × 0.04' 가 곱하기 둘로 읽혔다
+   (2026-11-30 fix2 내보내기 화면 검수). certainty.js 가 있을 때(data-cg)도 식 줄 안에서만 이 꼴로 바꾼다. X 는 그대로라 범례와 이어진다 */
+.calc-line .calc-v.calc-v[data-claim="unknown"],
+.calc-line .calc-v.calc-v[data-cg="unknown"] {
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.2' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M6.6 6.6L13.4 13.4M13.4 6.6L6.6 13.4' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.calc-v[data-claim="unknown"]:not([data-cg]) {
+  --cg-color: var(--claim-unknown, var(--muted, var(--fg)));
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.3 4.3L15.7 15.7M15.7 4.3L4.3 15.7' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ── 2) 가정 바꾸기: data-whatif ── */
+
+/* 고정폭 숫자(2026-12-01 NUMFIX). 칸 폭은 가장 긴 경우로 고정되는데, 나눔스퀘어 네오에는 고정폭 숫자(tnum)가 없어
+   tabular-nums 가 먹지 않는다. 그래서 '12'·'120' 이 '20'·'200' 보다 좁아 남는 폭(88px 제목에서 20px)이 숫자 앞뒤 빈칸으로 보였다
+   (sample_scene 13장). 네오 숫자의 모양은 두고 폭만 그 굵기의 가장 넓은 숫자로 맞춘 글꼴(tools/make_tnum_digits.py)을
+   숫자 0~9 에만 싣는다. calc.js 가 칸의 글꼴 첫 이름이 NanumSquare Neo 일 때만 칸 글꼴 목록 앞에 이 이름을 넣는다
+   (다른 글꼴 테마의 숫자 모양은 바꾸지 않는다). 자리 수가 다른 경우(9 와 10)의 폭 차이는 남는다 */
+@font-face {
+  font-family: "Deck Tnum Digits";
+  src: url("../themes/fonts/DeckTnumDigits-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: "Deck Tnum Digits";
+  src: url("../themes/fonts/DeckTnumDigits-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: "Deck Tnum Digits";
+  src: url("../themes/fonts/DeckTnumDigits-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: "Deck Tnum Digits";
+  src: url("../themes/fonts/DeckTnumDigits-900.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+/* 바뀌는 칸: 모든 경우의 글을 한 칸에 겹쳐 칸 폭이 가장 긴 경우로 고정된다. 문장이 다시 줄바꿈되지 않는다 */
+.wi-slot {
+  display: inline-grid;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.wi-slot > .wi-alt {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* 쪼갠 조각(scene.css rise 의 .fx-p)은 옆 여백 0.08em 을 음수 바깥 여백으로 되돌리는데, 칸(grid 항목)의 폭 계산은 그 되돌림을 다 빼지
+   않아 칸 뒤 글('51' 다음 '%')과 사이가 벌어졌다(1920 에서 약 11px, 탐침으로 잼). 칸 안 조각은 옆 여백을 두지 않는다 */
+.fx-split[data-fx] .wi-slot .fx-p {
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* 바꿈 0.4초: 나가는 글 0.25초, 들어오는 글은 0.15초 뒤 0.25초(calc.js SWAP_OUT, SWAP_IN_DELAY) */
+.wi-slot > .wi-alt.is-case {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+
+/* 바뀌는 가정 낱말: 강조색 밑줄. 쪼갠 조각(scene.css .fx-p, .fx-i)은 text-decoration 을 물려받는다 */
+.wi-var > .wi-alt {
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent, var(--fg));
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.12em;
+}
+
+/* 따라 바뀌는 결과 숫자. 칸 오른쪽에 붙여 뒤의 단위('%')와 사이가 벌어지지 않게 한다. 글꼴에 고정폭 숫자(tnum)가 없으면
+   '51' 이 '38' 보다 좁아 남는 폭이 숫자 앞(이미 띄어 쓴 자리)으로 간다(NanumSquare Neo 64px 에서 16px, 탐침으로 잼).
+   네오 글꼴의 칸은 위 Deck Tnum Digits 로 같은 자리 수면 남는 폭이 0 이다. 이 줄은 다른 글꼴과 자리 수가 다른 경우의 몫이다 */
+.wi-slot.wi-derive {
+  justify-items: end;
+}
+
+.wi-derive > .wi-alt {
+  color: var(--accent, var(--fg));
+}
+
+.wi-roll .wi-derive > .wi-alt,
+.wi-instant .wi-slot > .wi-alt,
+html.mode-export .wi-slot > .wi-alt {
+  transition: none !important;
+}
+
+/* 화면 단추: 화면 모드에서만, 포인터가 장 위에서 움직이거나 포커스가 들어오면 보인다(calc.js 가 data-whatif-ctl-state 를 단다) */
+[data-whatif-ctl] {
+  display: none;
+}
+
+[data-whatif-ctl][data-whatif-ctl-state="idle"],
+[data-whatif-ctl][data-whatif-ctl-state="shown"] {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+[data-whatif-ctl][data-whatif-ctl-state="shown"] {
+  opacity: 1;
+}
+
+[data-whatif-ctl] [data-whatif-go] {
+  margin: 0 40px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 32px/1.3 var(--font-sans);
+  color: var(--fg-2, var(--fg));
+  text-decoration: underline transparent 0.07em;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+[data-whatif-ctl] [data-whatif-go][aria-pressed="true"] {
+  color: var(--fg);
+  text-decoration-color: var(--accent, var(--fg));
+}
+
+[data-whatif-ctl] [data-whatif-go]:focus-visible {
+  outline: 3px solid var(--accent, var(--fg));
+  outline-offset: 6px;
+}
+
+/* ── 인쇄(청중 PDF): 끝 상태. 날기 사본과 단추는 없다 ── */
+
+@media print {
+  .calc-ghost,
+  [data-whatif-ctl] {
+    display: none !important;
+  }
+  .wi-slot > .wi-alt {
+    transition: none !important;
+  }
+}

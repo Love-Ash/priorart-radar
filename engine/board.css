@@ -1,0 +1,136 @@
+/*
+  지표판과 글줄 스파크라인 스타일 (board v1, 2026-11-30 PK2-BOARD). board.js 와 짝이고 vis.css 뒤에 읽는다.
+  - 색은 테마 토큰만 쓴다(--fg, --fg-2, --line, --bg). 밝은 장(data-tone="light")은 같은 토큰을 받는다.
+    강조색(--accent)은 쓰지 않는다. 지표판은 같은 무게가 뜻이라 칸 하나를 색으로 띄우지 않고, 고를 때는 data-focus 로 나머지를 낮춘다.
+  - 칸 위에 상자·칩·색 면·그림자를 깔지 않는다. 칸은 위쪽 괘선 하나와 같은 폭·높이로 가른다.
+  - 글 크기 하한 28px. 이름 30px, 값 120px 또는 96px(board.js 가 칸 폭으로 고른다, 인라인 style), 단위는 값의 반,
+    기간·대비·스파크 값 28px. 한글 글자에 자간을 주지 않는다.
+  - 낮춘 글은 vis.css 의 var(--vis-dim-text) 만 쓴다(투명도 숫자를 새로 적지 않는다, 결정 B3). 보조 글은 --fg-2 색으로 가른다.
+*/
+
+/* ── 지표판(data-vis="kpis") ── */
+
+.vis-kpis .b-tile-area {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+.vis-kpis .b-rule {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.vis-kpis .b-label {
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--fg);
+}
+
+.vis-kpis .b-val {
+  font-weight: 800;
+  fill: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.vis-kpis .b-unit {
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis-kpis .b-period {
+  font-size: 28px;
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis-kpis .b-delta {
+  font-size: 30px;
+  font-weight: 800;
+  fill: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.vis-kpis .b-vs {
+  font-size: 28px;
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis-kpis .b-spark-line {
+  fill: none;
+  stroke: var(--fg-2, var(--fg));
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.vis-kpis .b-spark-base {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.vis-kpis .b-spark-dot {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 3;
+}
+
+.vis-kpis .b-spark-text {
+  font-size: 28px;
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+  font-variant-numeric: tabular-nums;
+}
+
+/* 확실성 상태 글: 칸 오른쪽 위, 이름 줄. certainty.js 가 있으면 글 앞에 모양(::before)을 붙인다 */
+.vis-kpis .b-claim {
+  position: absolute;
+  margin: 0;
+  font: 700 28px/1 var(--font-sans);
+  color: var(--fg-2, var(--fg));
+  white-space: nowrap;
+}
+
+/* ── 글줄 스파크라인(span.vis-spark) ── 높이 1em, 폭 5em(5:1). 최소·최대 값 글이 양끝 */
+
+.vis-spark {
+  white-space: nowrap;
+}
+
+.vis-spark-svg {
+  display: inline-block;
+  width: 5em;
+  height: 1em;
+  margin: 0 0.2em;
+  vertical-align: -0.12em;
+  overflow: visible;
+}
+
+.vis-spark-line {
+  fill: none;
+  stroke: var(--fg-2, var(--fg));
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.vis-spark-base {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.vis-spark-dot {
+  fill: var(--fg);
+}
+
+.vis-spark-lo,
+.vis-spark-hi {
+  font-size: max(28px, 0.8em);
+  font-weight: 700;
+  color: var(--fg-2, var(--fg));
+  font-variant-numeric: tabular-nums;
+}

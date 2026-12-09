@@ -1,0 +1,105 @@
+/*
+  테마 "영사실"(movielens-hw2): 극장 조명이 꺼진 뒤의 검은 바탕(STAGE_REFERENCES 1.2 검은 무대 한 강조), 영사기 빛 호박색 하나를 강조 계열과 핵심 값에만 쓴다. 포스터 원색이 주인공이라 바탕은 무채.
+  덱마다 이 파일을 복사해 토큰을 브리프에 맞게 다시 고른다(deck 스킬 작곡 원칙: 디폴트 재탕 금지).
+  글꼴: 나눔스퀘어 네오 한 가족으로 위계를 굵기로 만든다(400 본문, 700 라벨·소제목, 800 제목, 900 큰 제목). 코드만 JetBrains Mono.
+  가변 글꼴판(NanumSquareNeo-Variable)은 Chrome 의 글꼴 검사기(OTS)가 거부해 조용히 맑은 고딕으로 떨어진다(2026-10-13 실측).
+  그래서 굵기별 정적 글꼴 넷을 쓴다. 300 같은 중간 굵기를 요청하면 가장 가까운 굵기로 그려진다.
+  밝은 슬라이드는 <section class="slide" data-tone="light">. 따뜻한 크림이 아니라 차가운 종이색이다.
+*/
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Heavy.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #090807;
+  --fg: #FAFAFA;
+  --fg-2: #C9C9CF;
+  --muted: #8E8E98;
+  /* 구조를 괘선에 맡기는 키트라 그림 요소 대비 3:1 을 넘겨야 한다. 0.18 은 1.66:1, 0.34 는 2.82:1 이었다. 0.40 이면 3.42:1 */
+  --line: rgba(250, 250, 250, .40);
+  --accent: #E9B44C;
+  --accent-ink: #090807;
+  --letterbox: #000000;
+
+  --font-sans: "NanumSquare Neo", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-sans);
+  /* 코드 속 한글이 고정폭 시스템 글꼴(굴림체 등)로 떨어지면 글자 사이가 벌어진다. 한글은 본문 글꼴로 받게 generic 앞에 둔다 */
+  --font-mono: "JetBrains Mono", "NanumSquare Neo", "Malgun Gothic", ui-monospace, monospace;
+
+  --fs-display: 132px;
+  --fs-h1: 92px;
+  --fs-h2: 56px;
+  --fs-lead: 38px;
+  --fs-body: 32px;
+  --fs-small: 26px;
+  --fs-label: 23px;
+  /* 한 장에 하나만 쓰는 큰 글자(장 구분 숫자, 큰 숫자 값, 답 한 단어) */
+  --fs-hero-divider: 420px;
+  --fs-hero-value: 340px;
+  --fs-hero-word: 300px;
+
+  --pad-x: 140px;
+  --pad-y: 140px;
+  --chrome-font: 700 23px/1.2 var(--font-sans);
+
+  /* 장면 층 제목(.say)과 큰 숫자(.say-num) 굵기(2026-11-30 TYPE2). 토큰이 없으면 engine/scene.css 대체값으로 떨어져
+     100px 제목이 Regular 면으로 그려졌다(2차 블라인드 "제목이 얇다"의 원인, themes/stage.css 와 같은 까닭).
+     이 테마가 싣는 면은 나눔스퀘어 네오 400·700·800·900(document.fonts 실측). 800 은 ExtraBold 면 그대로 그려진다
+     (CDP 글꼴 실측, 합성 굵기 없음). 머리말의 "800 제목"과 같은 값이다 */
+  --fw-say: 800;
+  --say-weight: var(--fw-say);
+  --say-num-weight: 800;
+}
+
+html[lang="ko"] body {
+  word-break: keep-all;
+}
+
+/* 진행 막대는 슬라이드 밖이라 무대에 옮겨 단 톤(data-tone)으로 같은 토큰을 받는다 */
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #f2f4f7;
+  --fg: #121a2b;
+  --fg-2: #2f3a4f;
+  --muted: #556074;
+  --line: rgba(18, 26, 43, .50);  /* 밝은 바탕에서 3.27:1 */
+  --accent: #8a5a00;
+  --accent-ink: #f2f4f7;
+}

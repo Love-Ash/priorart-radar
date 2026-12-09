@@ -1,0 +1,254 @@
+/*
+  코드 장 (code.css, 2026-11-30 PK2-CODE). engine/code.js 와 짝이다. 색·글꼴은 테마 토큰만 쓴다.
+
+  pre.code[data-lines]  줄 집중. code.js 가 <code> 안의 줄을 .code-line 으로 감싼다(글은 그대로).
+    - 줄 번호는 기준선 왼쪽 여백에 매단다(::before, 글이 아니다). 그래서 .anchor-left 로 둔 코드의 글 왼쪽 끝이 기준선(120px)에
+      그대로 붙는다(scene_runtime_check R5 는 글 마디의 왼쪽 끝을 잰다).
+    - 고른 줄(.is-on): --fg, 굵기 700, 왼쪽 강조 막대 6px --accent. 고르지 않은 줄(.is-dim): opacity var(--vis-dim-text).
+      투명도 차이(.8)만으로는 약해서 막대와 굵기로도 가른다(결정 B3). 열쇠 all 이면 줄 모두 400, 막대 없음, 낮춤 없음.
+    - 파일 이름: pre 의 data-title(::before, --fg-2, 24px 800).
+  div.terminal  명령 한 줄이 비트 하나인 창. code.js 가 창 머리(제목, 점 셋)를 붙이고 줄마다 .term-line 과 비트를 단다.
+    - .anchor-left 로 두면 창 틀이 기준선 왼쪽으로 안쪽 여백만큼 나가 앉아, 창 안 글(제목, 명령, 출력)이 기준선에 붙는다.
+      점 셋은 창 머리 오른쪽 끝(글이 기준선에 붙어야 해서 왼쪽에 두지 않는다).
+    - 아직 아닌 줄은 자리를 지킨 채 숨는다(창 높이가 처음부터 끝 크기라 비트마다 틀이 늘지 않는다).
+    - 긴 명령은 창 폭에서 '\' 없이 빈칸에서만 접고(낱말은 .term-w 로 묶는다), 접힌 줄은 '$ ' 다음 글자에 맞춰
+      들여 쓴다(내어쓰기 2ch). 창 폭보다 긴 낱말 하나(URL, 경로)는 창 폭에서 글자 단위로 접는다('$' 는 첫 줄에만).
+      글자는 var(--fs-small, 28px)(pre.code 와 같다).
+  전환: 0.3초(--code-t). 내보내기·정지·움직임 줄이기·인쇄와 보이지 않는 이웃 장에서는 전환 없이 바로 끝 모습.
+  인쇄: 코드는 전체(낮춤·막대 없음), 터미널은 모든 명령과 출력.
+  낮춤 토큰 --vis-dim-text 는 vis.css 의 :root 에 있다. vis.css 를 안 거는 덱을 위해 대체값 .8 을 같이 적는다(같은 값).
+*/
+
+.slide pre.code,
+.slide .terminal {
+  --code-t: .3s;
+  --code-ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* ── 줄 집중 ───────────────────────────────────────────────────── */
+
+.slide pre.code {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small, 28px);
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--fg);
+  white-space: pre;
+  tab-size: 2;
+  background: none;
+}
+
+.slide pre.code > code {
+  display: block;
+  font: inherit;
+  color: inherit;
+  white-space: inherit;
+}
+
+/* 파일 이름. 글이 아니라 그림(::before)이라 기준선 재기와 상관없다 */
+.slide pre.code[data-title]::before {
+  content: attr(data-title);
+  display: block;
+  margin: 0 0 .7em;
+  font: var(--fw-label, 800) var(--fs-label, 24px)/1.2 var(--font-sans);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+.code-line {
+  position: relative;
+  display: block;
+  min-height: 1.5em;
+  transition: opacity var(--code-t) var(--code-ease), font-weight var(--code-t) var(--code-ease);
+}
+
+/* 줄 번호: 글 왼쪽 여백에 오른쪽 맞춤으로 매단다. 막대 자리(글 왼쪽 18px)를 비워 둔다 */
+.code-line::before {
+  content: attr(data-n);
+  position: absolute;
+  right: calc(100% + 34px);
+  top: 0;
+  font-weight: 400;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 강조 막대: 글 왼쪽 18px 에서 6px 폭, 줄 높이 전부(이어진 고른 줄은 막대 하나로 이어진다) */
+.code-line::after {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--code-t) var(--code-ease);
+}
+
+.code-line.is-on {
+  font-weight: 700;
+}
+
+.code-line.is-on::after {
+  opacity: 1;
+}
+
+.code-line.is-dim {
+  opacity: var(--vis-dim-text, .8);
+}
+
+/* ── 터미널 ──────────────────────────────────────────────────── */
+
+.slide .terminal {
+  --term-pad-x: 36px;
+  --term-pad-y: 28px;
+  box-sizing: border-box;
+  width: 1400px;
+  max-width: calc(100% - 2 * var(--anchor-x, 120px));
+  padding: 0 var(--term-pad-x) var(--term-pad-y);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  font-family: var(--font-mono);
+  font-size: var(--fs-small, 28px);
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+/* 창 틀을 안쪽 여백만큼 왼쪽으로 내어 창 안 글이 기준선에 붙게 한다 */
+.slide .terminal.anchor-left {
+  left: calc(var(--anchor-x, 120px) - var(--term-pad-x) - 2px);
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  margin: 0 calc(-1 * var(--term-pad-x)) var(--term-pad-y);
+  padding: 0 var(--term-pad-x);
+  border-bottom: 2px solid var(--line);
+}
+
+.term-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--fw-label, 800) var(--fs-label, 24px)/1.2 var(--font-sans);
+  color: var(--fg-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.term-dots {
+  display: flex;
+  flex: none;
+  gap: 12px;
+}
+
+.term-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.slide .terminal p,
+.term-line {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--fg-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 명령의 낱말(빈칸 사이). 창 폭에 드는 낱말은 쪼개지 않는다('--until' 이 '--' 와 'until' 로 갈리지 않게 빈칸에서만 접는다).
+   창 폭보다 긴 낱말(URL, 경로)만 창 폭에서 글자 단위로 접는다. 그 낱말은 한 덩어리(inline-block, 폭 상한 = 글 칸 폭)라
+   짧은 낱말은 제 폭 그대로(안 쪼갬)이고, 긴 낱말만 글 칸 폭을 꽉 채워 접힌다. 접힌 줄은 글 칸 왼쪽(내어쓰기 2ch)에서 시작하고
+   '$' 는 명령의 첫 줄에만 있다(첫 줄은 내어쓰기로 2ch 넓어 '$ ' 바로 뒤에 글 칸 폭 낱말이 든다). 화면에 따라 바뀌지 않는
+   배치라 즉시 그림·재생 그림·인쇄가 같다. 낱말 안 접힘에는 text-indent 를 물려받지 않는다.
+   vertical-align: top: 여러 줄 낱말의 첫 줄이 '$' 와 같은 줄에 선다(기본 baseline 이면 '$' 가 낱말의 마지막 줄 옆으로 내려간다) */
+.term-w {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  text-indent: 0;
+}
+
+/* 명령 줄: '$ ' 뒤 글에 맞춰 접힌 줄을 들여 쓴다(내어쓰기) */
+.slide .terminal .term-line.is-cmd {
+  padding-left: 2ch;
+  text-indent: -2ch;
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.term-line.is-cmd + .term-line:not(.is-cmd) {
+  margin-top: 4px;
+}
+
+.term-line:not(.is-cmd) + .term-line.is-cmd {
+  margin-top: 16px;
+}
+
+/* '$' 는 강조색을 쓰지 않는다: 강조색은 지금 단계 표시(코드 막대)에 둔다. dir-kr-caption 밝은 판의 --accent 는 창 바탕에서 4.15:1 이었다 */
+.term-prompt {
+  color: var(--fg-2);
+  font-weight: 700;
+}
+
+.term-line {
+  transition: opacity var(--code-t) var(--code-ease), visibility 0s linear 0s;
+}
+
+.term-line.is-next {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--code-t) var(--code-ease), visibility 0s linear var(--code-t);
+}
+
+/* ── 전환 끄기: 내보내기·정지·움직임 줄이기, 보이지 않는 장 ──────── */
+
+html.mode-export .code-line,
+html.mode-export .code-line::after,
+html.mode-export .term-line,
+.code-still .code-line,
+.code-still .code-line::after,
+.code-still .term-line {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-line,
+  .code-line::after,
+  .term-line {
+    transition: none !important;
+  }
+}
+
+/* ── 인쇄: 코드는 전체, 터미널은 모든 명령과 출력 ──────────────── */
+
+@media print {
+  .code-line {
+    opacity: 1 !important;
+    font-weight: 400 !important;
+    transition: none !important;
+  }
+  .code-line::after {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+  .term-line {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
+  }
+}

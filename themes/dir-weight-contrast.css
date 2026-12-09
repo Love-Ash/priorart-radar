@@ -1,0 +1,58 @@
+/*
+  방향 1.3 한 크기 굵기 대비 (STAGE_REFERENCES.md 1.3, oddbird-cssday 외). 토큰만 덮는다.
+  desc: 모든 문장을 한 크기로 두고 굵기만으로 강약을 만든다. 차가운 회백 바탕. 질문을 던지고 앞 줄을 지우며 쌓는 강연, 수업 발표.
+  쓰는 법: 덱의 themes/stage.css 링크 바로 뒤에 이 파일을 건다(tools/new_deck.py --direction weight-contrast).
+  도입어는 400 에 --muted, 핵심 낱말은 <b> 나 <mark> 로 900 이다(--fw-bold, --fw-strong). 키트 글꼴은 400, 700, 800, 900 넷뿐이라 원본의 200 대 1000 에 가장 가까운 짝이다.
+  앞 줄을 지우며 쌓을 때는 <span class="fragment strike"> 를 쓴다.
+  원본의 그라데이션 글자 채움은 가져오지 않고 한 색(--accent)으로 바꿨다. 청회색 쪽번호 띠도 가져오지 않았다.
+*/
+
+:root {
+  --fs-h1: 100px;
+  --fs-lead: 47px;
+  --fw-h1: 400;           /* 한 크기 안에서 본문 문장은 가늘게 */
+  --fw-lead: 400;         /* 리드 47px 은 10m 하한(40px 아래만 700)에 안 걸려 400 을 지킨다(2026-11-29 clar) */
+  --fw-strong: 900;       /* mark */
+  --fw-bold: 900;         /* b, strong */
+  --left-line: 120px;
+  --pad-x: var(--left-line);
+  --letterbox: #0B0D0E;
+}
+
+/* 장면 층(2026-11-29). 한 크기 안에서 굵기가 강약을 만든다. 숫자를 문장과 같은 크기(약 100px)로 올리고 굵기만 900 으로 가른다.
+   줄 높이 1.2 와 주석 0.47배는 oddbird 실측이다(문장 83.5px 에 줄 높이 100.2px, 괄호 주석 39px). 주석 39px 은 설명 예산 26~36px 을 넘지만 이 방향의 정의(문장과 주석의 비)라 둔다 */
+:root {
+  --say-weight: 400;           /* 기본이 800 으로 올라도(2026-11-30 type) 이 방향은 굵기 대비가 개념이라 문장 400, 핵심 낱말 900 을 지킨다 */
+  --say-leading: 1.2;         /* 100.2 / 83.5 = 1.2(실측) */
+  --say-cap-scale: 1.3;        /* 30px -> 39px(원본 괄호 주석 39px). 47px 는 곶 이름이 캔버스 밖으로 나가고 42px 는 막대 장 설명이 막대에 닿았다(눈으로 확인) */
+  --say-num-scale: 1.56;       /* 64px -> 100px. 문장과 같은 크기 */
+  --say-num-weight: 900;       /* 핵심 낱말은 900(원본 1000 에 가장 가까운 키트 굵기) */
+}
+
+:root,
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #F1F3F4;          /* oddbird-cssday 실측 */
+  --fg: #0B0D0E;
+  --fg-2: #2B3238;        /* 11.67:1 */
+  --muted: #556074;       /* 5.70:1 */
+  --line: rgba(18, 26, 43, .50);
+  --accent: #9C1659;      /* 원본 그라데이션 끝색 7.06:1 */
+  --accent-ink: #F1F3F4;
+  /* 밝은 바탕의 등불(2026-11-29). 번지는 빛은 흰 바탕에서 얼룩으로 읽혀서, 속이 찬 심지와 옅은 회색 면(강조색 면은 갈색 계열에서 크림으로 읽혀 글자색의 7%로 둔다)과 또렷한 고리로 그린다 */
+  --lamp-bg: radial-gradient(circle closest-side, var(--accent) 0 12.9%, color-mix(in srgb, var(--fg) 7%, transparent) 12.9% 53.5%, var(--accent) 53.5% 54.6%, transparent 54.6%);
+  --beam-bg: linear-gradient(90deg, color-mix(in srgb, var(--accent) 85%, transparent), color-mix(in srgb, var(--accent) 0%, transparent));
+}
+
+.slide[data-tone="dark"],
+.stage[data-tone="dark"] > .stage-progress {
+  --bg: #0B0D0E;
+  --fg: #F1F3F4;
+  --fg-2: #CBD1D6;        /* 12.64:1 */
+  --muted: #9FA8B3;       /* 8.09:1 */
+  --line: rgba(241, 243, 244, .40);
+  --accent: #E8719F;      /* 6.77:1 */
+  --accent-ink: #0B0D0E;
+  --lamp-bg: initial;   /* 어두운 장은 번지는 빛 기본값으로 돌아간다 */
+  --beam-bg: initial;
+}

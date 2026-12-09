@@ -1,0 +1,905 @@
+/*
+  슬라이드 유형(아키타입) 레이아웃. 색·글꼴은 테마 토큰만 쓴다.
+  규칙(deck 스킬 하드 규칙 2): 구조는 괘선·여백·활자 위계로 잡고, 색 블록·카드·칩·크림 바탕을 쓰지 않는다.
+  색은 의미 한 가지(--accent = 지금 단계와 핵심 값)를 점처럼만 쓴다. 대문자 라벨·자간 넓힌 라벨·가운뎃점 나열·긴 대시를 쓰지 않는다.
+  제목이 있는 내용 슬라이드(.a-flow .a-compare .a-code .a-voices .a-bars .a-shot)는 제목을 같은 높이(위 고정)에 둔다.
+  넘길 때 제목이 오르내리면 리듬이 흔들린다(2026-10-13 심사 4-5).
+  쓰는 법은 견본 덱 sample/deck.html 에 슬라이드 단위로 있다.
+*/
+
+/* ── 공통 활자 ──────────────────────────────────────────────────── */
+
+.slide {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body, 1.55);
+  font-weight: var(--fw-body, 400);
+  letter-spacing: 0;
+}
+
+.slide h1,
+.slide h2,
+.slide h3,
+.slide p,
+.slide ul,
+.slide ol,
+.slide figure,
+.slide blockquote {
+  margin: 0;
+}
+
+.slide p,
+.slide li,
+.slide figcaption {
+  text-wrap: pretty;
+}
+
+/* 제목은 줄 길이를 고르게(외톨이 낱말 방지). 손으로 넣은 <br> 은 그대로 존중된다 */
+.slide :is(h1, h2, h3),
+.t-display,
+.t-h1,
+.t-h2 {
+  text-wrap: balance;
+}
+
+/* 슬라이드 안 인라인 요소는 브라우저 기본값을 쓰지 않는다.
+   기본값이면 code 는 굴림체(한글까지 고정폭), 링크는 연보라, mark 는 노란 면, em 은 가짜 이탤릭, small 은 22px 아래가 된다.
+   유형별 규칙(.a-code mark 등)이 뒤에서 덮어쓴다 */
+.slide :is(code, kbd, samp, pre) {
+  font-family: var(--font-mono);
+  font-size: inherit;
+}
+
+.slide a {
+  color: inherit;
+}
+
+.slide mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--fw-strong, 700);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.slide :is(em, i, cite, dfn, var) {
+  font-style: normal;
+}
+
+/* b, strong 의 굵기. --fw-bold 를 안 정하면 브라우저 기본값(bolder)과 같다.
+   한 크기 굵기 대비 방향(dir-weight-contrast)이 핵심 낱말을 900 으로 세울 때 쓴다.
+   :where 로 우선순위를 0 으로 둔다. 브라우저 기본 규칙처럼 덱의 .num 이나 b 규칙이 항상 이긴다(2026-11-29 sample_scene 의 b.num 400 이 700 으로 바뀌어 잡았다) */
+:where(.slide :is(b, strong)) {
+  font-weight: var(--fw-bold, bolder);
+}
+
+.slide small {
+  font-size: inherit;
+}
+
+/* 첨자는 위치를 살리고(m², H₂O) 크기는 22px 아래로 내리지 않는다 */
+.slide :is(sub, sup) {
+  font-size: max(22px, 0.75em);
+  line-height: 0;
+}
+
+.slide sup {
+  vertical-align: super;
+}
+
+.slide sub {
+  vertical-align: sub;
+}
+
+.t-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display, 1.06);
+  font-weight: var(--fw-display, 900);
+}
+
+.t-h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1, 1.12);
+  font-weight: var(--fw-h1, 800);
+}
+
+.t-h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2, 1.22);
+  font-weight: var(--fw-h2, 700);
+}
+
+.t-lead {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead, 1.48);
+  font-weight: var(--fw-lead, 400);
+  color: var(--fg-2);
+}
+
+.t-small {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 라벨은 작은 글(.t-small, 본문 굵기, --muted)과 굵기와 색 둘 다로 갈린다. 크기 차(28 대 24)는 10m 하한(themes/stage.css 굵기 주석) 때문에 더 못 벌린다 */
+.t-label {
+  font-size: var(--fs-label);
+  line-height: 1.3;
+  font-weight: var(--fw-label, 700);
+  color: var(--fg-2);
+}
+
+.t-muted {
+  color: var(--muted);
+}
+
+.t-accent {
+  color: var(--accent);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 취소선 단계(2026-11-29, STAGE_REFERENCES 1.2 gordian 두 단계, 1.3 oddbird 장 단위 취소선).
+   글자는 그대로 두고 선만 왼쪽에서 오른쪽으로 그어진다. 선은 배경 한 줄이라 글자색을 따라가고(--strike-color), 줄이 꺾여도 줄마다 그어진다.
+   움직임은 background-size 하나뿐이라 배치를 다시 계산하지 않는다. 그라데이션 글자 채움이 아니라 단색 선이다.
+   쓰는 법
+   - 단계 공개: <span class="fragment strike">지울 말</span>. 단계가 열리면 선이 그어진다(글자는 처음부터 보인다).
+   - 손으로: 요소에 .is-struck 를 달고 뗀다.
+   - 장면 층 비트: <span class="strike" data-fx="strike" data-b="2" data-at="0-0.8">. scene.js 가 쓰는 --k 가 선 길이다.
+   인라인(span)에 단다. 블록 요소에 달면 여러 줄일 때 선이 한 줄만 그어진다. 취소선 뒤 글자는 색을 그대로 둔다(대비 4.5:1 유지) */
+.strike {
+  background-image: linear-gradient(var(--strike-color, currentColor), var(--strike-color, currentColor));
+  background-repeat: no-repeat;
+  background-position: 0 var(--strike-pos, 56%);
+  background-size: 0% var(--strike-w, 3px);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size var(--strike-dur, 600ms) var(--ease, ease);
+}
+
+.strike.is-struck,
+.strike.show {
+  background-size: 100% var(--strike-w, 3px);
+}
+
+/* .fragment 는 보통 숨겼다 여는 장치다. 취소선은 글자를 처음부터 보이게 두고 선만 단계에 묶는다 */
+.fragment.strike {
+  opacity: 1;
+  transform: none;
+  transition: background-size var(--strike-dur, 600ms) var(--ease, ease);
+}
+
+/* 장면 층: --k(0~1)가 선 길이다. 프레임마다 값이 오니 CSS 전환은 끈다 */
+.strike[data-fx~="strike"] {
+  background-size: calc(var(--k, 0) * 100%) var(--strike-w, 3px);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strike { transition: none; }
+}
+
+html.mode-export .strike {
+  transition: none;
+}
+
+/* 인쇄는 모든 단계가 공개된 끝 상태다 */
+@media print {
+  .strike {
+    background-size: 100% var(--strike-w, 3px) !important;
+    transition: none !important;
+  }
+}
+
+/* 글 폭을 상한(max-width)으로 묶지 않는다. 상한은 오른쪽을 비워 둔 채 끝난 화면을 만든다(사용자 결정 2026-08-01).
+   줄 길이는 문장 경계의 <br> 로 잡는다. .measure 는 예전 덱이 깨지지 않게 이름만 남긴다 */
+.measure {
+  max-width: none;
+}
+
+/* 지금 단계 표시: 마지막으로 열린 단계 앞에 점 하나(엔진이 .now 를 붙인다) */
+.cue {
+  position: relative;
+}
+
+/* 점은 글 첫 줄 가운데에 온다. 항목에 안여백이 있는 유형은 --cue-pad-top·--cue-pad-left 로 그 여백을 알려 준다 */
+.cue.now::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--cue-pad-left, 0px) - 0.9em);
+  top: calc(var(--cue-pad-top, 0px) + 0.62em);
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 50%; /* deslop-ignore 19 지금 단계를 가리키는 작은 점이라 원이 맞다(카드나 유리 면이 아님) */
+  background: var(--accent);
+}
+
+/* 내보내기·인쇄에는 '지금'이 없다. 마지막 항목에 외딴 점이 남지 않게 끈다 */
+html.mode-export .cue.now::before {
+  display: none;
+}
+
+@media print {
+  .cue.now::before {
+    display: none;
+  }
+}
+
+/* 제목이 위에 고정되는 내용 슬라이드 공통 */
+.a-flow,
+.a-compare,
+.a-code,
+.a-voices,
+.a-bars,
+.a-shot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 64px;
+  padding-top: calc(var(--pad-y) + 24px);
+}
+
+/* 제목은 위에 고정하고, 제목 아래 내용 묶음은 남는 높이의 세로 가운데에 둔다. 제목의 아래 여백과 끝의 빈 가상 요소가
+   남는 공간을 반씩 나눠 받는다(숨긴 노트는 flex 항목이 아니라 셈에 안 든다). 내용이 칸을 다 채우면 둘 다 0 이라 예전과 같다.
+   2026-11-20 사용자가 "헤드라인과 그 아래 폭은 좁은데 아래 여백은 넓다, 항상 균형이 안 맞는다"고 짚었다.
+   flex-start 로 위에 쌓던 때 견본 덱 5장은 제목 아래 97px, 바닥 412px 였다. test_kit.py layout 의 세로 균형 시험이 지킨다.
+   .slide 를 붙여 유형별 margin: 0(.a-flow :is(ol, ul) 등, 같은 무게에 뒤에 온다)에 지지 않게 한다.
+   .a-shot 은 그림 줄(.row)이 남는 높이를 다 받으므로 빼둔다. 넣으면 끝의 가상 요소가 gap 64px 를 먹어 그림만 작아진다 */
+/* 자동 여백은 제목 아래에 건다. 제목 다음 형제에 걸면 그 자리에 숨긴 노트나 인쇄에서 빠지는 .fragment.out 이 올 때
+   여백이 무효가 되어 다시 제목 밑에 붙는다(2026-11-21 검수 실측: 노트를 제목 뒤에 두자 위 64px, 바닥 188px) */
+.slide:is(.a-flow, .a-compare, .a-code, .a-voices, .a-bars) > :is(h1, h2) {
+  margin-bottom: auto;
+}
+
+.slide:is(.a-flow, .a-compare, .a-code, .a-voices, .a-bars)::after {
+  content: "";
+  margin-top: auto;
+}
+
+/* ── 표지 ─────────────────────────────────────────────────────────── */
+
+.a-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-rows: 1fr auto;
+  column-gap: 120px;
+}
+
+/* 표지와 감사 장은 짝이다. 왼쪽 글, 오른쪽 QR, 아래 괘선 위 이름과 날짜.
+   QR 의 오른쪽 끝은 괘선과 날짜의 오른쪽 끝(안여백선)에 맞춘다. 글과 QR 사이 빈 폭은 이 정렬에서 나온다 */
+.a-title .head,
+.a-thanks .head {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.a-title .meta,
+.a-thanks .meta {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.a-title .qr-block,
+.a-thanks .qr-block {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.a-title .qr {
+  width: 300px;
+}
+
+/* ── 순서 목록(진짜 순서일 때만 번호) ─────────────────────────────── */
+
+/* 제목 열은 제 폭만, 목록이 남는 폭을 받는다(비율로 나누면 제목과 목록 사이가 벌어진다).
+   제목에 <br> 이 없어도 목록이 밀려나지 않게 제목 열은 45% 에서 멈추고 그 안에서 줄을 바꾼다 */
+.a-agenda {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  column-gap: 120px;
+  align-content: center;
+}
+
+.a-agenda ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: ag;
+  border-top: 1px solid var(--line);
+}
+
+.a-agenda li {
+  counter-increment: ag;
+  display: grid;
+  grid-template-columns: 2.4em 1fr;
+  align-items: baseline;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-h2);
+  line-height: 1.25;
+  font-weight: var(--fw-h2, 700);
+}
+
+.a-agenda li::before {
+  content: counter(ag);
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.a-agenda li small {
+  grid-column: 2;
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-body, 400);   /* 예전 400 고정. 40px 아래라 10m 하한(700)을 본문 토큰으로 받는다 */
+  color: var(--muted);
+}
+
+/* ── 한 문장 ─────────────────────────────────────────────────────── */
+
+.a-statement {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 48px;
+}
+
+/* ── 장 구분 ─────────────────────────────────────────────────────── */
+
+/* 숫자 열 폭을 고정하고 글은 위에서부터 놓는다. 숫자 폭(1 과 4)이나 리드 줄 수가 달라도
+   넘길 때 제목이 같은 자리에 있다(2026-10-14 심사: x 440~549, y 449~506 으로 흔들렸다) */
+/* 번호 열 폭(--divider-col)은 엔진이 덱 안에서 가장 넓은 번호를 재서 덱 전체에 한 값으로 단다(stage.js _fitDividers).
+   그래서 10, 44, Q&A 처럼 넓은 번호가 섞여도 겹치지 않고 모든 장 구분의 제목이 같은 자리에 선다. 0.72em 은 한 자리 번호 기준 기본값 */
+.a-divider {
+  display: grid;
+  grid-template-columns: var(--divider-col, 0.72em) minmax(0, 1fr);
+  column-gap: 96px;
+  align-items: start;
+  /* 가운데 맞춤이면 리드가 두 줄일 때 줄 전체가 올라간다. 숫자 높이(0.78em) 기준으로 위치를 고정한다 */
+  align-content: start;
+  padding-top: calc(var(--pad-y) + 236px);
+  font-size: var(--fs-hero-divider);
+}
+
+.a-divider .big {
+  font-family: var(--font-display);
+  font-size: 1em;
+  white-space: nowrap;
+  line-height: .78;
+  font-weight: 400;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.a-divider .copy {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 104px;
+  font-size: var(--fs-body);
+}
+
+/* ── 질문 하나, 답 하나 ──────────────────────────────────────────── */
+
+.a-question {
+  display: flex;
+  align-items: center;
+}
+
+.a-question .t-display {
+  text-wrap: balance;
+}
+
+.a-answer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+}
+
+/* 행간 0.9 면 두 줄로 꺾일 때 윗줄 받침과 아랫줄 초성이 겹친다. 한 줄에 5자가 한도다(글자당 약 284px, 2026-10-14 실측) */
+.a-answer .word {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero-word);
+  line-height: 1.12;
+  font-weight: var(--fw-hero, 900);
+  color: var(--accent);
+}
+
+/* ── 큰 숫자 ─────────────────────────────────────────────────────── */
+
+/* 숫자 열은 제 폭만, 목록이 남는 폭을 받는다. 값이 4자를 넘으면 .value.long 으로 글자를 줄인다 */
+.a-bignum {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 120px;
+  align-items: center;
+}
+
+.a-bignum .figure {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.a-bignum .value {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero-value);
+  line-height: .86;
+  font-weight: var(--fw-hero, 900);
+  font-variant-numeric: tabular-nums;
+}
+
+.a-bignum .value.long {
+  font-size: calc(var(--fs-hero-value) * .62);
+}
+
+.a-bignum .value .unit {
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-strong, 700);
+  margin-left: 12px;
+  color: var(--muted);
+}
+
+.a-bignum ul {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.a-bignum li {
+  --cue-pad-top: 24px;
+  --cue-pad-left: 0.9em;
+  padding: 24px 0 24px 0.9em;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+}
+
+/* ── 둘 비교 ─────────────────────────────────────────────────────── */
+
+.a-compare .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.a-compare .col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-right: 72px;
+}
+
+.a-compare .col + .col {
+  padding-right: 0;
+  padding-left: 72px;
+  border-left: 1px solid var(--line);
+}
+
+.a-compare .col ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+}
+
+/* 걸이 들여쓰기: 두 줄이 되어도 둘째 줄이 표시 뒤에서 시작한다 */
+.a-compare .plus,
+.a-compare .minus {
+  padding-left: 1.3em;
+  text-indent: -1.3em;
+}
+
+.a-compare .plus::before,
+.a-compare .minus::before {
+  display: inline-block;
+  width: 1.3em;
+  text-indent: 0;
+  font-weight: 800;
+}
+
+/* 장단점은 기호 모양(+, −)으로 가른다. 강조색은 쓰지 않는다 */
+.a-compare .plus::before {
+  content: "+";
+  color: var(--fg);
+}
+
+.a-compare .minus::before {
+  content: "\2212";
+  color: var(--muted);
+}
+
+/* ── 흐름: 순서가 있는 공정(번호 붙음). 순서 없는 구성 요소면 .a-flow.parts ─ */
+
+/* 공정은 ol, 순서 없는 구성 요소는 ul 로 쓴다. 둘 다 같은 가로 칸이다 */
+.a-flow :is(ol, ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  counter-reset: fl;
+}
+
+.a-flow li {
+  counter-increment: fl;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 40px 0 0;
+  border-top: 2px solid var(--line);
+  min-width: 0;
+}
+
+.a-flow li::before {
+  content: counter(fl);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.a-flow.parts li::before {
+  content: none;
+}
+
+.a-flow li.show {
+  border-top-color: var(--fg);
+}
+
+/* 지금 단계는 위 괘선을 강조색으로, 두께도 두 배(4px)로 한다. 색 하나로만 가르면 열린 단계(fg)와 명도 차가 1.41:1 이라
+   색을 못 가리는 사람에게는 안 보인다. 두께는 안쪽 그림자로 더해 아래 글이 밀리지 않는다 */
+.a-flow li.now {
+  border-top-color: var(--accent);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+html.mode-export .a-flow li.now {
+  border-top-color: var(--fg);
+  box-shadow: none;
+}
+
+/* 브라우저 인쇄는 단계를 강제로 다 보이게 하지만 .show 가 안 붙은 칸이 있다. 괘선을 모두 본문색으로 */
+@media print {
+  .a-flow li,
+  .a-flow li.now {
+    border-top-color: var(--fg);
+    box-shadow: none;
+  }
+}
+
+.a-flow h3 {
+  font-size: var(--fs-h2);
+  line-height: 1.2;
+  font-weight: var(--fw-h2, 700);
+  overflow-wrap: anywhere;
+}
+
+/* 제목 안의 코드 이름(.fragment, STAGE_CONFIG 같은 것)은 고정폭으로 조금 작게. 칸 폭 안에 한 줄로 들어가게 한다 */
+.a-flow h3 code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.a-flow p {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.a-flow .io {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+
+/* ── 화면 한 장, 또는 두 장(제품 캡처가 주인공) ───────────────────── */
+
+/* 줄은 제목 아래 남은 높이를 다 받는다(flex 1 1 0 이라 높이가 정해진 값이 되고, 안의 % 높이가 풀린다).
+   그림은 그 높이에 맞춘 제 폭만 차지해 서로 붙고, 남는 폭은 .notes-col 이 받는다.
+   칸 비율(8fr 4fr)로 나누면 그림이 높이에 걸려 줄어든 만큼 칸 안에 빈 폭이 생겨 그림끼리 벌어진다(2026-10-14 11장) */
+.a-shot .row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 72px;
+}
+
+/* 설명 칸이 없으면 남는 폭을 받을 것이 없다. 그림을 가운데 두어 한쪽만 비지 않게 한다 */
+.a-shot .row:not(:has(.notes-col)) {
+  justify-content: center;
+}
+
+.a-shot figure {
+  flex: 0 1 auto;
+  margin: 0;
+  min-width: 0;
+  height: 100%;
+}
+
+/* 그림 상자가 그림 비율을 그대로 따른다. 폭·높이 auto 에 최대값만 주면 비율을 지킨 채 줄어든다.
+   object-fit 으로 맞추면 테두리 상자 안에 빈 띠가 생긴다(2026-10-14 11장). 아래 64px 는 그림 설명 자리 */
+.a-shot img {
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100% - 64px);
+  border: 1px solid var(--line);
+}
+
+.a-shot figcaption {
+  margin-top: 16px;
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+
+/* 설명 칸: 그림이 쓰고 남은 폭을 받는다. 한 항목은 .note(이름 한 줄 + 설명) */
+.a-shot .notes-col {
+  flex: 1 1 0;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.a-shot .note {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.a-shot .notes-col p {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.a-shot .notes-col p.t-label {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+
+/* ── 기대한 것과 실제(코드·로그 비교) ─────────────────────────────── */
+
+.a-code .panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.a-code .pane {
+  padding: 32px 48px 32px 0;
+  min-width: 0;
+}
+
+.a-code .pane + .pane {
+  padding: 32px 0 32px 48px;
+  border-left: 1px solid var(--line);
+}
+
+.a-code pre {
+  margin: 16px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: 1.56;
+  white-space: pre-wrap;
+  color: var(--fg-2);
+}
+
+/* 이름과 값 짝(주소 목록 등). 한글 이름은 비례폭이라 공백으로 줄을 맞추면 값 시작이 어긋난다. 두 칸 격자로 맞춘다 */
+.a-code .kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 32px;
+  row-gap: 8px;
+  margin: 16px 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.56;
+  color: var(--fg-2);
+}
+
+.a-code .kv dt {
+  font-weight: 700;
+}
+
+.a-code .kv dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.a-code mark {
+  background: none;
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+/* ── 두 목소리(같은 일을 다르게 본 두 시선) ───────────────────────── */
+
+.a-voices .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.a-voices .voice {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-right: 72px;
+}
+
+.a-voices .voice + .voice {
+  padding-right: 0;
+  padding-left: 72px;
+  border-left: 1px solid var(--line);
+}
+
+.a-voices .says {
+  font-size: var(--fs-h2);
+  line-height: 1.3;
+  font-weight: var(--fw-h2, 700);
+}
+
+/* ── 시간·비중 막대 ──────────────────────────────────────────────── */
+
+.a-bars .rows {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.a-bars .row {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  align-items: center;
+  column-gap: 40px;
+}
+
+.a-bars .bar {
+  display: flex;
+  height: 112px;
+}
+
+/* 막대 칸은 flex 라 text-overflow 가 칸 자체에는 안 먹는다. 글은 안쪽 span 에 담아 거기서 줄임표를 건다.
+   좁은 칸(대략 15% 아래)은 .tight 로 안여백을 줄인다 */
+.a-bars .seg {
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  box-sizing: border-box;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.a-bars .seg > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.a-bars .seg.tight {
+  padding: 0 12px;
+  justify-content: center;
+}
+
+.a-bars .seg.main {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.a-bars .seg.other {
+  background: transparent;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+
+.a-bars .seg.key {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ── 맺음·감사 ───────────────────────────────────────────────────── */
+
+.a-closing {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 48px;
+}
+
+/* 끝 장의 QR 은 객석 뒤에서도 찍히게 표지보다 크게. 짜임은 표지와 같다(위 .a-title 절) */
+.a-thanks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: 1fr auto;
+  column-gap: 120px;
+}
+
+/* 예전 마크업(.head·.qr-block 없이 div 와 .qr 만)도 세로 가운데에 선다 */
+.a-thanks > :not(.meta) {
+  align-self: center;
+}
+
+.a-thanks .links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: var(--fs-lead);
+}
+
+.a-thanks .links a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 8px;
+}
+
+@media (hover: hover) {
+  .a-thanks .links a:hover {
+    text-decoration-color: var(--fg);
+  }
+}
+
+.a-thanks .links a:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.a-thanks .qr {
+  width: 380px;
+}
+
+/* ── 영상 ────────────────────────────────────────────────────────── */
+
+.a-video {
+  display: grid;
+  grid-template-columns: 9fr 3fr;
+  column-gap: 64px;
+  align-items: end;
+}
+
+.a-video .embed {
+  aspect-ratio: 16 / 9;
+}
+
+.a-video .side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.a-video .side a {
+  color: var(--fg);
+}

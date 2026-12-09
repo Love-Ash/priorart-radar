@@ -1,0 +1,125 @@
+/*
+  펼치고 접는 목록 (fold.css, 2026-11-30 PK2-FOLD). engine/fold.js 와 짝이다. scene.css 뒤에 싣는다.
+
+  덱 계약은 fold.js 머리말에 있다. 이 파일은 모양만 정한다.
+  - 몸 칸([data-fold-body])은 높이를 재지 않고 grid-template-rows 0fr → 1fr 로 펼친다. 안쪽 칸(.fold-in, fold.js 가 감싼다)이
+    min-height: 0 과 overflow: hidden 이라 0fr 에서 높이 0 이 된다. 펼친 높이는 글 자체의 높이라 웹폰트가 늦게 와도 맞다(A5).
+  - 접는 규칙은 fold.js 가 목록에 .fold-on 을 단 뒤에만 건다. fold.js 가 없으면 모든 몸 칸이 펼쳐진 채로 읽힌다.
+  - 순서: 펼칠 때 크기 먼저 글 뒤, 접을 때 글 먼저 크기 뒤(r3-collapse-with-a-stagger-set). 퇴장은 입장보다 짧다(r4m).
+  - 전환은 내보내기(html.mode-export, ?still=1), 정지 모드(.fold-still, beat.js 의 info.still), 처음 그림(.fold-instant),
+    움직임 줄이기, 인쇄에서 끈다. 그때는 그 비트의 끝 모습을 바로 그린다.
+  - 번호(::marker)는 기준선(--anchor-x) 왼쪽 여백에 걸린다. 글 왼쪽 끝이 기준선에 맞아 R5 를 지킨다. 목록에 padding-left 를
+    주면 글이 기준선에서 밀려난다(R5 FAIL).
+
+  토큰(목록이나 그 위 요소에서 바꾼다)
+    --fold-size-in   0.3s  펼칠 때 크기 바뀜. 출처 r4m(큰 이동 200~300ms, 500ms 넘으면 늘어짐)
+    --fold-text-in   0.2s  펼칠 때 글 나타남. 설계 기본값(A9): 1920x1080 으로 확인한 값은 tools/test_fold.py 머리말과 built.json
+    --fold-text-out  0.12s 접을 때 글 사라짐(입장 글보다 짧게, r4m)
+    --fold-size-out  0.2s  접을 때 크기 바뀜(입장 크기보다 짧게, r4m)
+    --fold-ease            크기 바뀜 이징(끝이 부드럽게 서는 out 꼴)
+    --fold-gap       0.2em 머리와 펼친 몸 사이(몸 칸 안에 있어 접히면 같이 사라진다)
+    --fold-item-gap  0.4em 항목 사이
+    --fold-head-weight 700 머리 굵기. 몸은 400, 색 --fg-2(밝은·어두운 톤 모두 4.5:1 이상, 시험이 잰다)
+*/
+
+[data-fold] {
+  --fold-size-in: .3s;
+  --fold-text-in: .2s;
+  --fold-text-out: .12s;
+  --fold-size-out: .2s;
+  --fold-ease: cubic-bezier(.22, .7, .2, 1);
+  --fold-gap: .2em;
+  --fold-item-gap: .4em;
+  --fold-head-weight: 700;
+  padding-left: 0;
+  list-style-position: outside;
+}
+
+[data-fold] > [data-fold-item] + [data-fold-item] {
+  margin-top: var(--fold-item-gap);
+}
+
+[data-fold] [data-fold-head] {
+  margin: 0;
+  font-weight: var(--fold-head-weight);
+  color: var(--fg);
+}
+
+[data-fold] [data-fold-body] {
+  margin: 0;
+  color: var(--fg-2);
+  font-weight: 400;
+}
+
+[data-fold] [data-fold-item]::marker {
+  color: var(--fg-2);
+  font-weight: var(--fold-head-weight);
+}
+
+/* 이 비트에 펼친 항목(지금 단계)의 번호만 강조색. 강조는 이 한 점뿐이고, 전부 펼친 끝 화면에는 없다 */
+[data-fold].fold-on [data-fold-item].fold-now::marker {
+  color: var(--accent);
+}
+
+/* ── 접기: fold.js 가 붙은 뒤에만 ───────────────────────────────── */
+
+/* 접힌 몸 칸. 접힐 때는 글이 먼저 사라지고(--fold-text-out) 그 뒤에 크기가 준다 */
+[data-fold].fold-on [data-fold-body] {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--fold-size-out) var(--fold-ease) var(--fold-text-out);
+}
+
+[data-fold].fold-on [data-fold-body] > .fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--fold-text-out) ease-in 0s,
+              visibility 0s linear calc(var(--fold-text-out) + var(--fold-size-out));
+}
+
+/* 머리와 몸 사이 틈은 안쪽 칸의 글로 둔다(여백·패딩은 0fr 에서도 남아 다 접히지 않는다) */
+[data-fold].fold-on [data-fold-body] > .fold-in::before {
+  content: "";
+  display: block;
+  height: var(--fold-gap);
+}
+
+/* 펼친 몸 칸. 펼칠 때는 크기가 먼저 늘고(--fold-size-in) 그 뒤에 글이 나타난다 */
+[data-fold].fold-on [data-fold-body].is-open {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--fold-size-in) var(--fold-ease) 0s;
+}
+
+[data-fold].fold-on [data-fold-body].is-open > .fold-in {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--fold-text-in) ease-out var(--fold-size-in),
+              visibility 0s linear 0s;
+}
+
+/* ── 움직이지 않는 때: 그 비트의 끝 모습을 바로 ─────────────────── */
+
+html.mode-export [data-fold] [data-fold-body],
+html.mode-export [data-fold] [data-fold-body] > .fold-in,
+[data-fold].fold-still [data-fold-body],
+[data-fold].fold-still [data-fold-body] > .fold-in,
+[data-fold].fold-instant [data-fold-body],
+[data-fold].fold-instant [data-fold-body] > .fold-in {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fold] [data-fold-body],
+  [data-fold] [data-fold-body] > .fold-in {
+    transition: none !important;
+  }
+}
+
+@media print {
+  [data-fold] [data-fold-body],
+  [data-fold] [data-fold-body] > .fold-in {
+    transition: none !important;
+  }
+}

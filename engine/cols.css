@@ -1,0 +1,121 @@
+/*
+  단 나눔(cols.css, PK2-LAYOUT, 2026-11-30). 장면 장에서 쓰는 같은 폭 단과 자동 맞춤 카드 단, 머리글자 표식.
+
+  왜 따로 있나(결정 B2): kit.css 의 2단 격자는 `.a-compare .cols` 아래에만 걸려서 장면 장(data-chrome="none")의 .cols 는 단이 갈리지 않았다.
+  kit.css 는 건드리지 않고 새 클래스 이름만 쓴다. 그래서 .cols 만 단 요소에는 이 파일의 규칙이 하나도 걸리지 않는다.
+
+  쓰는 법(덱 작가가 적는 것)
+    <div class="cols-2 anchor-left" style="top:300px">  두 단, 같은 폭
+    <div class="cols-3 anchor-left" style="top:300px">  세 단, 같은 폭
+    <div class="cards anchor-left" style="top:300px;--card-min:500px">  카드 폭이 --card-min 아래로 안 줄어드는 만큼 단을 자동으로 만든다
+    <span class="card-mark" data-initial="이" aria-hidden="true"></span>  사진 대신 원 안 머리글자(한두 글자)
+
+  토큰(요소나 :root 에 건다. 괄호 안이 기본값)
+    --cols-gap (96px)        .cols-2, .cols-3 의 단 사이. recipes.json two-choices 스니펫의 단 간격과 같다
+    --cards-gap (48px)       .cards 의 단 사이와 줄 사이. 1920x1080 내보내기로 확인한 값(아래 "확인한 값")
+    --card-min (380px)       .cards 한 칸의 최소 폭. 1680 폭에서 380 이면 넷까지 한 줄, 500 이면 셋, 600 이면 둘, 900 이면 하나
+    --cols-align (start)     단 안 세로 맞춤(align-items: start | center | end | stretch | baseline)
+    --card-mark-size (88px)  머리글자 원 지름
+    --card-mark-font (36px)  머리글자 크기. 굵기는 --card-mark-weight (800)
+    --card-mark-line (3px)   원 테두리 두께
+    --card-mark-gap (20px)   원과 그 아래 글 사이
+
+  장면 층과 맞물리는 규칙
+    - 자리는 정하지 않는다. 덱이 .anchor-left(left: var(--anchor-x)) 와 top 으로 놓는다.
+      다만 .anchor-left 로 놓은 단 묶음에 width 가 없으면 오른쪽 끝을 같은 기준선(right: var(--anchor-x))에 둔다.
+      폭이 정해지지 않은 절대 위치 상자는 내용 폭으로 줄어 .cards 가 한 단으로 무너지기 때문이다. 인라인 width 를 주면 그 값이 이긴다.
+    - 런타임 게이트 R5(왼쪽 기준선 x=120)는 .anchor-left 요소 안 글의 가장 왼쪽 끝을 잰다. 그래서 이 파일은 단과 카드에
+      안쪽 여백·테두리를 주지 않고, 바로 아래 figure 의 바깥 여백(브라우저 기본 40px)을 0 으로 둔다. 첫 단의 글이 기준선에 선다.
+    - 단 안의 .anchor-left 는 절대 위치를 풀어 단의 흐름을 따른다(scene.css 의 `.slide .anchor-left` 를 이 묶음 안에서만 이긴다).
+      단 안에 .say 를 두면 둘째 단부터는 기준선 밖이므로 그 요소(또는 단)에 data-baseline="free" 를 단다(A5f).
+    - 단의 자식은 min-width:0 이고 칸은 minmax(0, 1fr) 이다. 긴 글이나 큰 그림이 단 폭을 밀어내지 않는다.
+    - 색은 테마 토큰만 쓴다. .card-mark 의 글자와 테두리는 --fg, 바탕은 비워 장의 --bg 가 비친다(밝은·어두운 테마 모두 대비 4.5:1 이상, tools/test_cols.py 가 잰다).
+    - 움직임이 없다. 내보내기·정지·움직임 줄이기·인쇄 모두 같은 모양이다(print 에서도 단은 그대로).
+
+  확인한 값(2026-11-30, 1920x1080 내보내기를 눈으로 보고 정했다. 화면은 _pk2_20261130/PK2-LAYOUT/shots_probe/, built.json defaults_verified 에 같은 기록)
+    --cards-gap 48px(그대로): 34px 글이 단 끝까지 차도 단이 갈려 읽힌다. 한글 keep-all 의 들쭉날쭉한 끝이 실제 틈을 80px 안팎으로 벌린다. 64px 과 견줘 나아지는 것이 없었다(03_gap.png).
+    --card-min 420px → 380px: 420 이면 1680 폭에 셋까지라 카드 넷이 셋과 하나로 갈렸다(04_min.png). 레시피 cards-row 가 "셋~넷"이라 넷이 한 줄에 서는 380 으로 낮췄다.
+    .card-mark 72px, 32px 700 → 88px, 36px 800: 72/32/700 은 옆의 이름(800)보다 가늘고 작아 사진 자리가 아니라 작은 아이콘처럼 보였다(01_marks.png, 02_marks-l.png).
+*/
+
+/* ── 같은 폭 단 ── */
+.cols-2,
+.cols-3 {
+  display: grid;
+  gap: var(--cols-gap, 96px);
+  align-items: var(--cols-align, start);
+}
+
+.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ── 자동 맞춤 카드 단. 칸이 무대보다 넓어지지 않게 min(--card-min, 100%) ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--card-min, 380px), 100%), 1fr));
+  gap: var(--cards-gap, 48px);
+  align-items: var(--cols-align, start);
+}
+
+/* ── 단의 자식: 긴 글이 단을 밀지 않는다 ── */
+.cols-2 > *,
+.cols-3 > *,
+.cards > * {
+  min-width: 0;
+}
+
+/* figure 의 브라우저 기본 바깥 여백(1em 40px)이 첫 글을 기준선에서 40px 밀어낸다(R5). 낮은 우선순위라 덱이 바로 덮는다 */
+:where(.cols-2, .cols-3, .cards) > :where(figure) {
+  margin: 0;
+}
+
+/* 그림은 단 폭을 넘지 않는다 */
+:where(.cols-2, .cols-3, .cards) :where(img, svg, video, canvas) {
+  max-width: 100%;
+}
+
+:where(.cols-2, .cols-3, .cards) :where(img, video) {
+  height: auto;
+}
+
+/* ── 장면 층과의 맞물림 ── */
+
+/* 기준선에 놓은 단 묶음은 폭이 없으면 오른쪽 기준선까지 편다(인라인 width 가 이긴다) */
+.slide > .anchor-left:is(.cols-2, .cols-3, .cards) {
+  right: var(--anchor-x, 120px);
+}
+
+/* 단 안의 .anchor-left 는 단의 흐름을 따른다. scene.css 의 `.slide .anchor-left`(절대 위치, left 120)를 이 안에서만 이긴다 */
+.slide :is(.cols-2, .cols-3, .cards) .anchor-left {
+  position: static;
+  left: auto;
+}
+
+/* ── 머리글자 표식: 사진이 없을 때 원 안 글자 한둘 ── */
+.card-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--card-mark-size, 88px);
+  height: var(--card-mark-size, 88px);
+  margin: 0 0 var(--card-mark-gap, 20px);
+  border: var(--card-mark-line, 3px) solid var(--fg);
+  border-radius: 50%;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--card-mark-font, 36px);
+  font-weight: var(--card-mark-weight, 800);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.card-mark::before {
+  content: attr(data-initial);
+}

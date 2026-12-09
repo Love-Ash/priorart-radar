@@ -1,0 +1,174 @@
+/*
+  기본 테마 "무대": 객석 조명이 꺼진 뒤의 짙은 남색 바탕, 텅스텐 조명색 하나를 지금 단계 표시와 핵심 값에만 쓴다.
+  덱마다 이 파일을 복사해 토큰을 브리프에 맞게 다시 고른다(deck 스킬 작곡 원칙: 디폴트 재탕 금지).
+  글꼴: 나눔스퀘어 네오 한 가족으로 위계를 굵기로 만든다(400 본문, 700 라벨·소제목, 800 제목, 900 큰 제목). 코드만 JetBrains Mono.
+  가변 글꼴판(NanumSquareNeo-Variable)은 Chrome 의 글꼴 검사기(OTS)가 거부해 조용히 맑은 고딕으로 떨어진다(2026-10-13 실측).
+  그래서 굵기별 정적 글꼴 넷을 쓴다. 300 같은 중간 굵기를 요청하면 가장 가까운 굵기로 그려진다.
+  밝은 슬라이드는 <section class="slide" data-tone="light">. 따뜻한 크림이 아니라 차가운 종이색이다.
+*/
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Heavy.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0f1626;
+  --fg: #e9edf3;
+  --fg-2: #c4ccd8;
+  --muted: #93a0b4;
+  /* 구조를 괘선에 맡기는 키트라 그림 요소 대비 3:1 을 넘겨야 한다. 0.18 은 1.66:1, 0.34 는 2.82:1 이었다. 0.40 이면 3.42:1 */
+  --line: rgba(233, 237, 243, .40);
+  --accent: #f0c35a;
+  --accent-ink: #0f1626;
+  --letterbox: #0a0f1a;
+
+  --font-sans: "NanumSquare Neo", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-sans);
+  /* 코드 속 한글이 고정폭 시스템 글꼴(굴림체 등)로 떨어지면 글자 사이가 벌어진다. 한글은 본문 글꼴로 받게 generic 앞에 둔다 */
+  --font-mono: "JetBrains Mono", "NanumSquare Neo", "Malgun Gothic", ui-monospace, monospace;
+
+  --fs-display: 128px;
+  --fs-h1: 92px;
+  --fs-h2: 56px;
+  --fs-lead: 38px;
+  --fs-body: 32px;
+  /* 작은 글 하한(2026-11-29 clar): 문장 28px, 라벨 24px. 굵기 하한과 근거는 아래 굵기 토큰 주석 */
+  --fs-small: 28px;
+  --fs-label: 24px;
+  /* 한 장에 하나만 쓰는 큰 글자(장 구분 숫자, 큰 숫자 값, 답 한 단어) */
+  --fs-hero-divider: 420px;
+  --fs-hero-value: 340px;
+  --fs-hero-word: 300px;
+
+  /* ── 굵기 토큰(2026-11-29) ──
+     kit.css 가 유형마다 굵기를 직접 박아 두어 1.2(큰 글자를 400 으로)와 1.3(굵기 대비) 같은 방향을 토큰만으로 못 냈다.
+     값은 지금 kit.css 가 쓰던 값과 같아서 이 토큰을 안 건드린 덱은 바뀌지 않는다.
+     키트 글꼴 나눔스퀘어 네오는 정적 400, 700, 800, 900 넷뿐이다. 그 사이 값을 주면 가장 가까운 굵기로 그려진다 */
+  --fw-display: 900;   /* .t-display */
+  --fw-h1: 800;        /* .t-h1 */
+  --fw-h2: 700;        /* .t-h2, 아젠다 항목, 흐름 칸 제목, 목소리 인용 */
+  /* 10m 가독 하한(2026-11-29 clar, 블라인드 심판 "가늘고 옅은 글자가 뒷줄에서 안 읽힌다"):
+     40px 아래 글은 700 이상. 나눔스퀘어 네오 세로 획 실측은 400 이 0.071em, 700 이 0.100em 이다.
+     뒷줄 10m, 화면 높이 1.67m(거리의 6분의 1)로 두면 1px 이 1.55mm 이고, 획 2.8px 이 약 1.5분(시력 1.0 한계 1분의 1.5배)이다.
+     400 은 39px 부터, 700 은 28px 부터 그 획이 나온다. 그래서 본문(32px)과 리드(38px)를 700 으로 올렸다.
+     리드가 40px 이상인 방향(black-accent, weight-contrast, conclusion-chart)은 400 으로 되돌려 성격을 지킨다.
+     장면 층 설명(.say-cap)은 --say-cap-weight 로 같은 하한을 받는다. 강조(mark)는 본문보다 굵어야 해서 800 */
+  --fw-lead: 700;      /* .t-lead(38px) */
+  --fw-body: 700;      /* 슬라이드 본문(32px). 덱의 설명 줄, 키커처럼 굵기를 안 준 글이 이 값을 물려받는다 */
+  --fw-label: 800;     /* .t-label(24px). 700 이면 획 2.4px 이라 하한 아래 */
+  --fw-strong: 800;    /* mark, 큰 숫자 단위. 본문 700 보다 한 단계 굵게 */
+  --say-cap-weight: 700; /* 장면 층 .say-cap(scene.css 가 읽는다, 없으면 400) */
+  --claim-key-weight: 700; /* 확실성 범례 28px(certainty.css 가 읽는다, 없으면 400) */
+  --disclose-weight: 700;  /* "예시 데이터" 표시 28px(certainty.css 가 읽는다, 없으면 500 인데 글꼴에 500 이 없어 400 으로 그려졌다) */
+  --fw-hero: 900;      /* 큰 숫자 값, 답 한 단어 */
+  /* 장면 층 제목과 숫자(2026-11-30 type, 2차 블라인드 "제목이 얇다" 6건 중 5건).
+     예전 값 400 은 이 파일 머리말의 "800 제목"과 어긋났고, 방향 테마가 주던 700 도 나눔스퀘어 네오에서는 80px 대 제목이 보통 굵기처럼 읽힌다
+     (계산 굵기 700, 글꼴 로드 확인, 화면 캡처로 확인). 비교한 옛 팔은 800 이었다. 그래서 기본을 800 으로 올린다.
+     본문·설명 굵기는 그대로 두어 제목과 설명의 위계를 굵기 차이로 만든다. engine/scene.css 의 대체값 400 은 이 토큰이 없을 때만 쓴다 */
+  --fw-say: 800;       /* 장면 층 .say (scene.css 가 --say-weight 로 읽는다) */
+  --say-weight: var(--fw-say);
+  --say-num-weight: 800; /* 장면 층 .say-num 과 덱의 숫자(.num). 없으면 scene.css 는 --say-weight, 견본 deck.css 는 400 으로 떨어진다 */
+
+  /* 줄 높이 토큰. 한글 여러 줄 제목은 1.2 안팎이 안전하다(STAGE_REFERENCES 3절 2항) */
+  --lh-display: 1.06;
+  --lh-h1: 1.12;
+  --lh-h2: 1.22;
+  --lh-lead: 1.48;
+  --lh-body: 1.55;
+
+  /* ── 비율에서 나오는 위계(2026-11-29) ──
+     실측: Tahta 4장 제목 48px : 기능 이름 22.4px : 설명 16px = 3 : 1.4 : 1 (visual-composition-20261111.md).
+     장면 층 레퍼런스의 큰 문장 96px : 설명 32px 도 3 : 1 이다. 그래서 본문 글자 크기(--fs-body)를 단위로 두고 제목을 곱해서 만든다.
+     --fs-body 를 바꾸면 --fs-title 과 --fs-sub 가 같이 움직인다. 지금 이름(--fs-display 등)은 그대로 두고, 이 둘은 새 이름이다.
+     주의: 장 안에서 --fs-body 만 따로 바꿔도 이 값은 :root 에서 이미 계산돼 따라오지 않는다. 비율을 바꾸려면 :root 에서 바꾼다 */
+  --ratio-title: 3;
+  --ratio-sub: 1.4;
+  --ratio-hero: 8;     /* tahta-pitch 큰 숫자 376px : 설명 47px */
+  --fs-unit: var(--fs-body);
+  --fs-title: calc(var(--fs-unit) * var(--ratio-title));   /* 96px */
+  --fs-sub: calc(var(--fs-unit) * var(--ratio-sub));       /* 44.8px, 22px 하한 위 */
+  --fs-hero: calc(var(--fs-lead) * var(--ratio-hero));     /* 304px */
+  /* 장면 층 문장 크기도 같은 비율을 따른다(scene.css 기본값 96px, 32px 과 같은 값) */
+  --say-size: var(--fs-title);
+  --say-cap-size: var(--fs-unit);
+  /* 장면 층 배율(2026-11-29). 덱은 요소마다 --say-size 를 인라인으로 맞추고 설명, 라벨, 숫자 크기도 직접 박아 두는 일이 많아
+     :root 의 크기 토큰만으로는 방향 테마가 장면 층에 닿지 않았다. 배율은 그 값들에 곱해지니 방향이 비율만 바꾸고 덱의 배치 맞춤은 지킨다.
+     기본 1 이라 방향을 안 건 덱은 그대로다. --say-max-size 는 배율 뒤의 상한(기본 없음, 예산 112px 을 지키는 방향이 건다) */
+  --say-scale: 1;        /* 큰 문장 .say */
+  --say-cap-scale: 1;    /* 설명 .say-cap 과 덱의 설명 줄 */
+  --say-label-scale: 1;  /* 작은 라벨(키커, 숫자 밑 단위) */
+  --say-num-scale: 1;    /* 숫자 .say-num 과 덱의 숫자 */
+
+  /* ── 왼쪽 기준선(2026-11-29) ──
+     장면 층 .anchor-left 가 x=120(1920 기준)에 있고, 키트 내용 슬라이드는 --pad-x 로 맞춘다. 두 값이 따로면 장면 장과 내용 장을 넘길 때 글 시작선이 어긋난다.
+     한 토큰에서 둘 다 받게 한다. 방향 테마는 --pad-x: var(--left-line) 로 이어 쓴다.
+     120 으로 정한 까닭: Tahta 피치 6.86%(1920 에서 131.7px)는 한 레퍼런스의 한 측정이고,
+     같은 기록의 다른 값은 Tahta 어두운 판 114px, gordian 120px, 장면 층 레퍼런스 x≈120 이다.
+     측정 네 개가 114~132 에 퍼져 있고 가운데가 120 이다. 장면 층이 이미 120 으로 나가 있어 이쪽을 바꾸지 않았다.
+     131.7 은 --left-line-tahta 로 남겨 두니 피치 덱을 그대로 따르고 싶으면 --left-line 에 넣는다 */
+  --left-line: 120px;
+  --left-line-tahta: 131.7px;
+  --anchor-x: var(--left-line);
+
+  /* ── 취소선 단계(.strike, kit.css) ── */
+  --strike-w: 3px;
+  --strike-pos: 56%;   /* 줄 상자 안 세로 위치. 한글 x 높이 가운데 */
+  --strike-color: currentColor;
+  --strike-dur: var(--t-step);
+
+  --pad-x: 152px;
+  --pad-y: 140px;
+  --chrome-font: 800 24px/1.2 var(--font-sans);   /* 쪽번호·머리 줄. 라벨 하한 24px, 800 */
+}
+
+html[lang="ko"] body {
+  word-break: keep-all;
+}
+
+/* 진행 막대는 슬라이드 밖이라 무대에 옮겨 단 톤(data-tone)으로 같은 토큰을 받는다 */
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #f2f4f7;
+  --fg: #121a2b;
+  --fg-2: #2f3a4f;
+  --muted: #556074;
+  --line: rgba(18, 26, 43, .50);  /* 밝은 바탕에서 3.27:1 */
+  --accent: #8a5a00;
+  --accent-ink: #f2f4f7;
+}

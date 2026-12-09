@@ -1,0 +1,186 @@
+/*
+  자리 원형 스타일 (vis-map v1, 2026-11-30 PK2-MAP). vis-map.js 와 짝이고 vis.css 뒤에 읽는다.
+  - 색은 테마 토큰만 쓴다(--accent, --fg, --fg-2, --muted, --line, --bg). 대체값은 vis.css 와 같은 사슬(var(--muted, var(--fg-2, var(--fg)))).
+  - 글 크기 하한 28px(1920 폭 기준): 이름 30px, 축 낱말·보조 28px, 축 제목 30px 800.
+  - 경쟁 점은 --muted 면, 우리 점은 --accent 면과 고리(1920x1080 내보내기로 확인, built.json defaults_verified).
+  - 원래 자리 흔적은 점선 고리를 var(--vis-dim-line)(.55) 로 낮춘다. 흔적 고리에는 효과가 없어 인쇄에서도 낮춘 채 남는다(효과는 감싼 g 에 있다).
+  - 움직이는 값은 scene.js 의 --k 하나다. --k 가 없으면(장면 층 없이 열었을 때) 끝 상태로 보이게 var(--k, 1) 로 받는다.
+*/
+
+/* ── quadrant ── */
+
+.vis .vmap-axis {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 3;
+  stroke-linecap: square;
+}
+
+.vis .vmap-head {
+  --vis-edge-color: var(--muted, var(--fg-2, var(--fg)));
+}
+
+.vis .vmap-divider {
+  fill: none;
+  stroke: var(--line, var(--muted));
+  stroke-width: 2;
+  stroke-dasharray: 10 8;
+}
+
+.vis .vmap-cell {
+  fill: none;
+  stroke: var(--line, var(--muted));
+  stroke-width: 2;
+}
+
+.vis .vmap-word {
+  font-size: var(--vis-small, 28px);
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis .vmap-title {
+  font-size: var(--vis-label, 30px);
+  font-weight: 800;
+  fill: var(--fg);
+}
+
+.vis .vmap-quad {
+  font-size: var(--vis-label, 30px);
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis .vmap-dot {
+  fill: var(--muted, var(--fg-2, var(--fg)));
+  stroke: var(--bg);
+  stroke-width: 3;
+}
+
+.vis .vmap-dot.is-us {
+  fill: var(--accent);
+}
+
+.vis .vmap-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.vis .vmap-label {
+  font-size: var(--vis-label, 30px);
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+  paint-order: stroke fill;
+  stroke: var(--bg);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+.vis .vmap-label.is-us {
+  font-weight: 800;
+  fill: var(--fg);
+}
+
+.vis .vmap-ghost circle {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  opacity: var(--vis-dim-line, .55);
+}
+
+.vis .vmap-arrow {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* 자리 옮김: 바깥 g 의 transform 속성이 원래 자리, 이 g 의 CSS 변형이 옮긴 거리 × --k */
+.vis .vmap-move {
+  transform: translate(calc(var(--dx, 0px) * var(--k, 1)), calc(var(--dy, 0px) * var(--k, 1)));
+}
+
+.vis .vmap-basis.is-missing {
+  color: var(--fg);
+  font-weight: 800;
+}
+
+/* ── dots ── */
+
+.vis .vmap-outline {
+  fill: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  stroke: var(--line, var(--muted));
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.vis .vmap-place {
+  fill: var(--accent);
+  fill-opacity: .32;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.vis .vmap-key circle {
+  fill: none;
+  stroke: var(--fg-2, var(--fg));
+  stroke-width: 2;
+}
+
+.vis .vmap-plabel {
+  font-size: var(--vis-label, 30px);
+  font-weight: 700;
+  fill: var(--fg);
+}
+
+.vis .vmap-pval {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.vis .vmap-small,
+.vis .vmap-rest {
+  font-size: var(--vis-small, 28px);
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis .vmap-total {
+  font-size: var(--vis-label, 30px);
+  font-weight: 800;
+  fill: var(--fg);
+}
+
+/* certainty.js 가 없을 때 vis-map.js 가 넣는 고지(.disclose 와 같은 모양과 자리) */
+.vis .vmap-disclose {
+  position: absolute;
+  z-index: 3;
+  font: 500 var(--disclose-size, 28px)/1.2 var(--font-sans);
+  white-space: nowrap;
+  color: var(--fg-2, var(--fg));
+  text-shadow: 0 0 0.18em var(--bg), 0 0 0.36em var(--bg), 0 0 0.6em var(--bg);
+  pointer-events: none;
+}
+.vis .vmap-disclose[data-pos="tl"] { left: 20px; top: 20px; }
+.vis .vmap-disclose[data-pos="tr"] { right: 20px; top: 20px; }
+.vis .vmap-disclose[data-pos="bl"] { left: 20px; bottom: 20px; }
+.vis .vmap-disclose[data-pos="br"] { right: 20px; bottom: 20px; }
+.vis .vmap-disclose[data-pos="above"] { left: 0; bottom: calc(100% + 14px); }
+.vis .vmap-disclose[data-pos="below"] { left: 0; top: calc(100% + 14px); }
+
+/* ── 인쇄: scene.css 가 [data-fx] 의 변형을 모두 푼다(transform: none). 옮긴 점은 끝 자리로, 화살표는 다 그린 채로 둔다 ── */
+
+@media print {
+  .vis .vmap-move[data-fx] {
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) !important;
+  }
+  .vis .vmap-arrow[data-fx] {
+    stroke-dashoffset: 0 !important;
+  }
+  .vis .vmap-disclose {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}

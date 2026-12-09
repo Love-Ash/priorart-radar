@@ -1,0 +1,116 @@
+/*
+  부분과 전체 원형 스타일 (vis-part v1, 2026-11-30 PK2-PART). vis-part.js 와 짝이고 vis.css 뒤에 읽는다.
+  - 색은 테마 토큰만(--accent, --fg, --fg-2, --muted, --line, --bg). 계열 색은 vis.css 의 t-accent, t-fg2, t-muted(--tone).
+  - 칸(split, stack100)은 옅은 면 + 같은 색 테두리다(vis.css 의 원 .v-bub 과 같은 말씨). 칸 안 글은 --fg 라
+    밝은·어두운 판 모두 면 위에서 4.5:1 이상이다(tools/test_vis_part.py 가 면을 합성해 잰다). 낮춘 글은 vis.css 토큰 .8 그대로.
+  - 줄어듦과 미배분은 색만이 아니라 빗금으로도 가른다. 추정은 점선 테두리.
+  - 글 크기 하한 28px(1920 폭 기준).
+  - 이 파일이 꾸미는 클래스는 모두 v-part- 로 시작한다(2차 수리 2026-11-30). 다른 묶음 CSS(vis-range 의 .v-hatch-line,
+    vis-compare2 의 .v-formula 등)와 이름이 겹쳐 불러오는 순서에 따라 그림이 바뀌던 것을 막는다. vis.css 의 공통 클래스
+    (v-val, v-small, v-cat, v-bar, v-bub, t-*)는 vis.css 만 꾸미고, 이 파일의 선택자에는 나오지 않는다.
+    tools/test_vis_part.py 가 다른 새 묶음 CSS 를 모두 함께 불러 혼자일 때와 같은지 잰다.
+*/
+
+/* 칸: 옅은 면과 진한 테두리 */
+.vis .v-part-cell {
+  fill: var(--tone, var(--accent));
+  fill-opacity: .26;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 3;
+}
+
+/* 추정: 점선 테두리(빗금 테두리) */
+/* v-part-est 는 칸(rect.v-part-cell)과 겹원(circle.v-bub)에만 붙는다 */
+.vis .v-part-est {
+  stroke-dasharray: 10 7;
+}
+
+.vis .v-part-est-outline {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 7;
+}
+
+/* split 의 막대 윤곽(칸이 채워지기 전의 합계 자리) */
+.vis .v-part-outline {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+/* 미배분 칸: 빗금 면 + 점선 테두리. 무늬는 vis-part.js 가 style fill:url(#…) 로 단다 */
+.vis .v-part-unalloc {
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 3;
+  stroke-dasharray: 10 7;
+}
+
+.vis .v-part-hatch-line {
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 3;
+  stroke-opacity: .55;
+}
+
+/* 줄어듦 막대를 가르는 바탕색 빗금 */
+.vis .v-part-hatch-cut {
+  stroke: var(--bg);
+  stroke-width: 5;
+}
+
+.vis .v-part-cut {
+  stroke: none;
+}
+
+/* 칸 안 글: 면 위에서도 --fg */
+.vis .v-part-in {
+  fill: var(--fg);
+  font-weight: 800;
+}
+
+.vis .v-part-share {
+  font-size: var(--vis-small, 28px);
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis .v-part-in .v-part-share {
+  fill: var(--fg);
+}
+
+/* 지시선: 칸·조각·원에서 글까지 */
+.vis .v-part-leader {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 2;
+}
+
+/* 워터폴 이음선: 앞 막대 끝 높이 */
+.vis .v-part-wf-link {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+/* 겹원 식(그림 아래 한 줄, 끝까지 남는다) */
+.vis .v-part-formula {
+  font-size: var(--vis-value, 34px);
+  font-weight: 800;
+  fill: var(--fg);
+}
+
+/* 점으로 바꾼 아주 작은 원 */
+.vis .v-part-dotmark {
+  fill: var(--tone, var(--accent));
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+/* 그리지 못한 그림의 오류 글(작가용). 모든 모드에서 보인다 */
+.vis .v-part-err {
+  font-size: var(--vis-small, 28px);
+  font-weight: 800;
+  fill: var(--fg);
+  text-decoration: underline;
+}

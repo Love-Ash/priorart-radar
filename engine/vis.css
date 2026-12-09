@@ -1,0 +1,404 @@
+/*
+  데이터 시각 원형 스타일 (vis primitives v1, 2026-11-29). vis.js 와 짝이고 scene.css 뒤에 읽는다.
+  - 움직이는 값은 scene.js 가 쓰는 --k(이징 뒤 0~1), --kr(이징 전) 하나다. 여기서는 그 값으로 모양만 정한다.
+    --k 가 없으면(장면 층 없이 열었을 때) 끝 상태로 보이게 var(--k, 1) 로 받는다.
+  - 색은 테마 토큰만 쓴다(--accent, --fg, --fg-2, --muted, --line, --bg). 계열 색은 t-accent, t-fg2, t-muted.
+  - 글 크기 하한 28px(1920 폭 기준). 값 34px, 이름 30px, 보조 28px. 낮춘 글은 0.8 아래로 내리지 않는다. stage 밝은 톤 --fg-2 의 하한은 0.72 였지만 conclusion-chart --fg-2 가 0.74 에서 4.0:1 이라 0.8 로 올렸다(11/29 clar 실측).
+  - 상자·칩·색 면 상자·그라디언트 글자·그림자를 쓰지 않는다. 도해 마디는 테두리 선만 긋는다.
+  - 10m 하한(2026-11-29 clar, 블라인드 심판 "흐름 화살표가 거의 안 보인다"): 연결선과 화살촉은 --muted(테마 시험이 바탕 대비 4.5:1 을 지킨다),
+    굵기 4px, 화살촉은 같은 색 3px 외곽선을 둘러 선 굵기의 4배쯤 폭이 된다. 예전 값은 --line(3.3:1 안팎), 3px, 폭 12px 화살촉이었다.
+    고르기로 낮춘 선은 0.55 까지만 낮춰 모든 방향 테마에서 바탕 대비 2:1 이상이 남는다(예전 0.28 은 1.3:1 로 사실상 사라졌다).
+    그림 안 글은 40px 아래라 700 이상이다(themes/stage.css 굵기 주석의 획 두께 근거).
+*/
+
+/* 낮춤 토큰(2026-11-30 PK2-VIS-KIT): :root 에 둔다. .vis 는 물려받아 값이 그대로고(.22, .55, .8), .vis 밖의 표·목록·주석도 같은 값을 쓴다.
+   다른 묶음의 낮춘 글은 opacity: var(--vis-dim-text) 만 쓰고 투명도 숫자를 새로 적지 않는다. 옛 값·지난 항목처럼 '덜 중요한 글'은
+   투명도를 더 낮추지 않고 --fg-2 색과 취소선·자리로 가른다(결정 B3). 값을 바꾸면 test_vis.py 의 토큰 대비 시험(밝은·어두운 판 4.5:1)을 다시 돌린다 */
+:root {
+  --vis-dim-mark: .22;
+  --vis-dim-line: .55;
+  --vis-dim-text: .8;   /* 예전 .74 는 conclusion-chart 의 --fg-2 에서 4.0:1 이었다. .8 이면 일곱 방향 모두 4.5:1 이상 */
+  /* 12/3 P4(원리 A03): 스포트라이트(data-fx="spot")의 흐린 동료. 읽어야 하는 글(.8)과 다르다. 지금 말하지 않는 항목은 읽히지 않아도 되고,
+     레퍼런스 4편 중앙 .25(허용 .20~.36). .4~.6 은 '지금 것'이 객석 뒤에서 안 갈리는 애매한 판이라 쓰지 않는다 */
+  --spot-dim: .25;
+}
+
+.vis {
+  --vis-edge-color: var(--muted, var(--fg-2, var(--fg)));
+  --vis-edge-w: 4px;
+  position: relative;
+  display: block;
+  margin: 0;
+  color: var(--fg);
+}
+
+.vis > .vis-svg {
+  display: block;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+/* 내보내기·확대 중에도 글이 잘리지 않게 확대 도해만 상자 안으로 자른다. 나머지는 라벨이 상자 밖으로 조금 나가도 된다 */
+.vis:not(.vis-diagram) > .vis-svg {
+  overflow: visible;
+}
+
+.vis-note {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 18px;
+  font: 700 var(--vis-small, 28px)/1.3 var(--font-sans);
+  color: var(--fg-2, var(--fg));
+  white-space: nowrap;
+}
+
+/* ── 글 ── */
+
+.vis text {
+  fill: var(--fg);
+  font-size: var(--vis-label, 30px);
+  font-weight: 700;
+  font-family: var(--font-sans);
+}
+
+.vis .v-val {
+  font-size: var(--vis-value, 34px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.vis .v-cat {
+  fill: var(--fg-2, var(--fg));
+  font-weight: 700;
+}
+
+.vis .v-small {
+  font-size: var(--vis-small, 28px);
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis .v-key-text {
+  fill: var(--fg);
+}
+
+.vis .v-strong {
+  font-weight: 800;
+  fill: var(--fg);
+}
+
+.vis .v-big {
+  font-size: var(--vis-big, 88px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.vis .v-crumb {
+  font-size: var(--vis-small, 28px);
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+.vis .v-node-text {
+  font-size: var(--vis-node, 32px);
+  font-weight: 700;
+}
+
+/* 지도·선 위 라벨: 바탕색 외곽선을 글 뒤에 둘러 선이 지나가도 읽힌다 */
+.vis .v-halo {
+  paint-order: stroke fill;
+  stroke: var(--bg);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+/* ── 계열 색 ── */
+
+.vis .t-accent { --tone: var(--accent); }
+.vis .t-fg2 { --tone: var(--fg-2, var(--fg)); }
+.vis .t-muted { --tone: var(--muted); }
+
+.vis .v-bar {
+  fill: var(--tone, var(--accent));
+}
+
+.vis .v-line {
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.vis .v-dot {
+  fill: var(--tone, var(--accent));
+  stroke: var(--bg);
+  stroke-width: 3;
+}
+
+/* 원: 면은 옅게, 테두리는 진하게. 겹쳐도 개수가 읽힌다 */
+.vis .v-bub {
+  fill: var(--tone, var(--accent));
+  fill-opacity: .32;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 2.5;
+}
+
+/* ── 도해 ── */
+
+.vis .v-node-box {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.5;
+}
+
+.vis .v-node.is-accent .v-node-box {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.vis .v-region-box {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-dasharray: 9 8;
+}
+
+.vis .v-edge {
+  fill: none;
+  stroke: var(--vis-edge-color);
+  stroke-width: var(--vis-edge-w);
+  stroke-linejoin: round;
+}
+
+/* 화살촉 모양(길이 14)은 vis.js 가 정한다. 같은 색 외곽선 3px 로 키워 4px 선 끝에서 묻히지 않게 한다. 끝점은 1.5px 만 상자 테두리 안으로 든다 */
+.vis .v-head {
+  fill: var(--vis-edge-color);
+  stroke: var(--vis-edge-color);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* 연결선(v1.1): 점선은 가림판(mask)으로 그려 드러내니 무늬는 선 자체에 둔다 */
+.vis .v-edge.is-dashed {
+  stroke-dasharray: 12 9;
+}
+
+/* 선 표지 글: 선·상자에서 8px 이상 떨어진 자리에 놓인다(vis.js placeLabel). 28px 하한 */
+.vis .v-edge-label {
+  font-size: var(--vis-small, 28px);
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+}
+
+/* 헤엄줄 가름선: 두 줄 틈의 가운데를 지나는 가는 선. 색 면을 깔지 않는다 */
+.vis .v-lane-rule {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.vis .v-focus-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.vis .v-leader {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* ── 길(route): 선 종류로 상태를 가른다(실선 기존, 점선 우회, 굵은 선 + X 막힘). 범례도 같은 class ── */
+
+.vis .v-base path {
+  fill: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.vis .v-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vis .v-path.k-main {
+  stroke: var(--fg-2, var(--fg));
+  stroke-width: 5;
+}
+
+.vis .v-path.k-alt {
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-dasharray: 14 10;
+}
+
+.vis .v-path.k-closed {
+  stroke: var(--accent);
+  stroke-width: 10;
+}
+
+.vis .v-mask {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 28;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vis .v-flow circle {
+  fill: var(--fg-2, var(--fg));
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.vis .v-flow.k-alt circle {
+  fill: var(--accent);
+}
+
+.vis .v-block circle {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.vis .v-block path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.vis .v-place circle {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+
+.vis .v-rail {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+/* ── 값 축(kit.axis, v1.2): 축 선과 눈금 표시는 --muted(연결선과 같은 10m 하한), 눈금 글은 28px 하한. 격자는 없다 ── */
+
+.vis .v-axis-line,
+.vis .v-axis-tick {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.vis .v-axis-text {
+  font-size: max(28px, var(--vis-small, 28px));
+  font-weight: 700;
+  fill: var(--fg-2, var(--fg));
+  font-variant-numeric: tabular-nums;
+}
+
+/* line 의 0 기준선(axis 가 있고 0 이 범위 안일 때). 굵기는 1920x1080 내보내기로 확인한 값(built.json defaults_verified) */
+.vis .v-baseline {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 2;
+}
+
+/* ── 움직임(--k 를 받는 효과) ── */
+
+/* 막대 범주 하나가 바닥선(--oy)에서 자란다 */
+.vis .vis-growc {
+  transform-origin: 0 var(--oy, 0px);
+  transform: scaleY(var(--k, 1));
+}
+
+/* 가로 막대 범주 하나가 왼쪽 기준선(--ox)에서 자란다(v1.2, 뒤에 정의되는 가로 막대 원형이 kit 과 함께 쓴다) */
+.vis .vis-growx {
+  transform-origin: var(--ox, 0px) 0;
+  transform: scaleX(var(--k, 1));
+}
+
+/* 쌓인 자리(x0,y0,w0)에서 나란한 자리(x1,y1,w1)로. 막대는 0~1 폭 단위 사각형이라 폭은 배율이다 */
+.vis .vis-morph {
+  transform:
+    translate(calc(var(--x0) + (var(--x1) - var(--x0)) * var(--k, 1)), calc(var(--y0) + (var(--y1) - var(--y0)) * var(--k, 1)))
+    scale(calc(var(--w0) + (var(--w1) - var(--w0)) * var(--k, 1)), 1);
+}
+
+/* 확대: 이전 확대에서 다음 확대로 가는 상대 변환을 --k 만큼 */
+.vis .vis-zoom {
+  transform:
+    translate(calc(var(--tx, 0px) * var(--k, 1)), calc(var(--ty, 0px) * var(--k, 1)))
+    scale(calc(1 + (var(--s, 1) - 1) * var(--k, 1)));
+}
+
+/* 원·표식이 제자리에서 커지며 나타난다. 12/3 M6(원리 E12·E10): 크기 0.5 에서 1 로, 넘침 0(vis.js 가 out5 를 단다).
+   퇴장은 크기를 두고 옅어지기만 한다(M7, 변형은 들어오기 진행 --kt 만 따른다) */
+.vis .vis-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scale(calc(0.5 + 0.5 * var(--kt, var(--k, 1))));
+  opacity: calc(clamp(0, var(--ki, var(--kr, 1)) * 3, 1) * var(--ko, 1));
+}
+
+/* 고르기: 고른 무리 밖은 면 0.22, 선 0.55(Group 4 관찰값 0.28 은 무대에서 1.3:1 로 사라져 2:1 하한으로 올렸다), 글 0.8(대비 4.5:1 하한) 로 낮춘다 */
+.vis [data-fx~="vis-dim"] {
+  opacity: calc(1 - var(--k, 0) * (1 - var(--vd-to, .22)));
+}
+
+.vis .d-mark { --vd-to: var(--vis-dim-mark); }
+.vis .d-line { --vd-to: var(--vis-dim-line); }
+.vis .d-text { --vd-to: var(--vis-dim-text); }
+
+/* ── 인쇄: scene.css 가 [data-fx] 의 변형을 모두 푼다. 막대 자리는 변형이 곧 위치라 끝 자리(나란한 막대)로 되돌린다 ── */
+
+@media print {
+  .vis .vis-morph[data-fx] {
+    transform: translate(var(--x1), var(--y1)) scale(var(--w1), 1) !important;
+  }
+  .vis [data-fx~="vis-dim"] {
+    opacity: 1 !important;
+  }
+  /* 범주 고르기(data-focus-by="category")는 인쇄에서도 끝 상태처럼 고른 구간만 남긴다. 마지막 비트까지 남는 낮춤 겹에만 data-dim-end 가 있다 */
+  .vis [data-fx~="vis-dim"][data-dim-end] {
+    opacity: var(--vd-to, .22) !important;
+  }
+}
+
+/* 시간 축 구간 띠와 눈금(12/2, timeline 의 bands, ticks). 띠는 면이 아니라 아주 옅은 바탕으로 구간만 묶는다 */
+.vis .v-band {
+  fill: color-mix(in srgb, var(--fg) 6%, transparent);
+  stroke: none;
+}
+.vis .v-band-text {
+  fill: var(--fg-2, var(--fg));
+}
+.vis .v-tick {
+  fill: none;
+  stroke: var(--muted, var(--fg-2));
+  stroke-width: 1.5;
+}
+
+/* compare 바닥선(data-floor, 12/2): 막대가 서는 바닥의 머리카락 선 */
+.vis .v-floor {
+  stroke: var(--muted, var(--fg-2, var(--fg)));   /* 축선과 같은 10m 하한(4.5:1). 옅은 혼합색은 렌더 2.06:1 이었다(12/2 심판 차단 3) */
+  stroke-width: 1.5;
+}
+
+/* compare 막대 끝 둥글게(data-round, 12/2): 바닥 쪽은 각지게, 위 두 모서리만 둥글게. 배율이 없는 묶음에서 자른다 */
+.vis .v-cap {
+  clip-path: inset(0 round var(--vis-bar-round, 8px) var(--vis-bar-round, 8px) 0 0);
+}
+/* 쌓인 상태의 아래 조각: 각진 채로 있다가 나란해지는 만큼(--k, 엔진이 vis-cap 효과로 쓴다) 둥글어진다 */
+.vis .v-cap-mid {
+  clip-path: inset(0 round calc(var(--vis-bar-round, 8px) * var(--k, 1)) calc(var(--vis-bar-round, 8px) * var(--k, 1)) 0 0);
+}
+
+/* compare 사진(12/2, data-series-images·data-bar-images). 범례 사진 조각은 그대로, 막대 안 사진은 막대 색 위에 겹침 섞기로 비친다.
+   세기 --barimg-blend(기본 soft-light). 막대 색이 계열을 말하고 사진은 결만 더한다 */
+.vis .v-barimg { mix-blend-mode: var(--barimg-blend, soft-light); }
+.vis .v-chip { opacity: .92; }

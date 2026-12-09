@@ -1,0 +1,305 @@
+/*
+  WOWDER 케이스 발표 테마 2판(브랜드관리 8조, 2026-10-26 발표).
+  1판(같은 날 03시)은 "구글 발표에 비해 월등히 별로", "문구가 AI 같고 줄바꿈이 어색하다"로 반려됐다.
+  기준 화면은 사용자가 처음 보여 준 Google Agentic AI Night 덱이다. 그 덱에서 가져온 것은 원리다.
+  장마다 생각 하나, 큰 세리프 제목과 작은 메타의 극단적인 크기 차, 어두운 무대와 밝은 장의 교대,
+  한 덱 세 번의 전면 강조색 장, 그리고 모든 장의 등장 움직임과 움직이는 도해.
+  가져오지 않은 것은 크림 바탕, 이탤릭 강조, 카드, 모노 대문자 키커다(에디토리얼 웜 룩 조합 금지).
+
+  - 바탕: 자개빛 원화의 밤하늘(#101826~#182030, 2026-10-19 화소 실측)에 맞춘 #111A28.
+    원화를 슬라이드 위에 올리면 경계가 바탕으로 이어진다.
+  - 강조: WOWDER 공식 색 #00A0E4 하나. 어두운 바탕 5.94:1, 밝은 장은 #006FAD(5.05:1).
+  - 글꼴: 제목과 큰 숫자는 Noto Serif KR(OFL, 정적 500·600·700, tools/subset_font.py 로 부분집합),
+    본문과 라벨은 나눔스퀘어 네오. 한국의 장면과 자개 공예를 파는 브랜드라 명조를 골랐다.
+    견본 넷(명조 둘, 나눔명조, 나눔스퀘어 네오 단독)을 같은 문장으로 그려 비교해 정했다.
+  - 톤 셋: 밤 무대(기본), 분석 장(light), 판정 한 줄만 두는 파랑 장(blue).
+    제품 사진은 회색 촬영 배경을 바탕과 섞지 않고 화면 가장자리에 붙인 사진 판으로 둔다(덱의 .bleed).
+  - 움직임: 모든 요소의 기본값은 최종 상태다. 화면에서 그 장이 아직 열리지 않았을 때만 처음 상태로 둔다.
+    그래서 인쇄(PDF), 내보내기(mode-export), 움직임 줄이기에서 요소가 숨은 채 남지 않는다.
+  대비 수치는 WCAG 공식으로 계산했다. 바꾸면 test_kit --deck 의 contrast 를 다시 돌린다.
+*/
+
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-ExtraBold.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-Heavy.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif KR"; src: url("fonts/NotoSerifKR-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif KR"; src: url("fonts/NotoSerifKR-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif KR"; src: url("fonts/NotoSerifKR-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --bg: #111a28;
+  --fg: #eef2f7;            /* 15.5:1 */
+  --fg-2: #c9d1dc;          /* 11.3:1 */
+  --muted: #9aa6b8;         /* 7.0:1 */
+  --line: rgba(238, 242, 247, .30);
+  --line-strong: rgba(238, 242, 247, .62);
+  --accent: #00a0e4;        /* WOWDER BLUE, 5.94:1 */
+  --accent-ink: #0b1120;
+  --letterbox: #070b12;
+  --chart-key: #00a0e4;
+  --chart-ctx: #5d6b80;
+
+  --font-sans: "NanumSquare Neo", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-serif: "Noto Serif KR", "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  --font-display: var(--font-serif);
+  --font-mono: var(--font-sans);
+
+  --fs-display: 132px;
+  --fs-stmt: 100px;
+  --fs-title: 80px;
+  --fs-h2: 44px;
+  --fs-lead: 36px;
+  --fs-body: 30px;
+  --fs-small: 26px;
+  --fs-label: 24px;
+  --fs-src: 22px;
+
+  --pad-x: 120px;
+  --pad-y: 120px;
+  --chrome-font: 700 22px/1.2 var(--font-sans);
+
+  /* 장면 층 제목(.say)과 큰 숫자(.say-num) 굵기(2026-11-30 TYPE2). 토큰이 없으면 engine/scene.css 대체값으로 떨어져
+     100px 제목이 노토 세리프 Medium(500) 면으로 그려졌다(400 면이 없어 가장 가까운 500. 2차 블라인드 "제목이 얇다"와 같은 까닭).
+     장면 층 제목·숫자 글꼴(--font-display)은 노토 세리프 KR 이고 이 테마가 싣는 면은 500·600·700 뿐이다(document.fonts 실측).
+     800 이나 900 을 주면 700 Bold 로 떨어진다(CDP 글꼴 실측). 그래서 가장 굵은 실제 면인 700.
+     이 테마 자신의 .stmt, .ttl 은 600 그대로다(이 값은 장면 층만 움직인다) */
+  --fw-say: 700;
+  --say-weight: var(--fw-say);
+  --say-num-weight: 700;
+
+  /* 원형 덱의 움직임 값(expo-out, 0.7~1초)을 따른다. 장 전환과 단계 공개는 0.8초, 등장은 한 박자 느린 0.9초 */
+  --t-slide: 800ms;
+  --t-reveal: 900ms;
+  --t-step: 800ms;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --reveal-unit: 110ms;
+}
+
+html[lang="ko"] body { word-break: keep-all; }
+
+/* ── 톤 ─────────────────────────────────────────────────────────── */
+
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #f4f6f9;
+  --fg: #0f1729;            /* 16.4:1 */
+  --fg-2: #2e3a50;          /* 10.5:1 */
+  --muted: #556074;         /* 5.8:1 */
+  --line: rgba(15, 23, 41, .30);  /* 1.9:1. 장식 구분선(.22 에서 올렸다). 부록 표의 행 구분은 3:1 이 필요해 --line-row 가 맡는다 */
+  --line-row: rgba(15, 23, 41, .48);  /* 3.2:1. 부록 표 행 구분. 밝은 톤에만 둔다(다른 톤에서는 덱이 글자색 선으로 떨어뜨린다) */
+  --line-strong: rgba(15, 23, 41, .70);
+  --accent: #006fad;        /* 5.0:1 */
+  --accent-ink: #ffffff;
+  --chart-key: #006fad;
+  --chart-ctx: #7b8698;     /* 3.4:1, 그림 요소 3:1 기준. #8a95a6 은 2.80:1 이라 2.1판에서 바꿨다 */
+}
+
+/* 판정 한 줄만 두는 장. 한 덱에 세 번(헤리티지, 승부처, 나누고 싶은 한 가지) */
+.slide[data-tone="blue"],
+.stage[data-tone="blue"] > .stage-progress {
+  --bg: #00a0e4;
+  --fg: #0b1120;            /* 6.4:1 */
+  --fg-2: #0e2a40;          /* 5.0:1 */
+  --muted: #0e2a40;
+  --line: rgba(11, 17, 32, .34);
+  --line-strong: rgba(11, 17, 32, .72);
+  --accent: #0b1120;
+  --accent-ink: #00a0e4;
+}
+
+/* ── 활자 ───────────────────────────────────────────────────────── */
+
+.serif { font-family: var(--font-serif); }
+.kick {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+.ttl {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.stmt {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-stmt);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.disp {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+}
+.lede {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-lead);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.src {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-src);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.hl { color: var(--accent); }
+.nb { white-space: nowrap; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ── 움직임 어휘 ────────────────────────────────────────────────── */
+
+/* 단계 공개에 원형처럼 흐림을 더한다. .out(사라짐)과 .dim(흐려짐)은 흐림 없이 */
+.fragment {
+  filter: blur(6px);
+  transition:
+    opacity var(--t-step) var(--ease),
+    transform var(--t-step) var(--ease),
+    filter var(--t-step) var(--ease);
+}
+.fragment.show,
+.fragment.out,
+.fragment.dim { filter: none; }
+.fragment.out.show { filter: blur(6px); }
+
+/* 낱말 차례 등장: 덱 스크립트가 [data-words] 의 낱말을 .w 로 감싸고 --i 를 매긴다 */
+.w {
+  display: inline-block;
+  transition:
+    opacity var(--t-reveal) var(--ease),
+    transform var(--t-reveal) var(--ease),
+    filter var(--t-reveal) var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms + var(--w0, 150ms));
+}
+
+/* 막대가 왼쪽에서 자란다 */
+.grow {
+  transform-origin: 0 50%;
+  transition: transform 1100ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms + 300ms);
+}
+.grow-up {
+  transform-origin: 50% 100%;
+  transition: transform 1100ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms + 300ms);
+}
+
+/* SVG 선이 그려진다(pathLength="1" 을 단 선에 쓴다) */
+.draw {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1400ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 120ms + 200ms);
+}
+
+/* 점과 작은 표식이 튀어나온다 */
+.pop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 700ms cubic-bezier(.34, 1.56, .64, 1), opacity 400ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 120ms + 400ms);
+}
+
+/* 단계에서 그어지는 취소선: 요소 자체가 .fragment 다 */
+.strike-line.fragment {
+  opacity: 1;
+  filter: none;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.strike-line.fragment.show { transform: scaleX(1); }
+
+/* 아직 열리지 않은 장의 처음 상태(화면에서만). 열리면 위의 기본값(최종 상태)으로 옮겨 간다 */
+/* 되감기는 나가는 장이 다 사라진 뒤(--t-slide 뒤)에 한 번에 한다. 바로 되감으면 제목과 막대가 장보다 먼저 꺼진다(2.1판 디자인 검토 R16) */
+@media screen {
+  html:not(.mode-export) .slide:not(.is-current) .w { opacity: 0; transform: translateY(.32em); filter: blur(8px);
+    transition: opacity 0s linear var(--t-slide), transform 0s linear var(--t-slide), filter 0s linear var(--t-slide); }
+  html:not(.mode-export) .slide:not(.is-current) .grow { transform: scaleX(0); transition: transform 0s linear var(--t-slide); }
+  html:not(.mode-export) .slide:not(.is-current) .grow-up { transform: scaleY(0); transition: transform 0s linear var(--t-slide); }
+  html:not(.mode-export) .slide:not(.is-current) .draw { stroke-dashoffset: 1; transition: stroke-dashoffset 0s linear var(--t-slide); }
+  html:not(.mode-export) .slide:not(.is-current) .pop { transform: scale(0); opacity: 0; transition: transform 0s linear var(--t-slide), opacity 0s linear var(--t-slide); }
+}
+
+/* 장 안에서 계속 도는 움직임(배경의 느린 확대, 자개 광택, 궤도를 도는 점)은 화면에서, 지금 장에서만 */
+@keyframes wd-kenburns { from { transform: scale(1); } to { transform: scale(1.07) translate(-1.2%, -.8%); } }
+@keyframes wd-kenburns-out { from { transform: scale(1.07) translate(-1.2%, -.8%); } to { transform: scale(1); } }
+@keyframes wd-sheen { 0%, 18% { background-position: 140% 0; } 62%, 100% { background-position: -40% 0; } }
+@keyframes wd-drift { from { transform: translateX(0); } to { transform: translateX(-3%); } }
+@keyframes wd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes wd-orbit { from { offset-distance: 0%; opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
+@keyframes wd-dot-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes wd-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .95; transform: scale(1.12); } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* 느린 확대와 흐름은 모든 장에 걸어 두고 지금 장에서만 돌린다. 장을 떠날 때 애니메이션을 떼면 처음 위치로 튄다(R16) */
+  html:not(.mode-export) .slide .kb { animation: wd-kenburns 26s ease-out forwards paused; }
+  html:not(.mode-export) .slide .kb-out { animation: wd-kenburns-out 22s ease-out forwards paused; }
+  html:not(.mode-export) .slide .drift { animation: wd-drift 30s linear forwards paused; }
+  html:not(.mode-export) .slide.is-current .kb,
+  html:not(.mode-export) .slide.is-current .kb-out,
+  html:not(.mode-export) .slide.is-current .drift { animation-play-state: running; }
+  /* 광택은 장에 들어올 때 한 번만 지나간다(무한 반복은 교실 노트북에서 끊길 수 있다, R17) */
+  html:not(.mode-export) .slide .sheen { animation: wd-sheen 9s ease-in-out 1.2s 1 both paused; }
+  html:not(.mode-export) .slide.is-current .sheen { animation-play-state: running; }
+  html:not(.mode-export) .slide.is-current .float { animation: wd-float 7s ease-in-out infinite; }
+  html:not(.mode-export) .slide.is-current .float.f2 { animation-delay: -2.3s; }
+  html:not(.mode-export) .slide.is-current .float.f3 { animation-delay: -4.6s; }
+  html:not(.mode-export) .slide.is-current .pulse { animation: wd-pulse 3.2s ease-in-out infinite; }
+}
+
+/* 자개 광택: 무지갯빛 띠가 원화 위를 천천히 지나간다 */
+.sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background-image: linear-gradient(104deg,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(255, 214, 240, .10) 46%,
+    rgba(214, 240, 255, .16) 50%,
+    rgba(222, 255, 236, .10) 54%,
+    rgba(255, 255, 255, 0) 62%);
+  background-size: 260% 100%;
+  background-position: 140% 0;
+}
+
+/* 내보내기와 움직임 줄이기: 장 안의 모든 전환과 반복 움직임을 끈다(최종 상태가 바로 보인다) */
+html.mode-export .slide *,
+html.mode-export .slide *::before,
+html.mode-export .slide *::after {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide *,
+  .slide *::before,
+  .slide *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .fragment { filter: none; }
+}
+@media print {
+  .w, .grow, .grow-up, .pop { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .draw { stroke-dashoffset: 0 !important; }
+  .strike-line.fragment { transform: scaleX(1) !important; }
+}

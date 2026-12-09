@@ -1,0 +1,147 @@
+/*
+  범위·전망·민감도 원형 스타일 (vis-range v1, 2026-11-30 PK2-RANGE). vis-range.js 와 짝이고 vis.css 뒤에 읽는다.
+  - 색은 테마 토큰만 쓴다(--accent, --fg, --fg-2, --muted, --bg). 계열 색은 vis.css 의 t-accent, t-fg2, t-muted(--tone).
+  - 글은 vis.css 의 .vis text 규칙(30px, 700)과 v-val(34px)·v-small(28px)·v-cat 을 그대로 쓴다. 여기서 새로 적는 글 크기는 28px 이상.
+  - 추정은 빗금(무늬 v-hatch, 바탕 옅은 면 + 같은 색 사선), 측정은 꽉 찬 면. 전망은 점선, 실적은 실선. 인쇄에서도 남는 차이다.
+  - 설계 값은 1920x1080 내보내기로 확인했다(built.json defaults_verified). 점선 무늬는 --fan-dash 하나로 바꾼다.
+*/
+
+.vis {
+  --fan-dash: 16 10;          /* 전망 점선(5px 선). 명세 기본 8 6 은 1920 화면에서 실선처럼 뭉쳐 보여 바꿨다(built.json) */
+  --fan-band-alpha: .2;       /* 띠 한 겹의 진하기. 겹칠수록 진해져 가운데가 가장 진하다 */
+}
+
+/* ── range ── */
+
+.vis .v-range-bar {
+  fill: var(--tone, var(--accent));
+}
+
+.vis .v-range-bar.is-est,
+.vis .v-range-err.is-est {
+  stroke: var(--tone, var(--accent));
+  stroke-width: 3;
+}
+
+.vis .v-range-err {
+  fill: var(--tone, var(--accent));
+  fill-opacity: .45;
+}
+
+.vis .v-range-err.is-est {
+  fill-opacity: 1;
+}
+
+/* 빗금 무늬: 무늬 요소에 t-accent 같은 tone 이 붙어 --tone 을 물려받는다 */
+.vis .v-hatch-bg {
+  fill: var(--tone, var(--accent));
+  fill-opacity: .14;
+}
+
+.vis .v-hatch-line {
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 4;
+}
+
+/* 값 글 뒤 바탕색 판: 상자로 보이지 않고 아래 세로선만 끊는다 */
+.vis .v-knock {
+  fill: var(--bg);
+  stroke: none;
+}
+
+.vis .v-range-midtick {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 4;
+}
+
+/* 우리가 쓰는 값: 막대(강조색)와 갈리게 글자색 선 */
+.vis .v-range-point {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+
+.vis .v-range-guide {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+
+.vis .v-range-bracket {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+/* ── fan ── */
+
+.vis .v-fan-band {
+  fill: var(--tone, var(--accent));
+  fill-opacity: var(--fan-band-alpha, .2);
+  stroke: none;
+}
+
+/* 바깥 띠 가장자리: 옅은 면만으로는 바탕과 갈림이 약해(어두운 판 1.6:1 안팎) 같은 색 선을 두른다 */
+.vis .v-fan-band.is-outer {
+  stroke: var(--tone, var(--accent));
+  stroke-width: 2;
+  stroke-opacity: .7;
+  stroke-linejoin: round;
+}
+
+/* 범례 띠 표식: 띠 면을 그 띠 자리의 겹 수만큼 겹친 위에 가장자리 선 */
+.vis .v-fan-key-band {
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 2;
+  stroke-opacity: .7;
+}
+
+.vis .v-fan-mid {
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 5;
+  stroke-dasharray: var(--fan-dash, 16 10);
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.vis .v-fan-boundary {
+  fill: none;
+  stroke: var(--muted, var(--fg-2, var(--fg)));
+  stroke-width: 2;
+}
+
+/* ── tornado ── */
+
+.vis .v-tornado-base {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+
+.vis .v-tornado-text {
+  fill: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 움직임: 전망이 경계에서 오른쪽으로 열린다(그룹 상자 기준 오른쪽을 --k 만큼 잘라 낸다) ── */
+
+.vis .vis-wipex {
+  clip-path: inset(0 calc((1 - var(--k, 1)) * 100%) 0 0);
+}
+
+/* 다 열린 뒤에는 자르기를 푼다(화면·내보내기 모두 끝 상태가 같다) */
+.vis .vis-wipex.is-full {
+  clip-path: none;
+}
+
+@media print {
+  .vis .vis-wipex[data-fx] {
+    clip-path: none !important;
+  }
+}

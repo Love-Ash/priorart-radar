@@ -1,0 +1,73 @@
+/*
+  방향 1.4 극단 크기비와 한 정렬선 (STAGE_REFERENCES.md 1.4, tahta-pitch, tahta-talk). 토큰만 덮는다.
+  desc: 아주 큰 숫자나 헤드라인 옆에 작은 설명 한 줄만 둔다. 중간 크기를 거의 안 쓴다. 장이 바뀌어도 왼쪽 시작선이 같다. 오디션, 숫자 셋 장.
+  쓰는 법: 덱의 themes/stage.css 링크 바로 뒤에 이 파일을 건다(tools/new_deck.py --direction extreme-ratio).
+  크기 비는 --ratio-title(3), --ratio-hero(8)가 정한다. 큰 숫자는 설명의 8배, 헤드라인은 설명 31px 의 약 6.6배다.
+  왼쪽 시작선은 --left-line 하나가 장면 층 .anchor-left 와 키트 내용 장의 --pad-x 를 함께 잡는다.
+  어두운 판이 기본이고 data-tone="light" 가 밝은 판이다. 원본 주조색(인디고 계열)은 가져오지 않았다.
+  세리프(Fraunces)와 이탤릭 강조, 모노 라벨도 가져오지 않았다. 한글 세리프가 필요하면 덱에서 따로 시험한다.
+*/
+
+:root {
+  --fs-display: 204px;
+  --fs-h1: 96px;
+  --fs-hero-value: 376px;
+  --fs-small: 31px;
+  --fs-label: 24px;       /* 10m 라벨 하한(2026-11-29 clar, 예전 23px) */
+  --lh-display: 1.2;
+  --left-line: 120px;
+  --pad-x: var(--left-line);
+  --letterbox: #06070A;
+}
+
+/* 장면 층(2026-11-29). 극단 크기비: 숫자를 크게, 설명과 라벨을 작게 둔다. 숫자는 설명의 6.1배(숫자 셋 장 실측), 문장은 밝은 판 헤드라인 94px 다.
+   숫자 189px 는 큰 문장 예산 112px 을 넘지만 이 방향의 정의라 숫자에만 허용한다(문장은 예산 안). 굵기 800 은 tahta-pitch 의 Archivo 800 */
+:root {
+  --say-scale: .94;            /* 인라인 88~104px -> 83~98px. 밝은 판 헤드라인 94px */
+  --say-weight: 800;
+  --say-leading: 1.2;
+  --say-cap-scale: 1.03;       /* 30px -> 31px(설명 31px) */
+  --say-label-scale: .93;      /* 26px -> 24px. 라벨 하한(2026-11-29 clar, 예전 .88 은 23px) */
+  --say-num-scale: 2.95;       /* 64px -> 189px. 31px 설명의 6.1배 */
+  --say-num-weight: 800;
+  --hud-alpha: 1;              /* 하단 꼬리(쪽 n / 전체)는 불투명 설명색으로 물러난다. 색은 톤마다 아래 두 블록이 준다(엔진이 장 요소에서 읽는다) */
+}
+
+/* 장면 층 큰 숫자(.say-num)만 배율을 따로 준다(2026-11-30 PK2-INT c, 결정 open_items_decided.int_extra_defects).
+   위 2.95 는 덱의 64px 숫자(.num, 견본 .gn)에 맞춘 값인데 scene.css 는 같은 배율을 큰 숫자 기본 220px 에 곱해 649px 를 만들었다.
+   견본 3.lost 에서 숫자가 설명 두 줄과 배 그림을 덮었고, 세어 오르는 큰 숫자가 화면 1/3 창의 밝기를 1초에 5번 바꿔
+   scene_runtime_check R3 이 FAIL 이었다(PK2-TYPE 기록. PK2-INT c 에서 같은 덱을 다시 돌렸을 때는 재현되지 않았다).
+   2.15 면 220px 숫자가 473px(설명 31px 의 15.3배, 방향 없는 견본 7.3배의 두 배 넘게: test_tokens 의 이 방향 정의 차원)로
+   극단 비는 남고, 숫자 기둥(견본 .num-stack)의 설명 두 줄과 강조 줄이 화면 안(아래 끝 약 1020px)에 든다.
+   전후 화면: _pk2_20261130/INT/c-inherit/shots/ */
+.say-num {
+  --say-num-scale: 2.15;
+}
+
+:root,
+.slide[data-tone="dark"],
+.stage[data-tone="dark"] > .stage-progress {
+  --bg: #0C0D10;          /* tahta-talk 실측 */
+  --fg: #ECE9E3;
+  --fg-2: #CFCDC8;        /* 12.23:1 */
+  --muted: #9A9B94;       /* 6.93:1 */
+  --line: rgba(236, 233, 227, .40);
+  --accent: #F0C35A;      /* 키트 기본 텅스텐색 11.71:1 */
+  --accent-ink: #0C0D10;
+  --hud-color: var(--muted);   /* 6.93:1 */
+}
+
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #FFFFFF;
+  --fg: #0A0A0A;          /* tahta-pitch 실측 */
+  --fg-2: #383838;        /* 11.73:1 */
+  --muted: #6F6F6F;       /* 5.02:1 */
+  --line: rgba(10, 10, 10, .50);
+  --accent: #8A5A00;      /* 5.93:1 */
+  --accent-ink: #FFFFFF;
+  --hud-color: var(--muted);   /* 5.02:1 */
+  /* 밝은 바탕의 등불(2026-11-29). 번지는 빛은 흰 바탕에서 얼룩으로 읽혀서, 속이 찬 심지와 옅은 회색 면(강조색 면은 갈색 계열에서 크림으로 읽혀 글자색의 7%로 둔다)과 또렷한 고리로 그린다 */
+  --lamp-bg: radial-gradient(circle closest-side, var(--accent) 0 12.9%, color-mix(in srgb, var(--fg) 7%, transparent) 12.9% 53.5%, var(--accent) 53.5% 54.6%, transparent 54.6%);
+  --beam-bg: linear-gradient(90deg, color-mix(in srgb, var(--accent) 85%, transparent), color-mix(in srgb, var(--accent) 0%, transparent));
+}

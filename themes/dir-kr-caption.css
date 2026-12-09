@@ -1,0 +1,67 @@
+/*
+  방향 1.6 한국어 자막 무대 (STAGE_REFERENCES.md 1.6, toss-simplicity25-captions 외). 토큰만 덮는다.
+  desc: 흰 바탕에 자막 한 줄과 시각 자료 하나로 진행한다. 자막과 키트 글자는 700, 장면 제목과 숫자만 800, 핵심 낱말만 파랑. 대본이 거의 확정된 설명형 강연, 수업 발표.
+  쓰는 법: 덱의 themes/stage.css 링크 바로 뒤에 이 파일을 건다(tools/new_deck.py --direction kr-caption).
+  흰 바탕이 기본이고 data-tone="dark" 장이 Simplicity 24 의 어두운 판이다.
+  읽는 속도대로 진해지는 장치는 키트에 없다. 줄 단위 .fragment 와 .fragment.dim 이 시험 안에서 가장 가까운 조합이다.
+  원본 읽을 글자색 #C9CDD2 는 흰 바탕 1.60:1 이라 가져오지 않았다. 흰 바탕 아래쪽 방사 그라데이션도 가져오지 않았다.
+*/
+
+:root {
+  --fs-lead: 38px;
+  --fs-h2: 64px;
+  --fw-display: 700;      /* 토스는 한 가족을 700 으로 쓴다 */
+  --fw-h1: 700;
+  --fw-lead: 700;         /* 자막 한 줄 */
+  --lh-display: 1.2;      /* 토스 표지 두 줄 1.2~1.26 */
+  --lh-h1: 1.2;
+  --left-line: 120px;
+  --pad-x: var(--left-line);
+  --letterbox: #0E0F10;
+}
+
+/* 장면 층(2026-11-29). 토스는 한 가족을 700 으로 쓴다(실측). 자막이 주인공이라 설명을 38px 로 키우고 문장은 한 단계 낮춘다.
+   굵기(2026-11-30 type): 장면 제목과 숫자는 700 에서 800 으로 올렸다. 나눔스퀘어 네오 700 은 80px 대 제목에서 보통 굵기처럼 읽혀
+   2차 블라인드에서 "제목이 얇다"로 걸렸다. 자막(.say-cap)은 700 그대로 두어 제목과 자막의 위계를 굵기 차이로 만든다.
+   표지 제목 64px 은 예산 하한 76px 아래라 인라인 크기의 0.9배(79~94px)로 둔다. 줄 높이 1.26 은 토스 표지 두 줄 실측이다.
+   편집기 모양 선택 상자(data-sel="editor")는 강조색이 파랑이라 자홍 계열로 바꾼다. 기본 선택 표시는 강조색을 쓰므로
+   --sel-color 가 아니라 편집기 모양 전용 --sel-editor-color 에 건다(2026-11-29) */
+:root {
+  --say-scale: .9;             /* 인라인 88~104px -> 79~94px */
+  --say-weight: 800;           /* 예전 700(2026-11-30 type) */
+  --say-leading: 1.26;         /* 67 / 53.28(실측) */
+  --say-cap-weight: 700;
+  --say-cap-scale: 1.27;       /* 30px -> 38px(자막 38px 환산) */
+  --say-label-scale: .93;      /* 26px -> 24.2px(라벨 20px/1600 환산). .92 는 23.9px 로 라벨 하한 24px 아래였다(2026-11-29 clar) */
+  --say-num-scale: 1.16;       /* 64px -> 74px(큰 숫자 62px/1600 환산) */
+  --say-num-weight: 800;       /* 예전 700(2026-11-30 type) */
+  --sel-editor-color: #C2255C;
+}
+
+:root,
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #FFFFFF;
+  --fg: #191F28;          /* 16.56:1 */
+  --fg-2: #3D4654;        /* 9.53:1 */
+  --muted: #6B7684;       /* 4.62:1 */
+  --line: rgba(25, 31, 40, .50);
+  --accent: #076CFF;      /* 토스 청의 명도를 낮춘 값 4.57:1 */
+  --accent-ink: #FFFFFF;
+  /* 밝은 바탕의 등불(2026-11-29). 번지는 빛은 흰 바탕에서 얼룩으로 읽혀서, 속이 찬 심지와 옅은 회색 면(강조색 면은 갈색 계열에서 크림으로 읽혀 글자색의 7%로 둔다)과 또렷한 고리로 그린다 */
+  --lamp-bg: radial-gradient(circle closest-side, var(--accent) 0 12.9%, color-mix(in srgb, var(--fg) 7%, transparent) 12.9% 53.5%, var(--accent) 53.5% 54.6%, transparent 54.6%);
+  --beam-bg: linear-gradient(90deg, color-mix(in srgb, var(--accent) 85%, transparent), color-mix(in srgb, var(--accent) 0%, transparent));
+}
+
+.slide[data-tone="dark"],
+.stage[data-tone="dark"] > .stage-progress {
+  --bg: #151617;
+  --fg: #E5E8EB;          /* 14.73:1 */
+  --fg-2: #C4CAD2;        /* 10.98:1 */
+  --muted: #93A0B4;       /* 6.84:1 */
+  --line: rgba(229, 232, 235, .40);
+  --accent: #65AAFF;      /* 7.55:1 */
+  --accent-ink: #151617;
+  --lamp-bg: initial;   /* 어두운 장은 번지는 빛 기본값으로 돌아간다 */
+  --beam-bg: initial;
+}

@@ -1,0 +1,64 @@
+/*
+  방향 1.2 검은 무대 한 강조 (STAGE_REFERENCES.md 1.2, gordian-summit 외). 토큰만 덮는다.
+  desc: 검은 바탕에 흰 글자, 강조는 한 낱말의 색 하나뿐이다. 큰 제목을 400, 장면 문장을 700 으로 써서 가볍다. 오디션, 제품 발표의 여닫는 장.
+  쓰는 법: 덱의 themes/stage.css 링크 바로 뒤에 이 파일을 건다(tools/new_deck.py --direction black-accent).
+  굵기가 핵심이라 --fw-display, --fw-h1 을 400 으로 내렸다(나눔스퀘어 네오 400 은 키트에 있다).
+  한 낱말 강조는 <mark> 를 쓰고 색은 --accent 한 가지다. 취소선 단계(.strike)로 앞 줄을 지우며 쌓을 수 있다.
+  176px 한글은 좌우 120px 를 빼면 한 줄에 9자 안팎이라 제목은 두 줄 안에서 끝낸다.
+  라이트 구간(data-tone="light")은 gordian 처럼 구간 전환용이다. 라이트의 밀도(카드, 칩)는 가져오지 않았다.
+*/
+
+:root {
+  --fs-display: 176px;
+  --fs-h1: 104px;
+  --fs-lead: 42px;
+  --fw-display: 400;
+  --fw-h1: 400;
+  --fw-lead: 400;         /* 리드 42px 은 10m 하한(40px 아래만 700)에 안 걸려 가벼운 400 을 지킨다(themes/stage.css 굵기 주석) */
+  --lh-display: 1.2;     /* 한글 두 줄 제목은 1.2 안팎(STAGE_REFERENCES 3절 2항) */
+  --lh-h1: 1.2;
+  --left-line: 120px;
+  --pad-x: var(--left-line);
+  --letterbox: #050403;
+}
+
+/* 장면 층(2026-11-29). 큰 글자를 가볍게 쓰고 글자 크기비를 4.2 로 둔다(gordian 제목 176px 대 목록 42px, 실측).
+   문장은 예산 상한 112px 까지 키우고 설명과 라벨은 10m 하한인 28px, 24px 까지만 내린다. 숫자는 라벨의 4.2배다.
+   굵기(2026-11-30 type): 장면 문장 400 은 2차 블라인드에서 "제목이 얇다"로 걸렸다. 가벼운 인상이 이 방향의 뜻이라
+   기본 800 이 아니라 700 으로 한 단계 낮춰 두고, 핵심 숫자는 800 이다. 키트 유형(.t-display, .t-h1)은 위 400 그대로다 */
+:root {
+  --say-scale: 1.1;            /* 인라인 88~104px -> 97~112px */
+  --say-max-size: 112px;       /* 예산 상한. 104px 장은 114px 가 아니라 112px 에서 멈춘다 */
+  --say-weight: 700;           /* 예전 400(2026-11-30 type) */
+  --say-leading: 1.2;          /* 한글 여러 줄 제목 1.2 안팎(STAGE_REFERENCES 3절 2항) */
+  --say-cap-scale: .9334;      /* 30px -> 28px. 문장 112px 의 4분의 1. 10m 문장 하한 28px(2026-11-29 clar, 예전 .87 은 26px) */
+  --say-label-scale: .93;      /* 26px -> 24px. 라벨 하한 24px(예전 .85 는 gordian 라벨 22px) */
+  --say-num-scale: 1.45;       /* 64px -> 93px. 22px 라벨의 4.2배 */
+  --say-num-weight: 800;       /* 핵심 숫자. 예전 400(2026-11-30 type) */
+}
+
+:root,
+.slide[data-tone="dark"],
+.stage[data-tone="dark"] > .stage-progress {
+  --bg: #090807;          /* gordian-summit 실측 rgb(9,8,7) */
+  --fg: #FAFAFA;
+  --fg-2: #D4D4D8;        /* 13.54:1 */
+  --muted: #888893;       /* 5.71:1 */
+  --line: rgba(250, 250, 250, .40);
+  --accent: #58B78F;      /* gordian 초록 8.18:1. 브리프 색으로 바꿔도 된다 */
+  --accent-ink: #090807;
+}
+
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #F2F4F7;
+  --fg: #121A2B;
+  --fg-2: #2F3A4F;        /* 10.36:1 */
+  --muted: #556074;       /* 5.76:1 */
+  --line: rgba(18, 26, 43, .50);
+  --accent: #1B7350;      /* 초록의 밝은 바탕용 명도 5.27:1 */
+  --accent-ink: #F2F4F7;
+  /* 밝은 바탕의 등불(2026-11-29). 번지는 빛은 흰 바탕에서 얼룩으로 읽혀서, 속이 찬 심지와 옅은 회색 면(강조색 면은 갈색 계열에서 크림으로 읽혀 글자색의 7%로 둔다)과 또렷한 고리로 그린다 */
+  --lamp-bg: radial-gradient(circle closest-side, var(--accent) 0 12.9%, color-mix(in srgb, var(--fg) 7%, transparent) 12.9% 53.5%, var(--accent) 53.5% 54.6%, transparent 54.6%);
+  --beam-bg: linear-gradient(90deg, color-mix(in srgb, var(--accent) 85%, transparent), color-mix(in srgb, var(--accent) 0%, transparent));
+}

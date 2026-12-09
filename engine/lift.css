@@ -1,0 +1,19 @@
+/* 마감 층(lift.js, 2026-12-05) 모양. 자리별 굴림(reel)과 글자 안 사진(mhead). 점진 흐림(gblur)은 JS 가 층마다 직접 쓴다. */
+
+/* 자리별 굴림: 자리마다 창(위아래 fade em 만큼 넓고 smootherstep 으로 흐려지는 가장자리) 안에 숫자 띠 */
+.reel-on { display: inline-block; }
+.reel-on .rl-row { display: inline-flex; align-items: baseline; line-height: 1; white-space: pre; font-variant-numeric: tabular-nums lining-nums; }
+.reel-on .rl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.reel-on .rl-d { position: relative; display: inline-block; overflow: visible; }
+.reel-on .rl-p { display: inline-block; overflow: hidden; }
+.reel-on .rl-sz { visibility: hidden; display: inline-block; }
+.reel-on .rl-w { position: absolute; left: -0.06em; right: -0.06em; top: calc(-1 * var(--rl-fade, 0.25em)); bottom: calc(-1 * var(--rl-fade, 0.25em)); overflow: hidden; }
+.reel-on .rl-s { position: absolute; inset: 0; }
+.reel-on .rl-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+
+/* 글자 안 사진: 글자 자체가 사진의 창(background-clip: text). 배경 자리와 크기는 lift.js 가 요소 좌표로 맞춘다 */
+.mh-on, .mh-on .mh-w { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; background-repeat: no-repeat;
+  filter: brightness(var(--mh-bright, 1));
+  padding: 0.12em 0 0.28em; margin: -0.12em 0 -0.28em; }   /* 배경 칠 영역을 내림 획(y, g)까지 넓힌다. 자리는 음수 여백으로 그대로 */
+.mh-on:has(.mh-w) { background-image: none !important; -webkit-text-fill-color: transparent; filter: none; }
+.mh-on .mh-w { display: inline-block; }

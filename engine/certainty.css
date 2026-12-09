@@ -1,0 +1,282 @@
+/*
+  확실성 표시 (certainty marking v1, 2026-11-29). certainty.js 와 짝이다.
+
+  왜 있나
+  - 사업 덱에서 확인된 숫자와 추정한 숫자가 같은 모양으로 나오면 듣는 사람이 둘을 가려낼 수 없다.
+    주장마다 상태를 붙인다. 상태는 넷이고, 색이 아니라 모양으로 먼저 갈린다(흑백 인쇄에서도 읽힌다).
+      확인된 사실 fact     채운 원
+      추정        estimate 반만 채운 원(왼쪽 반)
+      가정        assume   점선 고리
+      모름        unknown  고리 안 X(v1.2, 2026-11-30. 맨 X 는 곱셈 기호 × 와 같은 꼴이라 숫자 옆에서 '× 300' 으로 읽혔다(PK2-CALC).
+                           식 줄만 바꾸면 범례의 X 와 식 줄의 고리 X 가 달라 범례가 그림을 못 풀어 준다. 덱 전체를 고리 안 X 로 한다.
+                           모양은 calc.css 식 줄 모양과 같은 그림이다)
+  - 원리는 레퍼런스("The Long Light")의 인식 상태 표지와 화면 위 과장 고지에서 옮겼다. 코드는 옮기지 않았다.
+    레퍼런스의 작은 라벨형 칩은 쓰지 않는다(덱 규칙: 칩·색 블록 금지). 모양 하나를 글 앞에 둔다.
+
+  계약
+  - certainty.js 가 상태를 읽어 요소에 data-cg="fact|estimate|assume|unknown" 를 단다. 모양은 여기서 data-cg 만 보고 그린다.
+  - 모양은 SVG 마스크, 칠은 currentColor 가 아니라 --cg-color 다. 색은 테마 토큰에서 온다.
+      fact     --claim-fact     기본 var(--fg)
+      estimate --claim-estimate 기본 var(--accent)
+      assume   --claim-assume   기본 var(--fg-2, var(--fg))
+      unknown  --claim-unknown  기본 var(--muted)
+    기본값을 :root 에서 미리 풀지 않고 쓰는 자리에서 푼다. 그래야 밝은 장(data-tone="light")의 토큰을 따라간다.
+  - 장면 층과 함께 들어온다. 요소가 통째로 움직이는 효과(fade, scale, 쪼개지 않은 rise)는 ::before 가 부모 투명도를 그대로 받는다.
+    글자를 쪼개는 효과(rise, blur, drop, track, type)는 certainty.js 가 처음 보이는 조각에 .cg-lead 를 달고
+    모양이 그 조각(.fx-i) 안으로 옮겨 첫 낱말과 함께 오른다. 첫 글이 <b>·<span> 에 싸여 있어도 같다.
+  - 내보내기·인쇄에서도 보인다(배경 칠이라 print-color-adjust: exact).
+  - 모양은 글을 밀지 않는다(v1.2). 글줄 맨 앞 모양은 certainty.js 가 고른 블록(data-cg-hang)의 왼쪽 여백에 매달린다.
+    그 블록은 첫 줄을 --cg-hang(모양 폭 + 사이)만큼 내어 쓰고, 글의 왼쪽 끝은 모양이 없을 때와 같다.
+  - 크기: 모양은 바로 뒤 글 크기의 0.6배(46px 상한), 사이는 모양의 0.34/0.6 배(40px 글에서 13.6px, 상한에서 26px).
+    상한 아래에서는 v1.1 과 같은 0.34em 이다(글 앞 칸을 차지하는 모양 뒤 글 자리가 v1.1 과 같다. 0.56 배로 두었더니
+    0.125px 달라져 견본 덱 계산 스타일 기준선 시험 test_tokens 가 걸렸다). v1.1 의 사이 0.34em 은 상한이 없어 180px 숫자 앞에서
+    모양 46px 에 사이 61px 이었다. 사이를 모양에 묶어 상한도 같이 걸린다.
+    글 크기는 certainty.js 가 --cg-em 에 적는다(감싸개 글이 작고 안쪽 숫자가 클 때). 없으면 그 요소의 1em.
+  - 매달지 않는 자리(certainty.js placeHang): 모양이 칠한 상자(바탕색, 테두리, 그림자가 있는 카드·아이콘 원)를 건너거나
+    남의 칠한 상자 위에 놓이면 매달지 않는다(v1.2 2차, 검증 지적: 테두리 카드 안 문단의 모양이 카드 테두리 밖으로,
+    아이콘 원 옆 문단의 모양이 원 위로 나갔다). 그때는 v1.1 처럼 글 앞 칸을 차지한다.
+*/
+
+/* ── 모양 마스크(20x20 상자). 바꾸면 시험의 흑백 모양 판별(test_certainty.py classify)도 같이 바꾼다 ── */
+
+[data-cg] {
+  --cg-size: min(calc(0.6 * var(--cg-em, 1em)), 46px);
+  --cg-gap: calc(var(--cg-size) * 0.34 / 0.6);
+}
+
+[data-cg="fact"] {
+  --cg-color: var(--claim-fact, var(--fg));
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.8'/%3E%3C/svg%3E");
+}
+
+[data-cg="estimate"] {
+  --cg-color: var(--claim-estimate, var(--accent, var(--fg)));
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.6' fill='none' stroke='%23000' stroke-width='2.8'/%3E%3Cpath d='M10 1.2A8.8 8.8 0 0 0 10 18.8Z'/%3E%3C/svg%3E");
+}
+
+[data-cg="assume"] {
+  --cg-color: var(--claim-assume, var(--fg-2, var(--fg)));
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.6' fill='none' stroke='%23000' stroke-width='2.8' stroke-dasharray='3.3 2.67' transform='rotate(-101 10 10)'/%3E%3C/svg%3E");
+}
+
+[data-cg="unknown"] {
+  --cg-color: var(--claim-unknown, var(--muted, var(--fg)));
+  --cg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.2' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M6.6 6.6L13.4 13.4M13.4 6.6L6.6 13.4' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ── 매달기: 글줄 맨 앞 모양을 왼쪽 여백으로 내보낸다(certainty.js 가 블록을 고르고 --cg-hang 을 잰다) ──
+   첫 줄만 내어 쓴다. 안쪽 요소(쪼갠 조각은 인라인 블록이라 제 첫 줄이 따로 있다)는 물려받은 들여쓰기를 0 으로 되돌린다 */
+[data-cg-hang] {
+  text-indent: calc(-1 * var(--cg-hang, 0px));
+}
+
+[data-cg-hang] * {
+  text-indent: 0;
+}
+
+/* ── 모양을 그리는 자리. 기본은 요소의 ::before, 쪼갠 글이면 첫 조각의 ::before ──
+   [data-cg][data-cg] 로 두 번 쓴 것은 배치 테마의 li::before(글머리) 보다 이기려는 것이다 */
+
+[data-cg][data-cg]::before,
+[data-cg] .cg-lead.cg-lead::before,
+[data-cg]:not([data-cg-lead]) > .craft-cell.craft-cell::before {
+  content: "";
+  position: static;
+  display: inline-block;
+  flex: none;
+  width: var(--cg-size);
+  height: var(--cg-size);
+  margin: 0 var(--cg-gap) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  vertical-align: var(--cg-lift, 0.02em);
+  background: var(--cg-color);
+  -webkit-mask: var(--cg-mask) center / contain no-repeat;
+  mask: var(--cg-mask) center / contain no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  transform: none;
+  opacity: 1;
+}
+
+/* 첫 조각이 모양을 맡으면(certainty.js 가 data-cg-lead 를 단다) 요소 자신은 그리지 않는다.
+   첫 조각은 문서 순서로 처음 보이는 글이다. <b>180억 원</b> 처럼 안쪽 요소에 싸인 글도 몇 겹이든 내려가 찾는다 */
+[data-cg][data-cg][data-cg-lead]::before {
+  content: none;
+  display: none;
+}
+
+/* 표 행이 차례로 들어오는 효과(craft.js data-fx="rows")는 칸 안을 .craft-cell(블록)로 감싸 올린다.
+   그대로면 칸의 ::before 모양은 감싸개 밖에 남아 글 위 한 줄을 따로 차지하고, 행과 함께 오르지도 않는다(11/29 견본 덱 10장 실측).
+   감싸개가 있으면 모양을 감싸개의 글 앞으로 옮긴다. 색과 모양 변수는 칸에서 물려받는다 */
+[data-cg][data-cg]:has(> .craft-cell)::before {
+  content: none;
+  display: none;
+}
+
+/* 그림이 SVG 로 그리는 모름 모양(vis-compare2 claimMark: .v-claim.cg-unknown > path.v-claim-x)도 고리 안 X 로 맞춘다.
+   그 모듈은 맨 X(M-6.3,-6.3L6.3,6.3...)를 그려 '23%' 앞에서 곱셈 기호로 읽혔고, 범례(고리 안 X)와 그림이 달랐다(검증 2차).
+   모양 낱말은 이 파일이 정하므로 같은 path 의 d 를 CSS d 속성으로 고리 + X 로 바꾼다(크로미움·파이어폭스. 내보내기와 시험은
+   크로미움이다. d 를 모르는 브라우저는 맨 X 가 남는다). 크기는 그 모듈의 채운 원(r 9.7)과 이 파일 마스크(r 8.8)의 비 1.1 로
+   이 파일 모양을 옮긴 값: 고리 r 9, X 반 폭 3.75, 선 2.5. 그 모듈이 고리(.v-claim-ring)를 직접 그리면 이 규칙은 빠진다(:has) */
+.vis .v-claim.cg-unknown:not(:has(> .v-claim-ring)) > path.v-claim-x {
+  d: path("M-3.75 -3.75L3.75 3.75M3.75 -3.75L-3.75 3.75M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0");
+  stroke-width: 2.5;
+}
+
+/* li 에 달면 브라우저 글머리(•)와 모양이 둘 다 붙는다. 모양이 글머리 자리를 맡는다 */
+li[data-cg],
+li[data-cg-via] {
+  list-style-type: none;
+}
+
+/* 칸 배치(flex, grid) li 는 모양이 첫 자식으로 넘어가고(data-cg-via) li 자신의 ::before 가 남는다.
+   배치 테마가 그 자리에 글머리나 번호를 그리면(kit.css .a-flow li::before 등) 모양과 겹쳐 표시가 둘이 된다.
+   모양이 그 자리를 맡으므로 테마 글머리를 끈다(두 번 쓴 속성 선택자는 .a-flow li::before 같은 배치 규칙보다 이기려는 것이다) */
+li[data-cg-via][data-cg-via]::before {
+  content: none;
+  display: none;
+}
+
+/* 글자 단위 조각은 자간 모으기(track)·타자(type)가 글자마다 옮기므로 모양이 첫 글자에 붙어 같이 움직인다.
+   타자에서 아직 안 찍힌 글자는 visibility 로 숨으니 모양도 첫 글자가 찍힐 때 나온다 */
+
+/* 화면 읽기용 상태 낱말. 보이지 않지만 읽힌다 */
+.claim-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  /* 숨기는 일은 clip 과 clip-path 가 한다(둘 다 상자 밖과 안을 모두 자른다). overflow: hidden 을 두면 1px 상자에 글이 넘친 것으로
+     잡혀(scrollWidth > clientWidth) test_kit 배치 검사가 표 칸 안 글자 넘침으로 셌다(11/29 견본 덱 10장). 보이는 화소는 같다 */
+  overflow: visible;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 매단 블록에서 상태 낱말이 모양보다 앞에 있으면(쪼갠 글의 첫 조각이나 표 행 감싸개가 모양을 그릴 때) 제 정적 위치가
+   첫 줄 내어 쓰기를 받아 모양 자리(글 왼쪽 끝 - --cg-hang)에 놓인다. 보이지 않는 글이지만 글 왼쪽 끝을 재는 도구
+   (scene_runtime_check R5)는 그 자리를 글 끝으로 읽어 기준선 120px 에 맞는 장을 x=87 로 실패시켰다(검증 2차).
+   글 왼쪽 끝으로 되돌린다. data-cg-pre 는 certainty.js 가 단다(모양을 그리는 요소 밖, 앞에 있는 낱말만) */
+[data-cg-hang] .claim-sr[data-cg-pre] {
+  margin-left: calc(var(--cg-hang, 0px) - 1px);
+}
+
+/* ── 범례: <aside class="claim-key"> 를 certainty.js 가 채운다. 쓴 상태만, 늘 같은 순서로 ── */
+
+.claim-key {
+  display: block;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--claim-key-size, 28px);
+  font-weight: var(--claim-key-weight, 400);
+  line-height: 1.3;
+  color: var(--claim-key-color, var(--fg-2, var(--fg)));
+}
+
+.claim-key[hidden],
+.claim-key.is-empty {
+  display: none;
+}
+
+.claim-key .claim-key-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px var(--claim-key-gap, 44px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim-key .claim-key-i {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* 범례는 모양을 풀어 주는 자리라 글 앞 모양보다 크게 둔다. 범례 글이 28px 이면 모양 21px
+   (0.6em 인 17px 에서는 점선 고리와 X 가 영사 화면 뒤쪽에서 흐려진다, 검증 r3 지적) */
+.claim-key .claim-key-i[data-cg] {
+  --cg-size: 0.75em;
+  --cg-gap: 0.4em;
+  --cg-lift: -0.06em;
+}
+
+/* 슬라이드 모서리에 고정(선택). 왼쪽 끝은 글 기준선(--anchor-x, 기본 120px)에 맞춘다.
+   간격 결정(open_items_decided.legend_gap, 런타임 검사 R7): 범례 상자는 쪽번호·머리줄·HUD 에서 40px 이상, 제목 잉크에서 24px 이상.
+   아래 값은 키트 테마의 머리·꼬리 글(--chrome-font 가장 큰 것 24px/1.2, 상자 29px)과 HUD(22px 줄)로 셈했다.
+   그보다 큰 꼬리 글을 쓰는 테마는 --claim-key-y 로 올린다(R7 이 WARN 으로 알린다) */
+.claim-key[data-pos] {
+  position: absolute;
+  z-index: 4;
+}
+
+.claim-key[data-pos="bl"] { left: var(--claim-key-x, var(--anchor-x, 120px)); bottom: var(--claim-key-y, 54px); }
+.claim-key[data-pos="br"] { right: var(--claim-key-x, var(--anchor-x, 120px)); bottom: var(--claim-key-y, 54px); }
+.claim-key[data-pos="tl"] { left: var(--claim-key-x, var(--anchor-x, 120px)); top: var(--claim-key-y, 54px); }
+.claim-key[data-pos="tr"] { right: var(--claim-key-x, var(--anchor-x, 120px)); top: var(--claim-key-y, 54px); }
+
+/* HUD 가 꺼진 덱에서 쪽번호(.slide-num, 왼쪽 아래 48px, 상자 29px 까지)가 있는 장: 위 끝 y=1003 에서 40px 위로.
+   bottom 118px 이면 범례 상자 아래 끝 y=962, 간격 41px 이다. v1.1 의 104px 은 27px 이었다(통합 b 단계 R7 WARN).
+   쪽번호가 없는 장(data-chrome="none", data-page="none")은 그대로 54px */
+main.deck:not([data-hud="on"]) .slide:has(> .slide-num) .claim-key[data-pos="bl"] { bottom: var(--claim-key-y, 118px); }
+
+/* HUD 를 켠 덱은 오른쪽 아래에 HUD(.scene-hud, 아래 43px, 줄 22px, 위 끝 y=1015)가 있다. 오른쪽 아래 범례는 그 위 40px 로 */
+main.deck[data-hud="on"] .claim-key[data-pos="br"] { bottom: var(--claim-key-y, 106px); }
+
+/* 머리줄(.slide-chrome, 위 52px, 상자 29px 까지, 아래 끝 y=81)이 있는 장의 위쪽 범례는 그 아래 40px 로 */
+.slide:has(> .slide-chrome) .claim-key[data-pos="tl"],
+.slide:has(> .slide-chrome) .claim-key[data-pos="tr"] { top: var(--claim-key-y, 122px); }
+
+/* ── 과장 고지: data-disclose="예시 데이터" 를 단 그림의 모서리에 글 한 줄 ──
+   상자나 색 띠를 두르지 않는다. 그림 위에서도 읽히도록 바탕색 후광(text-shadow)만 준다 */
+
+:where([data-disclose]) {
+  position: relative;
+}
+
+.disclose-wrap {
+  position: relative;
+}
+
+.disclose {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  font-family: var(--disclose-font, var(--font-sans));
+  font-size: var(--disclose-size, 28px);
+  font-weight: var(--disclose-weight, 500);
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--disclose-color, var(--fg-2, var(--fg)));
+  text-shadow: 0 0 0.18em var(--bg), 0 0 0.36em var(--bg), 0 0 0.6em var(--bg);
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.disclose[data-pos="tl"] { left: var(--disclose-inset, 20px); top: var(--disclose-inset, 20px); }
+.disclose[data-pos="tr"] { right: var(--disclose-inset, 20px); top: var(--disclose-inset, 20px); }
+.disclose[data-pos="bl"] { left: var(--disclose-inset, 20px); bottom: var(--disclose-inset, 20px); }
+.disclose[data-pos="br"] { right: var(--disclose-inset, 20px); bottom: var(--disclose-inset, 20px); }
+/* 그림 바깥: 위쪽 왼쪽 모서리에 붙어 그림을 가리지 않는다 */
+.disclose[data-pos="above"] { left: 0; bottom: calc(100% + var(--disclose-gap, 14px)); }
+.disclose[data-pos="below"] { left: 0; top: calc(100% + var(--disclose-gap, 14px)); }
+
+/* ── 인쇄: 장면 층이 어느 단계에 있든 모양·범례·고지는 보인다 ── */
+
+@media print {
+  [data-cg]::before,
+  [data-cg] .cg-lead::before,
+  .claim-key,
+  .disclose {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}

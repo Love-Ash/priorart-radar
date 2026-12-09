@@ -1,0 +1,80 @@
+/*
+  "설탕 담합" 테마(경영경제학 Problem Set #4 발표, 2026-12 발표용).
+  내용은 팀 PPTX(Three_Refiners_Eight_Price_Deals) 그대로이고, 화면만 새로 지었다.
+  - 이야기 장(표지, 사건, 실제 행동, 결론)은 어두운 무대, 모형 장(산업, 게임, 반복, 차별화)은 차가운 종이색.
+    교실 프로젝터에서 표와 숫자가 흐려지지 않게 계산이 나오는 장을 밝게 둔다.
+  - 강조색은 하나, 담합과 가격전쟁의 빨강. 더 나은 결과(둘 다 가격 유지)는 색이 아니라 굵기와 흰 괘선으로 표시한다.
+  - 글꼴: 제목과 큰 숫자는 Noto Serif KR 의 라틴 글자(법정 기록 같은 세리프, 이 덱 글자로 만든 부분집합 NotoSerifKR-sugar), 본문과 라벨은 나눔스퀘어 네오,
+    표의 숫자는 JetBrains Mono(숫자와 영문만, 한글을 넣지 않는다).
+  - 움직임: 모든 요소의 기본값은 최종 상태이고, 장이 열리지 않았을 때만 처음 상태로 둔다(인쇄와 내보내기에서 숨지 않게).
+*/
+
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-ExtraBold.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "NanumSquare Neo"; src: url("fonts/NanumSquareNeo-Heavy.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif KR Sugar"; src: url("fonts/NotoSerifKR-sugar-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif KR Sugar"; src: url("fonts/NotoSerifKR-sugar-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+/* 나눔스퀘어 네오와 JetBrains Mono 에 없는 수식 기호(δ ≈ ÷)만 세리프 부분집합에서 받는다 */
+@font-face { font-family: "Sugar Symbols"; src: url("fonts/NotoSerifKR-sugar-600.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+00E4, U+00F7, U+03B4, U+2248; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+:root {
+  --bg: #0e1116;
+  --fg: #f1f3f6;            /* 17.0:1 */
+  --fg-2: #c7cdd6;          /* 11.4:1 */
+  --muted: #98a2b2;         /* 7.1:1 */
+  --line: rgba(241, 243, 246, .34);
+  --line-strong: rgba(241, 243, 246, .72);
+  --accent: #ff5552;        /* 6.1:1 on #0e1116 */
+  --accent-ink: #0e1116;
+  --hatch: rgba(255, 85, 82, .55);
+  --letterbox: #07090c;
+
+  --font-sans: "Sugar Symbols", "NanumSquare Neo", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-serif: "Noto Serif KR Sugar", "NanumSquare Neo", serif;
+  --font-display: var(--font-serif);
+  --font-mono: "Sugar Symbols", "JetBrains Mono", "NanumSquare Neo", monospace;
+
+  --fs-display: 150px;
+  --fs-title: 76px;
+  --fs-h2: 44px;
+  --fs-lead: 34px;
+  --fs-body: 30px;
+  --fs-small: 26px;
+  --fs-label: 23px;
+  --fs-src: 22px;
+
+  --pad-x: 120px;
+  --pad-y: 110px;
+  --chrome-font: 700 22px/1.2 var(--font-sans);
+
+  /* 장면 층 제목(.say)과 큰 숫자(.say-num) 굵기(2026-11-30 TYPE2). 토큰이 없으면 engine/scene.css 대체값으로 떨어져
+     100px 제목이 세리프 SemiBold(600) 면으로 그려졌다(400 면이 없어 가장 가까운 600).
+     장면 층 제목·숫자 글꼴(--font-display)은 Noto Serif KR Sugar(KS X 1001 한글 2350자와 라틴 부분집합)이고 싣는 면은 600·700 뿐이다
+     (document.fonts 실측). 800 이나 900 을 주면 700 Bold 로 떨어진다(CDP 글꼴 실측). 그래서 가장 굵은 실제 면인 700 */
+  --fw-say: 700;
+  --say-weight: var(--fw-say);
+  --say-num-weight: 700;
+
+  --t-slide: 800ms;
+  --t-reveal: 900ms;
+  --t-step: 800ms;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --reveal-unit: 110ms;
+}
+
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #f3f5f8;
+  --fg: #10151f;            /* 17.3:1 */
+  --fg-2: #2f3747;          /* 11.2:1 */
+  --muted: #566070;         /* 6.0:1 */
+  --line: rgba(16, 21, 31, .50);
+  --line-strong: rgba(16, 21, 31, .78);
+  --accent: #c41d22;        /* 5.6:1 on #f3f5f8 */
+  --accent-ink: #f3f5f8;
+  --hatch: rgba(196, 29, 34, .40);
+}
+
+html body { font-family: var(--font-sans); }

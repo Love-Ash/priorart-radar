@@ -1,0 +1,106 @@
+/*
+  알함브라 발표 테마 "오닉스": 오닉스 알함브라의 검은 돌과 옐로 골드 테두리에서 색을 뽑았다.
+  이 덱은 전부 검은 장이다. 골드는 결론 값, 결론 라벨, 지금 진행하는 단계의 번호와 이름에만 쓴다.
+  질문 번호, 소제목, 확인 항목 라벨은 골드를 쓰지 않는다.
+  글꼴: 나눔스퀘어 네오 한 가족으로 위계를 굵기로 만든다(400 본문, 700 라벨·소제목, 800 제목, 900 큰 제목). 코드만 JetBrains Mono.
+  가변 글꼴판(NanumSquareNeo-Variable)은 Chrome 의 글꼴 검사기(OTS)가 거부해 조용히 맑은 고딕으로 떨어진다(2026-10-13 실측).
+  그래서 굵기별 정적 글꼴 넷을 쓴다. 300 같은 중간 굵기를 요청하면 가장 가까운 굵기로 그려진다.
+  밝은 톤 블록(data-tone="light")은 키트 호환으로 남겨 두었고 이 덱은 쓰지 않는다.
+*/
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NanumSquare Neo";
+  src: url("fonts/NanumSquareNeo-Heavy.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0b0b0c;          /* 오닉스 */
+  --fg: #f2f0eb;          /* 17.3:1 */
+  --fg-2: #cfcbc2;        /* 12.2:1 */
+  --muted: #9a958b;       /* 6.6:1 */
+  --line: rgba(242, 240, 235, .40);
+  --accent: #d4af63;      /* 옐로 골드, 9.5:1 */
+  --accent-ink: #0b0b0c;
+  --context: #6f6a62;     /* 차트의 비교 계열(그림 요소, 3.6:1) */
+  --letterbox: #050505;
+
+  --font-sans: "NanumSquare Neo", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "JetBrains Mono", "NanumSquare Neo", "Malgun Gothic", ui-monospace, monospace;
+
+  --fs-display: 128px;
+  --fs-h1: 84px;
+  --fs-h2: 56px;
+  --fs-lead: 38px;
+  --fs-body: 32px;
+  --fs-small: 26px;
+  --fs-label: 23px;
+  --fs-hero-divider: 420px;
+  --fs-hero-value: 300px;
+  --fs-hero-word: 300px;
+
+  --pad-x: 132px;
+  --pad-y: 120px;
+  --chrome-font: 700 23px/1.2 var(--font-sans);
+
+  /* 장면 층 제목(.say)과 큰 숫자(.say-num) 굵기(2026-11-30 TYPE2). 토큰이 없으면 engine/scene.css 대체값으로 떨어져
+     100px 제목이 Regular 면으로 그려졌다(2차 블라인드 "제목이 얇다"의 원인, themes/stage.css 와 같은 까닭).
+     이 테마가 싣는 면은 나눔스퀘어 네오 400·700·800·900(document.fonts 실측). 800 은 ExtraBold 면 그대로 그려진다
+     (CDP 글꼴 실측, 합성 굵기 없음). 머리말의 "800 제목"과 같은 값이다.
+     alhambra-scenes-1129 는 예전 모양(400)을 덱 스타일에서 고정해 두었다 */
+  --fw-say: 800;
+  --say-weight: var(--fw-say);
+  --say-num-weight: 800;
+}
+
+html[lang="ko"] body {
+  word-break: keep-all;
+}
+
+/* 밝은 톤(이 덱은 쓰지 않음). 크림이 아니라 무채 흰색 */
+.slide[data-tone="light"],
+.stage[data-tone="light"] > .stage-progress {
+  --bg: #ffffff;
+  --fg: #111113;          /* 18.9:1 */
+  --fg-2: #34343a;        /* 12.4:1 */
+  --muted: #5e5e66;       /* 6.4:1 */
+  --line: rgba(17, 17, 19, .50);
+  --accent: #8a6416;      /* 어두운 골드, 5.4:1 */
+  --accent-ink: #ffffff;
+  --context: #8f8c86;     /* 비교 계열 그림 요소 3.4:1 */
+}

@@ -1,0 +1,255 @@
+/*
+  미감 부품 (aes.css, 2026-12-06). 2026-12-05 미감 1순위 사냥(references/aesthetic_hunt_20261205/catalog.json)에서
+  반증과 프레임 확인을 통과한 기법을 옮겼다. 움직임 코드는 없다. cine.js 의 data-c 가 CSS 변수 하나둘을
+  비트 진행도의 순수 함수로 움직이고, 이 파일은 그 변수를 모양으로 바꾼다. 되감기, 건너뛰기, 내보내기가 같은 그림이다.
+  변수의 기본값은 모두 끝 상태라 스크립트가 없어도(내보내기, 움직임 줄이기) 원래 배치가 나온다.
+  선택자는 .slide 아래로 둔다(덱 안 style 의 .s-cover h1 같은 규칙보다 앞서게).
+  싣는 법: kit.css, stage.css, scene.css 다음에 <link rel="stylesheet" href="../engine/aes.css">, 장에 data-scene="cine".
+  시험 덱: priorart-aes-1206(특허 덱 사본, 1~3), aes-lab-1206(설탕 덱 사본, 4~7).
+  반증 기록: A:/ClaudeScratch/aes_test/_journal_v/(wf_33ade349-a51), A:/ClaudeScratch/aes_test/_journal_lab/.
+  부품: 1) 슬릿 2) 윤곽 먼저(실험) 3) 자간 모으기 4) 가장자리 녹이기 7) 두 톤 제목 8) 거대 단어 하단 표지 9) 비대칭 두 판.
+  5) 빛의 길과 6) 초점 띠는 걷고 주석만 남겼다. 10) 굵기 사다리와 11) 두 열 캡션 행은 시험에서 떨어져 주석만 남겼다(파일 끝).
+
+  1) 슬릿 공개 .aes-slit(세브란스 S2 타이틀 1~6초)
+     어두운 면 사이 세로 틈으로 사진이 보이고, 그 틈이 말하는 동안 천천히 넓어진다. 가려진 쪽은 장 바탕색이라 새 요소가 없다.
+     변수: --sl(왼쪽 모서리, 0~1), --sr(오른쪽 모서리, 기본 1 = 열림), --sfl·--sfr(모서리 부드러움, 기본 .003).
+     특허 덱 시험(2026-12-06, 반증 두 판) 결과:
+       양쪽을 1.2% 로 부드럽게 둔 띠(style="--sfl: .012; --sfr: .012", sl=.585>.40 sr=.70>1, 8초 ioSine)가 렌즈 셋 중 둘에서 elevates.
+       세브란스처럼 한쪽만 단단한 모서리(.3%)로 바꾼 판은 밝은 하이키 사진 위에서 '잘린 사진 상자'로 읽혀 셋 중 하나만 elevates.
+       세브란스의 단단한 모서리가 먹히는 것은 어두운 장면 속 어두운 벽이라서다. 사진이 밝으면 모서리를 부드럽게 둔다.
+     조건: 6초 이상으로 연다(1초 안이면 흔한 와이프). 끝값은 사진의 실제 끝 밖에 둔다(sl 은 사진 왼쪽 끝 이하,
+     sr 은 오른쪽 끝 이상). 안 그러면 끝 화면에서 사진이 잘린 채 남는다.
+
+  2) 윤곽 먼저 .aes-rim(WWDC23 비전 프로 공개 4896~4904초). 아직 맞는 소재로 검증하지 못했다(실험).
+     한 점에서 윤곽선이 자라 물체를 그리고, 잠시 머문 뒤 재질(그림)이 한 번에 켜진다.
+     rim-line 에는 tools/rim_png.py 가 알파에서 뽑은 바깥 윤곽 PNG 를 넣는다. CSS 테두리로 긋지 않는다(12/2 반려).
+     선 도면(특허 도면, 다이어그램)에는 쓰지 않는다. 2026-12-06 특허 덱 시험에서 두 판 모두 실패했다.
+       알파 덩어리 윤곽: 켜지는 도면의 어떤 선과도 만나지 않아 네온 낙서가 다른 그림으로 바뀌는 꼴(반증 둘이 cheapens).
+       흐린 도면을 먼저 그리는 판: 1초 넘게 멈춘 흐린 도면이 덜 불러온 그림처럼 읽힘(반증 셋 모두 neutral, drop).
+     쓸 자리: 바깥 형상이 곧 정체성인 누끼 사진이나 렌더(제품, 기기). 그때 다시 시험한다.
+     구조: <div class="aes-rim" style="--rim-at: 49% 7%" data-c="…"><img class="rim-base" …><img class="rim-line" … alt="" aria-hidden="true"></div>
+     변수: --rg(윤곽이 자란 정도 0~1, 원본 약 3.9초 등속), --mt(재질 0~1, 원본은 0.5~0.75초에 차오른다), --rim-at(시작점, rim_png --box 출력).
+     조건: 한 장에 한 물체만. 윤곽이 자라는 동안 같은 칸의 라벨은 켜지 않고 재질과 함께 켠다(빈 칸 위에 글만 뜬다).
+
+  3) 자간 모으며 앉기 .aes-track(밀라노 코르티나 올림픽 NBC 타이틀 4.5~7.9초)
+     조금 벌어진 글자가 길게 감속하며 조여 앉고, 흐린 색에서 제 색으로 밝아진다. 크기와 선명도는 바꾸지 않는다.
+     특허 덱 시험(2026-12-06): 굵은 150px 표지 제목에서는 반증 셋 모두 neutral(싸 보이는 요소는 없으나 이득이 작다).
+     원본 NBC 처럼 가는 대문자 작은 글줄(챕터 라벨, 크레딧)에서 이득이 크다고 본다(가설, 미검증).
+     블러로 시작하지 않는다(굵은 큰 제목의 번진 블러는 PPT 효과로 읽힌다는 반증 판정). 안착 뒤에는 멈춘다
+     (원칙 A07, scene_runtime_check R10: 글이 다 들어온 뒤에는 다음 클릭까지 움직이지 않는다. 처음 넣었던 크리프는 걷었다).
+     변수: --tk(0~1). --trk-ls(벌어진 정도, 기본 .12em), --trk-base(요소의 원래 letter-spacing 과 반드시 같게. 기본 -0.03em),
+     --trk-from(처음 색, 기본 글자색 45% + 바탕색), --trk-to(끝 색, 기본 var(--fg)).
+     조건: 라틴 문자 제목 몇 곳에만(한글은 자간을 벌리지 않는다는 규칙. :lang(ko) 가드가 자간을
+     원래 값으로 고정한다. 한국어 덱의 라틴 제목은 요소에 lang="en"). <br> 로 줄을 직접 나눈 짧은 제목에만 단다
+     (nowrap 이라 긴 제목은 한 줄로 늘어나 잘린다). 등장이 2초 안팎이라 scene_check S14(글 등장 0.8초 상한) WARN 이 나니
+     덱 하나에 표지와 장 머리 한두 곳까지만 쓰고 그 WARN 을 보고에 적는다.
+     작은 글줄에 쓰면 처음 색(글자색 45%)이 4.5:1 에 못 미치니 --trk-from 을 60% 이상으로 올린다.
+     슬릿과 자간은 마스크·자간을 매 프레임 다시 그리는 비합성 속성이다(느린 기기에서 프레임 시간을 한 번 잰다).
+*/
+
+/* ── 1) 슬릿 공개 ───────────────────────────────────────────────── */
+/* 감싸개(data-bleed 처럼 크기 없이 사진을 담는 상자)에 달면 상자 크기가 0 이라 마스크가 사진까지 지운다.
+   그래서 감싸개는 장 전체를 덮게 펴고, 모서리 좌표는 장 폭 기준(0~1)으로 읽는다. 사진 img 에 직접 달면 사진 폭 기준이다 */
+.slide div.aes-slit[data-bleed],
+.slide div.aes-slit[data-slit="stage"] {
+  position: absolute;
+  inset: 0;
+}
+.slide .aes-slit {
+  --sl: 0;
+  --sr: 1;
+  --sfl: .003;
+  --sfr: .003;
+  -webkit-mask-image: linear-gradient(90deg,
+    transparent calc((var(--sl) - var(--sfl)) * 100%), #000 calc(var(--sl) * 100%),
+    #000 calc(var(--sr) * 100%), transparent calc((var(--sr) + var(--sfr)) * 100%));
+  mask-image: linear-gradient(90deg,
+    transparent calc((var(--sl) - var(--sfl)) * 100%), #000 calc(var(--sl) * 100%),
+    #000 calc(var(--sr) * 100%), transparent calc((var(--sr) + var(--sfr)) * 100%));
+}
+/* 인쇄는 지금 장의 이웃을 시작 상태로 남길 수 있다(scene.js isStill 이 인쇄를 모른다). 인쇄에서는 마스크를 걷는다 */
+@media print {
+  .slide .aes-slit { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* ── 2) 윤곽 먼저(실험) ─────────────────────────────────────────── */
+.slide .aes-rim {
+  --rg: 1;
+  --mt: 1;
+  --rim-at: 50% 0%;
+  position: relative;
+  display: block;
+  /* 덱의 li span·li div 규칙(여백, 글자 크기)이 감싸개로 새지 않게 한다(12/6 라벨 6px 어긋남) */
+  margin: 0;
+  padding: 0;
+}
+.slide .aes-rim .rim-base {
+  opacity: var(--mt);
+}
+.slide .aes-rim .rim-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+  object-fit: contain;
+  /* 시작점에서 퍼지는 원이 선을 드러낸다. 반지름은 칸 대각선의 1.15 배까지(맨 끝 굽이까지 닿게) */
+  -webkit-mask-image: radial-gradient(circle at var(--rim-at), /* deslop-ignore: 분위기용 그라디언트가 아니라 선을 드러내는 진행 마스크(보이는 색 없음) */
+    #000 calc(var(--rg) * 115%), transparent calc(var(--rg) * 115% + 4%));
+  mask-image: radial-gradient(circle at var(--rim-at), /* deslop-ignore: 위와 같은 진행 마스크 */
+    #000 calc(var(--rg) * 115%), transparent calc(var(--rg) * 115% + 4%));
+  opacity: calc(1 - var(--mt));
+}
+@media print {
+  .slide .aes-rim .rim-line { display: none; }
+  .slide .aes-rim .rim-base { opacity: 1; }
+}
+
+/* ── 3) 자간 모으며 앉기 ────────────────────────────────────────── */
+.slide .aes-track {
+  --tk: 1;
+  --trk-ls: .12em;
+  --trk-base: -0.03em;
+  --trk-to: var(--fg, #fff);
+  --trk-from: color-mix(in oklab, var(--trk-to) 45%, var(--bg, #000));
+  letter-spacing: calc(var(--trk-base) + (1 - var(--tk)) * var(--trk-ls));
+  color: color-mix(in oklab, var(--trk-to) calc(var(--tk) * 100%), var(--trk-from));
+  /* 자간이 바뀌어도 줄이 늘어나 바뀌지 않게 한다 */
+  white-space: nowrap;
+}
+/* 한글 문서의 제목은 자간을 벌리지 않는다(규칙 가드). 변수가 아니라 자간 자체를 고정해 인라인 --trk-ls 로도 못 우회한다.
+   색 상승만 남는다. 한국어 덱의 라틴 제목은 요소에 lang="en" 을 달면 벌림이 돌아온다 */
+.slide .aes-track:lang(ko) {
+  letter-spacing: var(--trk-base);
+}
+/* 인쇄는 시작값이 남을 수 있어 끝 상태로 고정한다(슬릿·윤곽의 인쇄 가드와 맞춘다) */
+@media print {
+  .slide .aes-track { letter-spacing: var(--trk-base); color: var(--trk-to); }
+}
+
+/* ── 4) 가장자리 녹이기 .aes-fade(Vercel Ship 2026 키노트 앞 9분, 흑백 사진 구간) ─────────────────
+   사진의 네모난 경계가 보이면 사진이 카드처럼 얹힌다. 경계마다 따로 정한 폭만큼 바탕색으로 녹여, 어둠에서 떠오른 물체처럼 둔다.
+   원본에서 폭은 사진마다 다르다(좌우 7~14%, 상하 약 12%). 그래서 변(邊)마다 따로 준다. 사진 요소(img)에 직접 단다.
+   변수: --fl·--fr·--ft·--fb(왼·오른·위·아래 녹는 폭, 요소 크기 대비 %, 기본 0 = 녹이지 않음). 화면 밖으로 넘친 변은 0 으로 둔다.
+   조건: 중심 대비는 살린다(폭이 크면 안개 낀 사진이 된다). 녹는 쪽이 바탕보다 밝을 때 효과가 보인다. 움직임 없음(끝 화면 그대로).
+   검증: 2026-12-06 설탕 덱 사본(aes-lab-1206) 전구 장. Opus·Sonnet 미감 판정 모두 elevates(카드처럼 오려진 경계가 사라짐).
+   폭이 크면 사진의 따뜻한 색과 질감까지 묻힌다(34% 에서 27% 로 줄였다). 경계는 네 점을 잇는 세 구간 직선이라(폭의 40%·75% 에서 꺾임) 두 점 그라디언트보다 꺾임이 작다. */
+.slide .aes-fade {
+  --fl: 0%;
+  --fr: 0%;
+  --ft: 0%;
+  --fb: 0%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, rgba(0,0,0,.35) calc(var(--fl) * .4), rgba(0,0,0,.8) calc(var(--fl) * .75), #000 var(--fl)),
+    linear-gradient(to left, transparent, rgba(0,0,0,.35) calc(var(--fr) * .4), rgba(0,0,0,.8) calc(var(--fr) * .75), #000 var(--fr)),
+    linear-gradient(to bottom, transparent, rgba(0,0,0,.35) calc(var(--ft) * .4), rgba(0,0,0,.8) calc(var(--ft) * .75), #000 var(--ft)),
+    linear-gradient(to top, transparent, rgba(0,0,0,.35) calc(var(--fb) * .4), rgba(0,0,0,.8) calc(var(--fb) * .75), #000 var(--fb)); /* deslop-ignore: 보이는 색이 아니라 가장자리 알파 마스크 */
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, rgba(0,0,0,.35) calc(var(--fl) * .4), rgba(0,0,0,.8) calc(var(--fl) * .75), #000 var(--fl)),
+    linear-gradient(to left, transparent, rgba(0,0,0,.35) calc(var(--fr) * .4), rgba(0,0,0,.8) calc(var(--fr) * .75), #000 var(--fr)),
+    linear-gradient(to bottom, transparent, rgba(0,0,0,.35) calc(var(--ft) * .4), rgba(0,0,0,.8) calc(var(--ft) * .75), #000 var(--ft)),
+    linear-gradient(to top, transparent, rgba(0,0,0,.35) calc(var(--fb) * .4), rgba(0,0,0,.8) calc(var(--fb) * .75), #000 var(--fb)); /* deslop-ignore: 위와 같은 알파 마스크 */
+  mask-composite: intersect;
+}
+
+/* ── 5) 사진에 붙은 빛의 길(걷음) ─────────────────────────────────────
+   2026-12-06 설탕 덱 항구 장에서 사진 속 컨베이어를 따라 금빛 선을 긋는 .aes-route 를 시험했다. 위치 결함을 고친 뒤 Opus 재판정 cheapens:
+   사진에서 계류 밧줄이 카메라 쪽, 컨베이어가 그 뒤인데 선이 밧줄 위로 지나가 깊이 순서를 어긴다. 굵기·밝기가 일정한 획이라
+   빛이 아니라 사진 위에 그은 벡터 선(사용자 반려 '그은 장식 선', '네온 선')으로 읽힌다. 레퍼런스(Johnny Harris)의 금빛 길은
+   지도 위 무역로라 선 자체가 정보였다. 그래서 부품을 뺐다. 다시 시도한다면 조건은 셋이다. 앞에 있는 물체가 선을 가린다(마스크),
+   선이 아니라 한 번 훑고 사라지는 반짝임으로 둔다(끝 화면에 남기지 않는다), 선이 곧 정보인 장(경로·흐름 지도)에서만 쓴다. */
+
+/* ── 6) 초점 띠(걷음) ────────────────────────────────────────────────
+   2026-12-06 설탕 덱 각설탕 장에서 같은 사진의 흐린 사본을 위아래에 겹치는 .aes-defocus 를 시험했다. Opus·Sonnet 미감 판정 모두 cheapens:
+   레퍼런스(Johnny Harris)의 초점 띠는 비스듬히 누운 실물을 실제 얕은 심도로 찍은 것이라 깊이가 생기는데, 정면 사진에 흐린 사본을 겹치면
+   깊이 없이 '번진 사진'(사용자 반려 이력)이 되고 사진의 질감(각설탕 결정)을 지운다. 그래서 부품을 엔진에서 뺐다.
+   초점 띠가 필요하면 실제로 얕은 심도로 찍힌 사진을 고른다. 움직이는 사진의 가장자리 흐림은 lift.js 의 .gblur 를 쓴다. */
+
+/* ── 7) 두 톤 제목 .aes-dim(Koto Copilot 사례 페이지, 2026-12-06 사냥에서 Opus·Sonnet 판정 모두 elevates) ─────────
+   같은 크기·같은 굵기의 제목 안에서 풀이 부분만 회색으로 낮춘다. 상자·선·크기 차이 없이 밝기 한 단계로 위계가 선다.
+   그래서 금색을 숫자나 한 단어에 아낄 수 있다. 끝 화면에 그대로 남는다(움직임 없음).
+   구조: <h2 class="say"><span class="aes-dim">Two ways out of the dilemma</span><br>One is a crime, one is a strategy</h2>
+   규칙: 앞(설정·질문)이 회색, 뒤(반전·답)가 흰색. 12/6 Opus 재판정에서 사건 장·결론 장은 elevates, 핵심 내용을 회색으로 누른 산업 장은 neutral 이라 뺐다.
+   변수: --aes-dim(회색, 기본 덱의 --muted, 없으면 #989898). 덱 전체에서 회색은 이 한 값만 쓴다(부제·본문·비활성 공통). 예외는 사진 위 제목의 밝힌 회색 하나(아래 조건).
+   조건: 회색 쪽의 크기·굵기·행간을 줄이지 않는다(줄이면 부제 장식이 된다). 핵심어가 흰색, 풀이가 회색이다. 금색은 제목에 넣지 않는다.
+   바탕 대비 4.5:1 이상(설탕 덱 #a8a299 대 #070706 은 약 8:1). 사진 위 제목은 글자 뒤 사진 픽셀과 잰다(밝은 나무·크레인 위에서는
+   style="--aes-dim: #c9c3b8" 처럼 한 단계 밝힌다). 회색은 '풀이'다. 반전·결론·주장 같은 이 장의 요점을 회색으로 누르지 않는다
+   (12/6 판정: 사건 장 'even after an inspection', 결론 장 답 문장을 회색으로 눌러 요점이 약해졌다). 색이 바뀌는 지점은 <br> 로 줄 경계에 맞춘다. */
+.slide .aes-dim {
+  color: var(--aes-dim, var(--muted, #989898));
+}
+
+/* ── 8) 거대 단어 하단 표지 .aes-word(Klim Söhne 견본 개막, 2026-12-06 사냥 2차) ──────────────────────
+   위 4분의 3 을 비우고 단어 하나를 왼쪽 아래 기준선에 크게 앉힌다. 상자·선·그림자 없이 비움의 비율과 단어 크기만으로 막이 바뀐다.
+   검증: 2026-12-06 설탕 덱 사본(aes-lab2-1206) 맺음 장 Thank you. Opus·Sonnet 판정 모두 elevates(흔한 맺음 장이 영화 엔딩처럼 무게를 얻음).
+   변수: --word-size(기본 260px), --word-bottom(줄 상자 아래 끝과 화면 바닥 사이, 기본 96px). 왼쪽은 덱 기준선 --anchor-x(없으면 120px).
+   기본 96px 의 까닭: 한글 글꼴의 글자 상자는 line-height 1 의 줄 상자보다 약 25px 아래로 나온다. 64px 에서는 글자 상자 아래 끝이 1056px 이라
+   screen V2(쪽 번호 위 8px 침범)에 걸렸다(12/6 aes-kit-1206 렌즈 장).
+   조건: 단어 하나, 한글이면 2~4자(잉크 높이가 화면의 20~25%, 폭은 화면의 절반 안팎). 로마자 단어가 길면 폭을 65% 안쪽으로 두고 높이를 조금 낮춘다
+   (Thank you 9자는 240px 에서 폭 약 63%. 12/6 시험의 270px 은 폭 71%라 두 판정 모두 넓다고 했다). 내림 획(y, g, p)이 바닥 장식(알갱이 띠)이나
+   투사 가장자리에 닿지 않게 --word-bottom 을 기본값 아래로 내리지 않는다. 한국어 덱의 라틴 단어에는 lang="en" 을 단다(-.025em 자간이 돌아온다). 같은 화면에 부제·쪽 번호·장식을 더하지 않는다(Q&A 안내도 앞 장이나 말로).
+   aes.css 는 색을 칠하지 않는다. 덱이 강조색(견본은 금색, 설탕 덱 시험은 은빛 결정 질감)을 이 단어에 주면 그 강조는 이 단어 하나에만 쓴다.
+   자리는 사진 장 사이의 장 표지나 맺음 장, 한 덱에 3~4번까지. 등장은 짧은 오름이나 덱의 기존 등장(설탕 덱의 알갱이 모임)을 쓰고
+   번진 블러로 시작하지 않는다. */
+.slide .aes-word {
+  position: absolute;
+  left: var(--anchor-x, 120px);
+  top: auto;
+  bottom: var(--word-bottom, 96px);
+  margin: 0;
+  font-size: var(--word-size, 260px);
+  line-height: 1;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+/* 한글 제목은 자간을 벌리지 않는다(규칙 가드). 테마가 정한 한글 제목 자간(.say 와 같은 변수)을 따른다 */
+.slide .aes-word:lang(ko) {
+  letter-spacing: var(--say-tracking-ko, 0);
+}
+
+/* ── 9) 비대칭 두 판 .aes-pnl(Order 의 Dieter Rams 사례, 2026-12-06 사냥 2차) ─────────────────────────
+   한 장면에 폭이 크게 다른 사진 판 둘을 위 시작선에 맞춰 둔다. 큰 판이 주인공이고 작은 판은 맥락으로 읽힌다. 여백 값 둘로 고급 잡지 같은 면을 만든다.
+   검증: 2026-12-06 설탕 덱 사본 회의실 장(작은 판 불 꺼진 방=합법, 큰 판 불 켜진 방=불법). Opus·Sonnet 판정 모두 elevates
+   (전면 사진 위 글자 겹침이 사라지고 이야기가 빛의 차이로 읽힘). 같은 판정에서 고친 것: 판 아래 가는 선(반려된 장식 선)을 걷고, 두 판의
+   크롭을 같은 배율·같은 중심으로 맞춰 같은 방의 두 상태로 읽히게 했다.
+   쓰는 법: <div class="aes-pnl" data-bleed="이유" style="left:120px;top:400px;width:440px;height:328px;--pnl-pos:55% 60%"><img src alt></div>.
+   runtime R5(왼쪽 기준선)는 .say 와 .anchor-left 요소만 잰다. 둘째 판 아래 설명에 anchor-left 를 달았으면 기준선에서 떨어지니 data-baseline="free" 를 단다
+   (판 두 개의 열이 곧 이 장의 기준선이다). 두 클래스가 없는 목록(.list 등)은 R5 대상이 아니다.
+   사진은 판을 덮는다(object-fit cover, 위치 --pnl-pos). 사진 크기와 자리를 직접 주려면 img 에 class="aes-pnl-free" 와 width·left·top.
+   조건: 판 폭은 덱 전체에서 네 가지 이하, 판 사이 틈은 두 값만. 두 판 폭이 비슷하면 시선이 갈라지니 큰 판을 2배 이상으로. 판에 테두리·그림자·둥근 모서리·
+   판 아래 가는 선을 두지 않는다(캡션과 판은 여백으로 가른다). 판 아래 캡션 두 쪽은 같은 줄 짜임(라벨, 제목, 설명)과 같은 글자 크기로 기준선을 맞춘다.
+   작은 판이 바탕만큼 어두우면 빈 상자로 읽히니 밝기를 한 단계 올린다(--pnl-dim). 장면마다 큰 판을 반대편으로 옮기면 넘길 때 리듬이 생긴다. */
+.slide .aes-pnl {
+  position: absolute;
+  overflow: hidden;
+  margin: 0;
+  background: var(--bg, #000);
+}
+.slide .aes-pnl > img:not(.aes-pnl-free) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pnl-pos, 50% 50%);
+  filter: brightness(var(--pnl-dim, 1));
+}
+.slide .aes-pnl > img.aes-pnl-free {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  filter: brightness(var(--pnl-dim, 1));
+}
+
+/* ── 10) 굵기 사다리(시험에서 보류) ───────────────────────────────────────────────────────────────
+   2026-12-06 Klim Söhne 견본의 굵기 단계를 시험 덱(aes-kit-1206)에서 세 줄 같은 크기, 굵기 400 -> 600 -> 700 으로 옮겼다. Opus·Sonnet 모두 neutral:
+   600 과 700 이 눈으로 구분되지 않아 사다리가 아니라 '가는 줄 하나와 굵은 줄 둘'이 됐다. 키트 글꼴 Wanted Sans 는 400~700 네 단계뿐이라 원천 조건
+   (정적 굵기 단계를 두 칸 이상 벌린다)을 지킬 수 없다. 다시 시도한다면 굵기가 200~900 인 글꼴(예: 에스코어 드림 아홉 단계)에서, 같은 글자 수의 세 줄로. */
+
+/* ── 11) 두 열 캡션 행(시험에서 기각) ─────────────────────────────────────────────────────────────
+   2026-12-06 Koto Copilot 사례를 시험 덱에서 사진 위 74% + 아래 한 행(왼쪽 라벨, 오른쪽 한 문장)으로 옮겼다. Opus·Sonnet 모두 cheapens: 사진 아래가
+   직선으로 끊기고 장 바탕의 남색이 사진의 검정보다 밝아 방송 하단 자막 바처럼 읽혔고, 제목이 라벨로 작아져 장의 주인공이 사라졌다.
+   원천은 흰 바탕에 좌우 여백을 둔 인셋 사진이라 사진과 행의 바탕이 같았다. 다시 시도한다면 사진을 인셋으로 두고 행의 바탕을 장 바탕과 같게,
+   사진 아래 경계는 4) 가장자리 녹이기로 바탕에 녹이고, 사진이 주인공인 장에서만. */

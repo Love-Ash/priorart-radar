@@ -1,0 +1,749 @@
+/*
+  장면 층 스타일 (scene layer v1, 2026-11-29). scene.js 와 짝이다.
+  - 실행기가 요소(또는 쪼갠 조각)에 --k(이징 뒤 0~1), --kr(이징 전), --q(퇴장 진행)를 매 프레임 쓴다. 여기서는 그 값으로 모양만 정한다.
+  - 움직임은 transform·opacity·filter 로만 한다(배치를 다시 계산하지 않는다). 다 들어온 요소(.is-full)는 변형을 풀어 글자가 또렷하다.
+  - 색·글꼴은 테마 토큰만 쓴다. 선택 표시(.sel)는 기본이 강조색 테두리이고, 파랑(#2b5cff)과 손잡이는 편집기 모양(data-sel="editor")에만 쓴다.
+  - 내보내기·정지 화면은 실행기가 끝 상태 값을 한 번 쓴다. 인쇄는 값과 상관없이 모두 보인다.
+*/
+
+[data-fx] {
+  --k: 0;
+  --kr: 0;
+  --q: 0;
+}
+
+/* ── 글 문장(레퍼런스 예산: 큰 문장 76~112px 두 줄까지, 설명 26~36px, 비 약 3:1) ──
+   크기 토큰은 두 겹이다. --say-size 는 요소마다 덱이 맞춘 값(인라인으로 주는 곳이 많다)이고,
+   --say-scale, --say-cap-scale, --say-num-scale 은 디자인 방향 테마가 :root 에서 주는 배율이다(기본 1).
+   인라인 --say-size 는 :root 값을 이기므로 방향이 크기를 바꾸려면 배율을 거쳐야 한다(2026-11-29, 방향 테마가 장면 층에 안 닿던 원인).
+   --say-max-size 는 배율을 곱한 뒤의 상한이다(기본 제한 없음. 예산 112px 을 지키려는 방향이 건다) */
+
+.say {
+  margin: 0;
+  max-width: var(--say-max, 1560px);
+  font-family: var(--font-display);
+  font-size: min(calc(var(--say-size, 96px) * var(--say-scale, 1)), var(--say-max-size, 9999px));
+  /* 대체값 800(2026-11-30 TYPE2, 예전 400). 토큰을 안 준 테마는 80~110px 제목이 Regular 면으로 그려져 "제목이 얇다"가 됐다.
+     키트 테마는 모두 --say-weight 를 주고(test_tokens 가 본다) 이 값은 키트 밖 테마의 안전망이다.
+     800 면이 없는 글꼴은 브라우저가 가장 가까운 굵은 면(대개 700)으로 그린다 */
+  font-weight: var(--say-weight, 800);
+  line-height: var(--say-leading, 1.16);
+  letter-spacing: var(--say-tracking, -0.02em);
+  text-wrap: balance;
+}
+
+/* 레퍼런스의 -0.02em 은 라틴 글꼴 값이다. 한글은 자간을 좁히면 음절이 엉겨 붙어 0 을 지킨다(덱 규칙) */
+.say:lang(ko) {
+  letter-spacing: var(--say-tracking-ko, 0);
+}
+
+.say-cap {
+  margin: 0;
+  max-width: var(--say-cap-max, 1280px);
+  font-family: var(--font-sans);
+  font-size: calc(var(--say-cap-size, 32px) * var(--say-cap-scale, 1));
+  font-weight: var(--say-cap-weight, 400);
+  line-height: 1.42;
+  color: var(--say-cap-color, var(--fg-2, var(--fg)));
+  text-wrap: pretty;
+}
+
+.say + .say-cap {
+  margin-top: var(--say-gap, 40px);
+}
+
+.say-num {
+  margin: 0;
+  font-family: var(--font-display);
+  /* --say-num-max-size 는 배율을 곱한 뒤의 상한이다(.say 의 --say-max-size 와 같은 꼴, 기본 제한 없음). 숫자 둘이나 날짜처럼
+     한 줄이 긴 큰 숫자는 덱이 상한을 건다. 없으면 숫자 배율이 큰 방향(extreme-ratio 2.15, weight-contrast 1.56)에서 줄이 갈려
+     화면 아래로 넘쳤다(2026-12-01 SNIPPETS, number-revised 6.8 4.9조 원, launch-card 오늘 12월 3일) */
+  /* 12/3 M8(원리 C01·D04·A08): 기본 220px(대문자 높이 약 15%H) → 410px. Wanted Sans 숫자 높이는 글자 크기의 0.72~0.73(12/3 캔버스 실측
+     H 0.719, 숫자 0.734)이라 410px 이면 약 296~301px = 27~28%H, 단독 숫자 표본 12개 중앙 27.5%H 와 맞는다. 숫자 둘을 나란히 두는 장은
+     .say-num-pair(또는 data-num="pair") 310px(약 21%H, stripe 2-up 21.3%H). 숫자 폭이 화면 85% 를 넘으면 --say-num-max-size 로 줄인다.
+     차트 결론 숫자(막대와 함께 서는 '3곳')는 C01 반례 조건이라 덱이 작게 준다.
+     배율을 곱한 뒤 상한은 --say-num-max-size 가 없으면 470px(숫자 높이 약 32%H, C01 표본 상한 32%H). 방향 테마 배율(1.55~2.15)은
+     220px 기준으로 정한 값이라 410px 에 곱하면 43%H 를 넘어 설명 줄이 화면 밖으로 밀렸다(12/3 test_tokens 일곱 방향 실측) */
+  font-size: min(calc(var(--say-num-size, 410px) * var(--say-num-scale, 1)), var(--say-num-max-size, var(--say-num-cap-max, 470px)));
+  font-weight: var(--say-num-weight, var(--say-weight, 800)); /* 대체값은 .say 와 같다(2026-11-30 TYPE2, 예전 400) */
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 숫자 둘 나란히(M8, 원리 C01 2-up 21%H). 요소에 준 --say-num-size 가 있으면 그것이 이긴다 */
+.say-num:is(.say-num-pair, [data-num="pair"]),
+.say-num-pair .say-num {
+  font-size: min(calc(var(--say-num-size, var(--say-num-pair, 310px)) * var(--say-num-scale, 1)), var(--say-num-max-size, var(--say-num-cap-max, 470px)));
+}
+
+/* 왼쪽 기준선(x=120). 슬라이드에 달면 안쪽 왼쪽 여백이 기준선이 되고, 요소에 달면 그 요소를 기준선에 붙인다 */
+.slide.anchor-left {
+  padding-left: var(--anchor-x, 120px);
+}
+
+.slide .anchor-left {
+  position: absolute;
+  left: var(--anchor-x, 120px);
+}
+
+/* ── 세로 쌓기: 슬라이드 data-layout="stack" (2026-12-01 SNIPPETS) ──
+   왜 있나: 레시피 35개의 끝 화면이 아래 3분의 1 을 비웠다(scene_runtime_check R8, INT b-gates). 원인은 스니펫마다 내용을
+   top:110~380px 의 절대 자리에 못박고 1920x1080 을 위쪽 절반만 쓴 것이다. 장마다 top 을 손으로 고치면 방향 테마가 글을 키울 때
+   다시 깨진다(배율 큰 방향에서 큰 숫자가 그 아래 설명 줄을 덮었다, INT c-inherit int_extra_defects 의 견본 덱과 같은 일).
+   그래서 자리를 흐름이 정한다. 요소는 위에서 아래로 쌓이고, 묶음이 무대의 남는 높이 가운데에 선다. 위 요소가 커지면 아래가 내려간다.
+   쓰는 법
+     <section class="slide" data-layout="stack">          첫 자식이 h1~h3 제목이면 제목은 제목 줄(--stack-top)에 남고
+                                                             나머지 묶음이 제목 아래 남은 높이의 가운데에 선다(제목 높이가 장마다 같다, R2)
+     <section class="slide" data-layout="stack center">   제목까지 한 묶음으로 가운데에 선다(제목 없는 숫자·문장 장, 표지)
+     자식의 .anchor-left 는 절대 자리를 풀고 흐름을 따른다(top 은 쓰지 않는다). x 는 그대로 왼쪽 기준선(left: --anchor-x)이고,
+     모듈이 준 left(.terminal 의 틀 내어 쓰기, data-baseline="free" 의 인라인 left)도 그대로 먹는다. 흐름에 놓는 자식은 모두
+     .anchor-left 를 단다(감싸개 div 도). 감싸개 안의 요소에는 .anchor-left 를 달지 않는다(.cols-2·.cols-3·.cards 안은 cols.css 가 푼다).
+     흐름 밖: .sel, .claim-key, aside.notes, 인라인 position:absolute 를 준 요소(쪽번호처럼 자리가 정해진 것).
+   토큰(슬라이드나 :root 에 건다. 괄호 안이 기본값)
+     --stack-top (110px)   제목 줄. 키트의 제목 있는 장 top:110px 과 같다(제목 높이가 장면 장과 내용 장에서 같다)
+     --stack-bottom (120px) 아래 여백. 쪽번호(아래 48px)와 HUD 위로 묶음이 내려오지 않는다
+     --stack-gap (48px)    묶음 사이. 제목과 본문 사이는 이 값의 두 배 이상이다(가운데 맞춤 여백이 그 사이에 든다)
+     --stack-bottom-key    아래 범례(.claim-key data-pos=bl·br)가 있는 장의 아래 여백. HUD 를 켠 덱 160px, HUD 없이 쪽번호가 있는 덱 230px
+                           (certainty.css 가 범례를 아래 54px·118px 에 두는 것과 짝이다. 범례와 본문 사이 약 70px)
+   .stack-swap(.anchor-left 와 함께)은 자식을 한 칸에 겹친다. 나가는 문장과 들어오는 문장이 같은 자리에 서는 장(data-out 짝)에 쓴다.
+   왜 relative 인가: 흐름으로 내린 요소도 제 안의 절대 위치 자식(지표판 칸의 상태 글, 코드 줄 막대)의 기준 상자여야 한다.
+   static 으로 풀면 그 자식이 슬라이드 모서리로 튀었다(시험판에서 kpi-board 의 '추정' 글이 오른쪽 위 모서리로 감). */
+.slide[data-layout~="stack"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* row-gap 은 흐름 안 요소 사이에만 생긴다. 절대 위치 요소(.sel 등)에 margin 을 주던 시험판은 강조 테두리를 48px 밀었다 */
+  row-gap: var(--stack-gap, 48px);
+  padding: var(--stack-top, 110px) 0 var(--stack-bottom, 120px);
+}
+
+/* 위아래 같은 몫의 빈 칸. 제목은 order -1 로 위 칸보다 앞에 서서 제목 줄에 남는다 */
+.slide[data-layout~="stack"]::before,
+.slide[data-layout~="stack"]::after {
+  content: "";
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* 첫 내용 요소가 제목(h1~h3)일 때만 제목 줄에 남긴다. 엔진이 앞에 넣는 층(장면 캔버스)·선택 표시·범례·노트는 앞 요소로 세지 않는다 */
+.slide[data-layout~="stack"]:not([data-layout~="center"]) > :is(h1, h2, h3):not(:not(canvas, .scene-layer, .sel, .claim-key, aside, script, style, template) ~ *) {
+  order: -1;
+}
+
+.slide[data-layout~="stack"] > * {
+  flex: none;
+  margin-block: 0;
+}
+
+/* 오른쪽 여백(--anchor-x)은 흐름 요소가 오른쪽 기준선을 넘지 않게 한다(절대 위치 때 담는 상자와 같은 폭) */
+.slide[data-layout~="stack"] > .anchor-left {
+  position: relative;
+  top: auto;
+  margin-right: var(--anchor-x, 120px);
+}
+
+/* 폭을 안 준 단 묶음은 두 기준선 사이를 채운다(cols.css 의 left·right 절대 자리와 같은 폭) */
+.slide[data-layout~="stack"] > .anchor-left:is(.cols-2, .cols-3, .cards) {
+  align-self: stretch;
+  margin-right: calc(2 * var(--anchor-x, 120px));
+}
+
+.slide[data-layout~="stack"]:has(> .claim-key:is([data-pos="bl"], [data-pos="br"])) {
+  padding-bottom: var(--stack-bottom-key, 160px);
+}
+
+main.deck:not([data-hud="on"]) > .slide[data-layout~="stack"]:has(> .slide-num):has(> .claim-key:is([data-pos="bl"], [data-pos="br"])) {
+  padding-bottom: var(--stack-bottom-key, 230px);
+}
+
+.slide[data-layout~="stack"] > .stack-swap {
+  display: grid;
+}
+
+.slide[data-layout~="stack"] > .stack-swap > * {
+  grid-area: 1 / 1;
+}
+
+/* ── 쪼갠 글자: 조각(.fx-p)이 잘림 상자, 안쪽(.fx-i)이 움직인다 ── */
+
+.fx-split .fx-p,
+.fx-split .fx-i {
+  display: inline-block;
+}
+
+/* 어절은 그 안에서 줄이 갈리지 않는다(한국어 keep-all 과 같은 결과) */
+.fx-split .fx-w {
+  white-space: nowrap;
+}
+
+.fx-split .fx-g {
+  position: relative;
+}
+
+/* 인라인 블록은 바깥 글줄의 밑줄·강조선을 물려받지 않는다. <mark> 같은 강조가 쪼갠 뒤에도 남게 직접 잇는다 */
+.fx-split .fx-p,
+.fx-split .fx-i,
+.fx-split .fx-w {
+  text-decoration: inherit;
+}
+
+/* rise(data-by="word" 로 고를 때만, 장 제목·결론 공식): 조각마다 15px 오르며 불투명도가 먼저 찬다(원리 E1). 잘림 상자를 지나 올라오던
+   예전 판은 반토막 글자가 프레임마다 보였다(12/3 실재생 검토, E8 글줄에 마스크 금지). 여백을 넓히고 같은 만큼 빼서 줄 높이는 그대로다. 12/3: 변형은 들어오기 진행(--kt)만 따르고 퇴장은 옅어지기만 한다(M7) */
+.fx-split[data-fx~="rise"] .fx-p {
+  padding: 0.22em 0.08em 0.14em;
+  margin: -0.22em -0.08em -0.14em;
+}
+
+.fx-split[data-fx~="rise"] .fx-i {
+  transform: translate3d(0, calc((1 - var(--kt, var(--k))) * var(--rise-dist, 15px)), 0);
+  opacity: calc(clamp(0, var(--ki, var(--kr)) / 0.55, 1) * var(--ko, 1));
+}
+
+/* blur·focus(쪼갤 때): 12/3 M5(원리 E4·E10) 흐림은 처음 22% 안에 풀리고(그동안 불투명도 0.22 아래) 글자 크기는 바뀌지 않는다 */
+.fx-split:is([data-fx~="blur"], [data-fx~="focus"]) .fx-i {
+  opacity: calc(var(--ki, var(--k)) * var(--ko, 1));
+  filter: blur(calc(max(0, 1 - var(--ki, var(--k)) / 0.22) * var(--blur-dist, 8px)));
+}
+
+/* drop: 위에서 떨어져 자리 잡는다. 12/3 M6(원리 E12): 기본 넘침 0(out5), 넘침은 data-ease="outBack(…)" 로 고를 때만 */
+.fx-split[data-fx~="drop"] .fx-i {
+  opacity: calc(clamp(0, var(--ki, var(--kr)) * 3, 1) * var(--ko, 1));
+  transform: translate3d(0, calc((var(--kt, var(--k)) - 1) * 0.9em), 0) rotate(calc((1 - var(--kt, var(--k))) * -10deg));
+  transform-origin: 50% 100%;
+}
+
+/* track: 벌어진 글자가 가운데로 모인다. 자간(letter-spacing)을 바꾸면 매 프레임 줄 배치를 다시 하니 글자 위치를 옮긴다 */
+.fx-split[data-fx~="track"] .fx-i {
+  opacity: var(--k);
+  transform: translate3d(calc(var(--gi, 0) * (1 - var(--kt, var(--k))) * 0.32em), 0, 0);
+}
+
+/* type: 글자가 하나씩 찍히고 커서가 따라간다. 숨은 글자도 자리를 차지해 줄이 흔들리지 않는다 */
+.fx-split[data-fx~="type"] .fx-g {
+  visibility: hidden;
+}
+
+.fx-split[data-fx~="type"] .fx-g.on {
+  visibility: visible;
+}
+
+.fx-split[data-fx~="type"].is-typing .fx-g.fx-cur::after {
+  content: "";
+  position: absolute;
+  right: -0.06em;
+  top: 0.12em;
+  bottom: 0.1em;
+  width: 0.07em;
+  background: currentColor;
+  animation: fx-caret 1s steps(1, end) infinite;
+}
+
+@keyframes fx-caret {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* 다 들어온 조각은 변형을 풀어 글자가 또렷하다(번짐 0px·scale(1) 도 그리기 층을 남긴다) */
+.fx-split.is-full[data-fx] .fx-i {
+  transform: none;
+  filter: none;
+  opacity: 1;
+}
+
+/* ── 쪼개지 않는 효과(요소 하나) ── */
+
+/* rise: 12/3 M4(원리 E1·E5·E12·E13) 제자리 페이드 + 높이 1.4%(1080 기준 15px) 상승. 불투명도는 이징 전 진행의 55% 지점에서 다 차고
+   (불투명도가 먼저), 상승은 out4 로 끝까지 간다. 예전 40px(3.7%H)·같은 곡선은 6편 레퍼런스 기본 등장(1.4%H, 300ms)보다 컸다.
+   퇴장(--ko)은 옅어지기만 하고 내려가지 않는다(M7) */
+[data-fx~="rise"]:not(.fx-split) {
+  opacity: calc(clamp(0, var(--ki, var(--kr)) / 0.55, 1) * var(--ko, 1));
+  transform: translate3d(0, calc((1 - var(--kt, var(--k))) * var(--rise-dist, 15px)), 0);
+}
+
+/* focus(별칭 blur): 12/3 M5(원리 E4·E10·D01·D12) 흐림 8px 이 처음 22%(0.45초 중 약 0.10초) 안에 풀리고, 그동안 불투명도는 0.22 아래다.
+   글자 크기는 바뀌지 않는다(예전 6% 확대는 E10 이 막는다). 보이는 상태에서 오래 뿌연 것(예전 구간 전체 12px)은 싼 판으로 읽혔다(E4).
+   위로 조금 오르게 하려면 --focus-rise(0~15px) */
+[data-fx~="blur"]:not(.fx-split),
+[data-fx~="focus"]:not(.fx-split),
+[data-fx~="num"] {
+  opacity: calc(var(--ki, var(--kr)) * var(--ko, 1));
+  filter: blur(calc(max(0, 1 - var(--ki, var(--kr)) / 0.22) * var(--blur-dist, 8px)));
+  transform: translate3d(0, calc((1 - var(--kt, var(--k))) * var(--focus-rise, 0px)), 0);
+}
+
+/* focus-slow: 보이는 초점 맞추기(데이터 위 주석, Google·Rosling 문법). 흐림 5px 이 길이 전체(기본 0.20초)에 걸쳐 풀린다 */
+[data-fx~="focus-slow"] {
+  opacity: calc(clamp(0, var(--ki, var(--kr)) / 0.3, 1) * var(--ko, 1));
+  filter: blur(calc((1 - var(--kt, var(--k))) * var(--blur-dist, 5px)));
+}
+
+[data-fx~="fade"] {
+  opacity: var(--k);
+}
+
+[data-fx~="scale"] {
+  opacity: calc(clamp(0, var(--ki, var(--kr)) * 3, 1) * var(--ko, 1));
+  transform: scale(calc(0.9 + var(--kt, var(--k)) * 0.1));
+}
+
+[data-fx~="drop"]:not(.fx-split) {
+  opacity: calc(clamp(0, var(--ki, var(--kr)) * 3, 1) * var(--ko, 1));
+  transform: translate3d(0, calc((var(--kt, var(--k)) - 1) * var(--drop-dist, 60px)), 0);
+}
+
+/* 느린 주석 퇴장(data-out-fx="linger", 12/3 M7, Rosling 문법): 퇴장 1.1초 중 처음 0.2초에 흐림 8px 이 차고 그 뒤 옅어진다(scene.js lingerOut) */
+[data-out-fx~="linger"]:not(.is-full) {
+  filter: blur(calc(clamp(0, var(--q, 0) / 0.18, 1) * 8px));
+}
+
+[data-fx~="track"]:not(.fx-split),
+[data-fx~="type"]:not(.fx-split) {
+  opacity: var(--k);
+}
+
+/* 막대가 자란다(높이·폭을 바꾸지 않고 배율로) */
+[data-fx~="grow-x"] {
+  transform: scaleX(var(--k));
+  transform-origin: 0 50%;
+}
+
+[data-fx~="grow-y"] {
+  transform: scaleY(var(--k));
+  transform-origin: 50% 100%;
+}
+
+/* draw: 선 길이를 1 로 두고(실행기가 pathLength="1" 을 단다) 그 비율만큼 그린다 */
+[data-fx~="draw"] :is(path, line, polyline, polygon, circle, ellipse, rect),
+:is(path, line, polyline, polygon, circle, ellipse, rect)[data-fx~="draw"] {
+  stroke-dasharray: 1 1.001;
+  stroke-dashoffset: calc(1 - var(--k));
+}
+
+[data-fx~="draw"]:not(.is-on) {
+  opacity: 0;
+}
+
+/* count: 자기 비트 전에는 시작값(0km, 0도)을 실제 값처럼 내보이지 않는다(실행기가 fx-count-wait 를 단다, 2026-12-01 F1).
+   visibility 로 숨겨 읽기용 글(innerText)에도 시작값이 남지 않는다. 시작값을 일부러 보이려면 요소에 data-count-show */
+[data-fx~="count"].fx-count-wait {
+  visibility: hidden;
+}
+
+/* move: 디자인 좌표(슬라이드 왼쪽 위 0,0)로 옮긴다. transform 과 따로 노는 translate 속성이라 다른 효과와 겹쳐도 된다 */
+[data-fx~="move"] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: var(--mx, 0px) var(--my, 0px);
+}
+
+/* light: 불이 켜지듯 어둡고 바랜 상태에서 제 밝기·채도로 */
+[data-fx~="light"] {
+  filter: brightness(calc(0.22 + var(--k) * 0.78)) saturate(var(--k));
+}
+
+[data-fx~="light"].is-full {
+  filter: none;
+}
+
+[data-fx].is-full:is([data-fx~="fade"], [data-fx~="scale"], [data-fx~="rise"], [data-fx~="blur"], [data-fx~="focus"], [data-fx~="focus-slow"], [data-fx~="drop"], [data-fx~="num"], [data-fx~="zoom-num"], [data-fx~="num-label"], [data-fx~="co-text"]):not(.fx-split) {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* ── 프리셋(12/3 P1~P4). 값의 근거는 scene.js 의 ZOOM·COUNT_BASE·FX_LEN 주석과 원리 id ── */
+
+/* zoom-num(P1, 원리 E3·D01·T10, Apple 5구간): 숫자를 최종 글자 크기로 그리고 배율만 4.2→1 로 줄인다. 원점은 숫자 가운데.
+   실행기가 --zs(배율), --zo(불투명도, 퇴장 곱함), --zb(흐림)를 쓴다. 앞 0.233초는 빈 박자라 보이지 않는다. 덱당 1~2회(남발하면 싸진다) */
+[data-fx~="zoom-num"] {
+  opacity: var(--zo, 0);
+  transform: scale(var(--zs, 1));
+  transform-origin: 50% 50%;
+  filter: blur(var(--zb, 0px));
+  will-change: transform, opacity;
+}
+
+/* count-base(P1, 원리 D02): 기준값이 먼저 서 있다가 바뀌는 자리만 바뀐다(고정폭 숫자) */
+[data-fx~="count-base"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* num-label(P1, 원리 D04·A08): 숫자 라벨은 움직이지 않고 옅게만 켜진다(0.4초, 이동 0). 시작은 숫자 +0.2초(scene.js 가 맞춘다) */
+[data-fx~="num-label"] {
+  opacity: calc(var(--ki, var(--kr)) * var(--ko, 1));
+}
+
+/* co-text(P2, 원리 E9·D11): 지시선 끝의 글. mark.js callout 이 단다. 0.2초에 켜지며 선이 뻗은 쪽으로 1.25%W(24px) 미끄러진다.
+   방향 --co-dx·--co-dy 는 mark.js 가 선 방향으로 쓴다(단위 벡터, 기본 오른쪽) */
+[data-fx~="co-text"] {
+  opacity: calc(var(--ki, var(--kr)) * var(--ko, 1));
+  transform: translate3d(calc((1 - var(--kt, var(--k))) * var(--co-dx, 1) * var(--co-slide, -24px)),
+    calc((1 - var(--kt, var(--k))) * var(--co-dy, 0) * var(--co-slide, -24px)), 0);
+}
+
+/* mask-up·mask-right(P3, 원리 E8·D07): 잘린 가장자리에서 드러난다. 불투명도는 처음부터 1(퇴장만 곱한다), 늘이지 않으니 둥근 모서리와
+   붙은 표식이 같이 늘지 않는다. data-by="child" 면 자식마다(실행기가 0.07초 간격으로 --kt 를 쓴다). 글줄과 숫자에는 쓰지 않는다 */
+[data-fx~="mask-up"]:not([data-by="child"]),
+[data-fx~="mask-up"][data-by="child"] > * {
+  clip-path: inset(calc((1 - var(--kt, var(--k))) * 100%) 0 0 0);
+  opacity: var(--ko, 1);
+}
+
+[data-fx~="mask-right"]:not([data-by="child"]),
+[data-fx~="mask-right"][data-by="child"] > * {
+  clip-path: inset(0 calc((1 - var(--kt, var(--k))) * 100%) 0 0);
+  opacity: var(--ko, 1);
+}
+
+[data-fx~="mask-up"].is-full:not([data-by="child"]),
+[data-fx~="mask-right"].is-full:not([data-by="child"]),
+:is([data-fx~="mask-up"], [data-fx~="mask-right"])[data-by="child"].is-full > * {
+  clip-path: none;
+}
+
+/* spot(P4, 원리 A03·D10): 묶음의 고르지 않은 항목은 --spot-dim(.25, 허용 .20~.36)으로 내려간다. 이동·흐림 0, 실행기가 --spot 을 쓴다.
+   .8(--vis-dim-*)은 '읽어야 하는 옛 값' 용이고, 흐린 동료는 읽히지 않아도 되는 글이라 .25 다(.4~.6 은 애매한 판, A03 싼 판).
+   값은 --spot-dim 토큰(vis.css :root, 없으면 실행기 기본 .25)으로 바꾼다 */
+[data-fx~="spot"] > :not([data-fx]),
+[data-fx~="spot"] [data-spot-item] {
+  opacity: var(--spot, 1);
+}
+
+/* floor(P4, 원리 A05·D03·C14): 숫자 자리 뒤 방사형 밝기 ×0.5(검정 0.5). 진한 속(반지름 45%)이 가운데 약 37.5%W×40%H(io_tpu1M 영역)를
+   덮고 그 바깥 반지름 720×432px 에서 0 이 된다(화면 가장자리는 그대로). 자리는 data-floor-at 이나
+   --floor-x·--floor-y(기본 화면 가운데). 사진 다음, 글 앞에 둔다(같은 쌓임에서 문서 순서로 그 사이에 깔린다). 흐림은 쓰지 않는다 */
+[data-fx~="floor"] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse var(--floor-rx, 720px) var(--floor-ry, 432px) at var(--floor-x, 50%) var(--floor-y, 50%),
+    rgba(0, 0, 0, var(--floor-a, 0.5)) 0%, rgba(0, 0, 0, var(--floor-a, 0.5)) 45%, rgba(0, 0, 0, 0) 100%);
+  opacity: var(--k);
+}
+
+/* ── 빈 자리 맞춤(data-fit="free", r3) ──
+   실행기가 글 덩어리를 피한 가장 큰 빈 사각형을 비트마다 구해 --fit-x, --fit-y(옮길 거리), --fit-s(배율)를 쓴다.
+   transform 과 따로 노는 translate·scale 속성이라 rise·fade·scale 같은 효과의 transform 과 겹쳐도 된다(move 와는 같이 못 쓴다).
+   너무 작게 줄여야 들어가면 줄이지 않고 글 밑에 깔리며 fit-under 가 붙는다. 그때 0.42 로 흐려 위의 글이 읽힌다(레퍼런스 값) */
+[data-fit="free"].fit-on {
+  translate: var(--fit-x, 0px) var(--fit-y, 0px);
+  scale: var(--fit-s, 1);
+}
+
+[data-fit="free"].fit-under:not([data-fx~="blur"]):not([data-fx~="light"]) {
+  filter: opacity(var(--fit-under-alpha, 0.42));
+}
+
+/* ── 선택 표시(.sel): 기본은 강조 표시, 편집기 모양은 고를 때만 ──
+   기본은 "이것"을 짚는 강조 표시다. 손잡이 없이 테마 강조색(--accent)의 둥근 테두리와 옅은 속칠, 바깥에 바탕색 링 한 겹을 두른다.
+   편집기 모양(파란 네모와 손잡이 8개)은 그 장의 비유가 슬라이드 편집일 때만 쓴다: .sel 에 data-sel="editor", 또는 main·슬라이드에
+   data-sel-style="editor"(그 안의 .sel 하나는 data-sel="mark" 로 기본 표시로 되돌린다). 2026-11-29 블라인드 심사에서 6명 중 3명이
+   예산·온보딩·배터리 덱의 손잡이 상자를 "편집기 흔적"으로 읽었다. 움직임(사각형 키, 0.35초 io3)은 두 모양이 같다.
+   --sel-color 는 여기서 못 박지 않고 쓰는 자리마다 대체값을 둔다(기본 표시는 --accent, 편집기 모양은 --sel-editor-color 다음 #2b5cff).
+   예전에는 .sel 이 제 값을 선언해 :root 의 값(방향 테마, 덱)이 닿지 않았다(2026-11-29). .sel.gold 처럼 요소에 건 값은 그대로 이긴다 */
+.sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  contain: layout style;
+}
+
+/* 기본 강조 표시. 사각형은 대상 상자에 18px 여백이라 모서리 반경도 18px 이다(--sel-radius).
+   속칠(--sel-tint, 기본 8%)은 글자 대비를 거의 건드리지 않는 옅은 값이고, 뜻은 3px 테두리가 진다(테마 강조색은 바탕과 3:1 이상).
+   사진 위에서도 테두리가 떠 보이게 편집기 모양의 후광처럼 안팎에 링을 한 겹씩 두르되, 색은 검정이 아니라 그 장의 바탕색이다
+   (맨 바탕에서는 안 보이고, 사진 위에서는 강조색 선이 바탕색 띠 사이에 앉는다. 덱이 --sel-halo 로 바꾼다) */
+.sel::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--sel-width, 3px) / -2);
+  border: var(--sel-width, 3px) solid var(--sel-color, var(--accent, #2b5cff));
+  border-radius: var(--sel-radius, 18px);
+  background: color-mix(in srgb, var(--sel-color, var(--accent, #2b5cff)) var(--sel-tint, 8%), transparent);
+  box-shadow: 0 0 0 2px var(--sel-halo, color-mix(in srgb, var(--bg, #121315) 85%, transparent)),
+    inset 0 0 0 1.5px var(--sel-halo, color-mix(in srgb, var(--bg, #121315) 85%, transparent));
+}
+
+.sel-h {
+  display: none;
+}
+
+/* 편집기 모양(레퍼런스 "The Last Boring Slide"처럼 장의 비유가 슬라이드 편집일 때). 2026-11-29 이전 기본과 같은 모양이다 */
+.sel[data-sel="editor"]::before,
+[data-sel-style="editor"] .sel:not([data-sel="mark"])::before {
+  inset: -1.2px;
+  border: 2.4px solid var(--sel-color, var(--sel-editor-color, #2b5cff));
+  border-radius: 0;
+  background: none;
+  /* 사진 위에서도 보이게 어두운 링을 안팎으로 한 겹씩 두른다(색과 9:1 이상, 덱이 --sel-halo 로 바꾼다) */
+  box-shadow: 0 0 0 1.5px var(--sel-halo, rgba(11, 11, 12, .85)), inset 0 0 0 1.5px var(--sel-halo, rgba(11, 11, 12, .85));
+}
+
+.sel[data-sel="editor"] > .sel-h,
+[data-sel-style="editor"] .sel:not([data-sel="mark"]) > .sel-h {
+  display: block;
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  box-sizing: border-box;
+  border: 2.4px solid var(--sel-color, var(--sel-editor-color, #2b5cff));
+  border-radius: 50%; /* deslop-ignore: 슬라이드 편집기 비유의 손잡이 점(data-sel="editor"), 원이 뜻이다 */
+  box-shadow: 0 0 0 1.5px var(--sel-halo, rgba(11, 11, 12, .85));
+  background: #fff;
+}
+
+.sel-h[data-h="nw"] { left: 0; top: 0; }
+.sel-h[data-h="n"] { left: 50%; top: 0; }
+.sel-h[data-h="ne"] { left: 100%; top: 0; }
+.sel-h[data-h="e"] { left: 100%; top: 50%; }
+.sel-h[data-h="se"] { left: 100%; top: 100%; }
+.sel-h[data-h="s"] { left: 50%; top: 100%; }
+.sel-h[data-h="sw"] { left: 0; top: 100%; }
+.sel-h[data-h="w"] { left: 0; top: 50%; }
+
+/* ── JS 장면 층(캔버스, SVG). 기본은 슬라이드 글 아래 ── */
+
+.slide.has-layer {
+  isolation: isolate;
+}
+
+.scene-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.scene-layer.is-top {
+  z-index: 4;
+}
+
+/* ── HUD(오른쪽 아래 쪽번호). 바뀔 때 글자마다 잘림 상자로 올라온다(글자당 60ms, 0.33초, out4) ── */
+
+.scene-hud {
+  position: absolute;
+  right: 60px;
+  bottom: 43px;
+  z-index: 40;
+  font: var(--hud-font, 500 22px/22px var(--font-mono));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: var(--hud-alpha, 0.75);
+  color: var(--hud-color, var(--fg));
+  pointer-events: none;
+  transition: color 0.4s cubic-bezier(.4, 0, .2, 1), opacity 0.3s linear;
+}
+
+.scene-hud.is-hidden {
+  opacity: 0;
+}
+
+.scene-hud .hud-g {
+  display: inline-block;
+  padding: 0.2em 0 0.12em;
+  margin: -0.2em 0 -0.12em;
+  clip-path: inset(0);
+}
+
+.scene-hud .hud-g > span {
+  display: inline-block;
+  animation: scene-hud-rise 0.33s cubic-bezier(.25, 1, .5, 1) both;
+}
+
+.scene-hud.no-anim .hud-g > span {
+  animation: none;
+}
+
+@keyframes scene-hud-rise {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: none; }
+}
+
+/* HUD 를 켠 덱은 엔진의 '번호 / 전체' 꼬리를 쓰지 않는다 */
+main.deck[data-hud="on"] .slide > .slide-num {
+  display: none;
+}
+
+/* ── 알림 한 줄(A 자동 재생, M 소리). 1.3초 보이고 0.4초에 사라진다 ── */
+
+.scene-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  z-index: 45;
+  padding: 14px 26px;
+  border-radius: 999px;
+  font: 500 24px/1.3 var(--font-sans);
+  color: var(--fg);
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 88%, var(--fg));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 18%, transparent);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.4s linear, transform 0.4s cubic-bezier(.25, 1, .5, 1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.scene-toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-duration: 0.18s;
+}
+
+/* ── 카메라(2026-12-02 최종 검토 F2) ──
+   그림을 담은 장은 비트가 멈춘 뒤에도 그림만 아주 느리게 밀리고(배율 1 → 1.026 → 1) 타원을 그리며 흐른다(x 14px, y ±5px).
+   한 바퀴 30초(--cam-period), 배율이 바뀌는 빠르기는 초당 0.27% 아래, 옮김은 초당 1.0~1.5px 로 멈추는 순간이 없다(선형 마디 8개).
+   레퍼런스(The Last Boring Slide)의 손에 든 카메라 흔들림(x ±0.9, y ±0.35, roll ±0.006)과 7초 물러나기의 빠르기 수준이다.
+   어떤 요소가 카메라에 타는지는 scene.js 가 정한다(글이 겹치지 않는 svg.field 의 g.scene-cam, data-camera 를 단 HTML 조각,
+   그리지 않는 구역 .scene-cam-zone). 요소마다 --cam-dx/dy(변형 기준점 - 카메라 중심)와 --cam-u(디자인 1px 의 사용자 단위)를 받아
+   모두 같은 중심으로 움직인다. transform 과 따로 노는 translate·scale 속성이라 효과(번짐, 자라기)의 transform 과 겹쳐도 된다.
+   움직이는 것은 html.scene-cam-live(내보내기·정지 화면이 아닌 문서) 안 cam-run 장(지금 장)뿐이다. 끝 상태(내보내기, 인쇄,
+   즉시 그림)는 변형 없는 쉬는 자리다. --cam-amp 로 크기를 줄이거나(0.5) 키운다(최대 1.5 권장). */
+
+g.scene-cam {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.scene-cam-zone {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.scene-cam-live .slide.cam-run .scene-cam,
+html.scene-cam-live .slide.cam-run .scene-cam-zone {
+  animation: scene-cam var(--cam-period, 30s) linear infinite;
+}
+
+@keyframes scene-cam {
+  0% {
+    scale: 1;
+    translate: 0px 0px;
+  }
+  12.5% {
+    scale: calc(1 + 0.00381 * var(--cam-amp, 1));
+    translate: calc(var(--cam-amp, 1) * (-2.05px * var(--cam-u, 1) + 0.00381 * var(--cam-dx, 0px))) calc(var(--cam-amp, 1) * (3.536px * var(--cam-u, 1) + 0.00381 * var(--cam-dy, 0px)));
+  }
+  25% {
+    scale: calc(1 + 0.013 * var(--cam-amp, 1));
+    translate: calc(var(--cam-amp, 1) * (-7px * var(--cam-u, 1) + 0.013 * var(--cam-dx, 0px))) calc(var(--cam-amp, 1) * (5px * var(--cam-u, 1) + 0.013 * var(--cam-dy, 0px)));
+  }
+  37.5% {
+    scale: calc(1 + 0.02219 * var(--cam-amp, 1));
+    translate: calc(var(--cam-amp, 1) * (-11.95px * var(--cam-u, 1) + 0.02219 * var(--cam-dx, 0px))) calc(var(--cam-amp, 1) * (3.536px * var(--cam-u, 1) + 0.02219 * var(--cam-dy, 0px)));
+  }
+  50% {
+    scale: calc(1 + 0.026 * var(--cam-amp, 1));
+    translate: calc(var(--cam-amp, 1) * (-14px * var(--cam-u, 1) + 0.026 * var(--cam-dx, 0px))) calc(var(--cam-amp, 1) * (0px * var(--cam-u, 1) + 0.026 * var(--cam-dy, 0px)));
+  }
+  62.5% {
+    scale: calc(1 + 0.02219 * var(--cam-amp, 1));
+    translate: calc(var(--cam-amp, 1) * (-11.95px * var(--cam-u, 1) + 0.02219 * var(--cam-dx, 0px))) calc(var(--cam-amp, 1) * (-3.536px * var(--cam-u, 1) + 0.02219 * var(--cam-dy, 0px)));
+  }
+  75% {
+    scale: calc(1 + 0.013 * var(--cam-amp, 1));
+    translate: calc(var(--cam-amp, 1) * (-7px * var(--cam-u, 1) + 0.013 * var(--cam-dx, 0px))) calc(var(--cam-amp, 1) * (-5px * var(--cam-u, 1) + 0.013 * var(--cam-dy, 0px)));
+  }
+  87.5% {
+    scale: calc(1 + 0.00381 * var(--cam-amp, 1));
+    translate: calc(var(--cam-amp, 1) * (-2.05px * var(--cam-u, 1) + 0.00381 * var(--cam-dx, 0px))) calc(var(--cam-amp, 1) * (-3.536px * var(--cam-u, 1) + 0.00381 * var(--cam-dy, 0px)));
+  }
+  100% {
+    scale: 1;
+    translate: 0px 0px;
+  }
+}
+
+/* 내보내기는 쉬는 자리(실행기가 html.scene-cam-live 를 달지 않지만 mode-export 를 나중에 단 문서도 막는다) */
+html.mode-export .scene-cam,
+html.mode-export .scene-cam-zone {
+  animation: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+
+/* ── 줄인 움직임·내보내기: 실행기가 끝 상태를 쓰고, 여기서는 남은 CSS 움직임을 끈다 ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-hud .hud-g > span,
+  .fx-split[data-fx~="type"].is-typing .fx-g.fx-cur::after {
+    animation: none;
+  }
+  .scene-hud,
+  .scene-toast {
+    transition: none;
+  }
+  /* 카메라는 멈추고 쉬는 자리에 있다(떠날 때 붙잡은 자세도 풀어 둔다) */
+  .scene-cam,
+  .scene-cam-zone {
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+}
+
+html.mode-export .scene-hud .hud-g > span {
+  animation: none;
+}
+
+html.mode-export .scene-toast {
+  display: none;
+}
+
+/* ── 인쇄: 단계와 상관없이 모두 보인다 ── */
+
+@media print {
+  [data-fx],
+  .fx-split .fx-i {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    visibility: visible !important;
+  }
+  .fx-split .fx-g {
+    visibility: visible !important;
+  }
+  .scene-toast,
+  .sel {
+    display: none !important;
+  }
+  .scene-cam,
+  .scene-cam-zone {
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+}
+
+/* M 키(scene.js setAmbientPaused): 머무는 동안의 움직임을 제자리에서 멈춘다. 카메라(scene-cam)와 사진 효과층(photo.css)이 모두 CSS 애니메이션이라
+   재생 상태만 멈추면 지금 자리에서 선다(12/2) */
+html.scene-ambient-paused .slide.cam-run,
+html.scene-ambient-paused .slide.cam-run *,
+html.scene-ambient-paused .slide.amb-run * {
+  animation-play-state: paused !important;
+}
+
+/* 12/3 G0+M1: 핵심 숫자(.say-num, data-hero)가 보이는 동안(amb-hold)과 떠난 장(amb-held)은 머무는 동안의 움직임을 제자리에 세운다.
+   원리 A07 '핵심 숫자가 서 있는 동안 배경도 0'. 카메라와 사진 효과 고리가 모두 CSS 애니메이션이라 재생 상태만 멈춘다.
+   글 효과의 타자 커서(fx-caret)는 고리가 아니라 그대로 둔다 */
+.slide.amb-hold .scene-cam,
+.slide.amb-hold .scene-cam-zone,
+.slide.amb-hold :is(.ph-bloom, .ph-beam, .ph-fog, .ph-sky, .ph-water),
+.slide.amb-held :is(.ph-bloom, .ph-beam, .ph-fog, .ph-sky, .ph-water) {
+  animation-play-state: paused !important;
+}

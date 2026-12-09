@@ -304,6 +304,9 @@
         previousSlide = null;
         lineFloor = -1;
         matcher.accept(null);
+        // show the line of the step we are on now; otherwise the first caption waits for the next flip
+        var nowFirst = linesOf(cue.index).findIndex(function (line) { return line.step === cue.step && line.ko; });
+        if (nowFirst !== -1) sendLine(cue.index, nowFirst);
       }
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {

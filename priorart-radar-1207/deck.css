@@ -271,25 +271,6 @@ html.mode-export .slide pre.code .hl *,
 }
 
 
-/* 00 story: real case (name withheld). Left: patient monitor, grayscale (the shelf they searched). Click: wireframe 3D graphics tinted to the accent (the shelf that blocked them).
-   Both pictures sit on near-black; lighten blend lets the stage colour show through so no rectangle edge is visible. Bottoms share y=860. */
-.s-story .sy-title { font-size: 64px; white-space: nowrap; }
-.s-story .sy-img { margin: 0; }
-.s-story .sy-img img { display: block; mix-blend-mode: lighten; }
-.s-story .sy-scan img { width: 560px; height: 560px;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: soft rectangular alpha mask on the photo edge, not a background gradient */
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: same photo edge mask */
-  mask-composite: intersect; }
-.s-story .sy-wire img { width: 900px; height: auto; filter: saturate(.45) hue-rotate(28deg) brightness(.92);
-  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); /* deslop-ignore: alpha mask on the wireframe image edge, not a background gradient */
-  mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); } /* deslop-ignore: same image edge mask */
-.s-story .sy-lab { margin: 0; display: grid; gap: 8px; white-space: nowrap; }
-.s-story .sy-lab b { font: 600 36px/1.2 var(--font-sans); color: var(--fg); }
-.s-story .sy-lab span { font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
-.s-story .sy-hit b { color: var(--accent); }
-
-
 /* 01 title: 스코프 사진 원판 위에 deck.js 의 radar 장면을 같은 중심(1330, 540)으로 그린다.
    클릭이 없어 deck.js 의 점(비트 1)이 켜지지 않으므로, 같은 씨앗으로 계산한 점 자리를 .ti-dots 에 그린다(정지 각도 기준 밝기).
    세 이름(your patent, your shelf, other shelves)은 점 옆에 붙는 svg 글이고 고리와 함께 차례로 켜진다. */
@@ -327,6 +308,25 @@ html.mode-export .slide pre.code .hl *,
 .s-title .pa-qr .qr { width: 160px; height: 160px; }
 .s-title .pa-qr .qr svg { display: block; width: 100%; height: 100%; }
 .s-title .pa-qr p { margin: 12px 0 0; font: 500 20px/1.2 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+
+
+/* 00 story: real case (name withheld). Left: patient monitor, grayscale (the shelf they searched). Click: wireframe 3D graphics tinted to the accent (the shelf that blocked them).
+   Both pictures sit on near-black; lighten blend lets the stage colour show through so no rectangle edge is visible. Bottoms share y=860. */
+.s-story .sy-title { font-size: 64px; white-space: nowrap; }
+.s-story .sy-img { margin: 0; }
+.s-story .sy-img img { display: block; mix-blend-mode: lighten; }
+.s-story .sy-scan img { width: 560px; height: 560px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: soft rectangular alpha mask on the photo edge, not a background gradient */
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: same photo edge mask */
+  mask-composite: intersect; }
+.s-story .sy-wire img { width: 900px; height: auto; filter: saturate(.45) hue-rotate(28deg) brightness(.92);
+  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); /* deslop-ignore: alpha mask on the wireframe image edge, not a background gradient */
+  mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); } /* deslop-ignore: same image edge mask */
+.s-story .sy-lab { margin: 0; display: grid; gap: 8px; white-space: nowrap; }
+.s-story .sy-lab b { font: 600 36px/1.2 var(--font-sans); color: var(--fg); }
+.s-story .sy-lab span { font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-story .sy-hit b { color: var(--accent); }
 
 
 /* 03 blind: 오른쪽 서고 사진 판, 왼쪽에 숫자 둘을 위아래로. 회색 13-15%(200px) 뒤에 클릭으로 초록 46.3%(300px) */

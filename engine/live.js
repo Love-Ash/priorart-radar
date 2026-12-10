@@ -16,6 +16,13 @@
     {t:"slide", s:{index,id,step,steps,total,sig,h}}   {t:"caption", c:{ko,en,mt}}   {t:"hello"}   {t:"count", n}
     sig 는 덱 짜임(장 id 와 단계 수)의 표지다. 청중 폰이 받은 덱이 무대 창의 덱과 다르면 알아챈다.
     h 는 보낸 무대 창의 표지다. 같은 방에 다른 무대 창(다른 기기나 브라우저)이 방송하는지 가린다.
+  갈림길 표(2026-12-11, engine/branch.js 의 data-branch 장)
+    {t:"poll", p:{id,choices,open}}  무대 창 → 청중. 갈림길 장에 들어서면 열고 떠나면 닫는다
+    {t:"vote", poll, choice, voter}  청중 → 집계. voter 는 이 폰의 표지(localStorage). 같은 표지는 한 표로 센다
+    {t:"tally", poll, counts, n}     집계 → 무대 창.   {t:"voted"|"vote-no", poll, choice|why}  집계 → 표를 낸 청중
+    relay 는 relay.py 가 표를 들고 세어 무대 창에 바로 준다. supabase 는 청중이 stage_vote 함수로 표를 내고,
+    무대 창이 poll 이 열린 동안 stage_tally 를 TALLY_MS 마다 읽는다(Realtime 이벤트를 쓰지 않아 초당 한도에 안 걸린다).
+    방송이 끊겨도 넘김은 그대로다. 집계만 멈추고 branch.js 는 마지막 집계, 발표자가 고른 갈래, 기본 갈래 순으로 간다.
   relay 는 서버가 마지막 슬라이드와 최근 자막을 들고 있다가 새로 들어온 청중에게 바로 준다.
   supabase 는 아래 supabaseTransport 설명을 본다. 설정 순서는 supabase/SETUP.md.
 */
@@ -96,8 +103,9 @@
       send: function (m) {
         var raw = JSON.stringify(m);
         if (ws && ws.readyState === 1) return ws.send(raw);
-        // 끊긴 동안 넘긴 장은 쌓지 않는다. 다시 붙으면 지금 장을 보낸다(joined). 자막은 마지막 몇 줄만 둔다
-        if (m.t === "slide") return;
+        // 끊긴 동안 넘긴 장은 쌓지 않는다. 다시 붙으면 지금 장을 보낸다(joined). 자막은 마지막 몇 줄만 둔다.
+        // poll 과 표도 쌓지 않는다. 다시 붙으면 무대 창은 지금 poll 을, 청중은 열린 poll 을 받은 뒤 제 표를 다시 낸다
+        if (m.t !== "caption") return;
         queue.push(raw);
         while (queue.length > CAPTION_QUEUE_MAX) queue.shift();
       },
@@ -133,6 +141,7 @@
   var CAPTION_JOIN_MAX = 280;            // 간격 안에 쌓인 자막을 이어 붙일 때의 글자 수 한도(넘으면 따로 보낸다)
   var CAPTION_QUEUE_MAX = 4;             // 보내지 못하고 밀린 자막 묶음의 수 한도(넘으면 오래된 것부터 버린다)
   var FOREIGN_MS = 15 * 60 * 1000;       // 다른 무대 창의 방송을 본 뒤 그 알림을 발표자 창에 남겨 두는 시간(하트비트 한 바퀴보다 길게)
+  var TALLY_MS = 1500;                   // poll 이 열린 동안 무대 창이 집계(stage_tally)를 읽는 간격. 함수 호출이라 Realtime 한도에 안 센다
   // 가입이 거절된 것(받기 정책 없음)은 따로 알린다. 가입은 됐는데 방송만 안 돌아오면 서버의 복제 연결이나 realtime.send 쪽이다
   var ECHO_WHY = "방송이 청중 채널로 돌아오지 않는다(무대 창이 가끔 다시 내 본다). 계속되면 대시보드 Logs 에서 Realtime 로그와 realtime.send 경고를 본다";
 
@@ -171,7 +180,7 @@
     var apiKey = cfg.publishableKey || cfg.anonKey || "";
     var gap = Math.max(200, Math.ceil(1000 * ((Number(cfg.audience) || 40) + 1) / (Number(cfg.budget) || 80)));
     // 시험이 긴 기다림을 줄일 때만 쓴다(STAGE_CONFIG.live.timing). 발표 덱에는 적지 않는다
-    var T = Object.assign({ beat: BEAT_MS, probe: PROBE_MS }, cfg.timing || {});
+    var T = Object.assign({ beat: BEAT_MS, probe: PROBE_MS, tally: TALLY_MS }, cfg.timing || {});
     var client = null;
     var channel = null;
     var closed = false;
@@ -181,9 +190,14 @@
     var chanWhy = "";      // 채널이 끊긴 이유. 다시 붙으면 지운다
     var chanHard = false;  // 저절로 낫지 않는 이유(받기 권한 없음, 한도 초과)면 끊김으로 알린다
     var sysWhy = "";       // 서버가 채널을 닫기 전에 system 알림으로 준 이유
-    var seen = { slide: 0, caption: 0 };
-    // 무대 창 송신 상태. 장은 최신 하나, 자막은 줄 목록(번역 상태가 같은 줄끼리만 이어 붙인다). 장을 먼저 보낸다
+    var seen = { slide: 0, caption: 0, poll: 0 };
+    // 무대 창 송신 상태. 장은 최신 하나, 자막은 줄 목록(번역 상태가 같은 줄끼리만 이어 붙인다). 장을 먼저 보낸다.
+    // poll 은 최신 하나만 두고 장 다음, 자막 앞에 보낸다(갈림길 장에 들어선 뒤 표 단추가 늦게 뜨지 않게)
     var pendingSlide = null;
+    var pendingPoll = null;
+    var tallyPoll = "";    // 집계를 읽는 poll id(열린 동안)
+    var tallyTimer = null;
+    var tallyBusy = false;
     var capQ = [];
     var busy = false;
     var timer = null;
@@ -237,6 +251,7 @@
       seen[ev] = p.seq;
       if (ev === "slide" && p.s) on.message({ t: "slide", s: p.s });
       else if (ev === "caption" && p.c) on.message(replay ? { t: "captions", list: [p.c] } : { t: "caption", c: p.c });
+      else if (ev === "poll" && p.p) on.message({ t: "poll", p: p.p });
     }
 
     function onBroadcast(ev, msg) {
@@ -403,6 +418,8 @@
         var now = Number(r.data.now) || 0;
         if (st.slide && now - (Number(st.slide.at) || 0) <= SLIDE_FRESH_MS) deliver("slide", st.slide, true);
         if (st.caption && now - (Number(st.caption.at) || 0) <= CAPTION_REPLAY_MS) deliver("caption", st.caption, true);
+        // 늦게 들어온 폰도 열린 갈림길 표를 받는다(리허설이 남긴 poll 은 장과 같은 나이 한도로 거른다)
+        if (st.poll && now - (Number(st.poll.at) || 0) <= SLIDE_FRESH_MS) deliver("poll", st.poll, true);
       }
       try {
         client.rpc("stage_state_get", { p_room: cfg.room }).then(finish, function () { finish(null); });
@@ -435,7 +452,71 @@
     // 실패했거나 돌아오지 않은 것을 다시 둔다. 그사이 새 장이 쌓였으면 새 장이 이긴다
     function requeue(ev, body) {
       if (ev === "caption") putCaption(body.c, true);
+      else if (ev === "poll") { if (!pendingPoll) pendingPoll = body; }
       else if (!pendingSlide) pendingSlide = body;
+    }
+
+    // 무대 창: poll 이 열린 동안 집계를 읽어 attach 에 tally 로 넘긴다. 읽기가 겹치지 않게 하나만 띄운다
+    function readTally() {
+      if (closed || !client || !tallyPoll || tallyBusy) return;
+      var id = tallyPoll;
+      tallyBusy = true;
+      var done = false;
+      var watchdog = setTimeout(function () { finish(null); }, RPC_MS);
+      function finish(r) {
+        if (done) return;
+        done = true;
+        clearTimeout(watchdog);
+        tallyBusy = false;
+        if (closed || !r || r.error || !r.data) return;
+        on.message({ t: "tally", poll: id, counts: r.data.counts || {}, n: Number(r.data.n) || 0 });
+      }
+      try {
+        client.rpc("stage_tally", { p_room: cfg.room, p_poll: id }).then(finish, function () { finish(null); });
+      } catch (err) {
+        finish(null);
+      }
+    }
+
+    function watchTally(p) {
+      clearInterval(tallyTimer);
+      tallyTimer = null;
+      tallyPoll = p && p.id ? p.id : "";
+      if (!tallyPoll) return;
+      // 열 때 한 번, 닫을 때도 한 번 읽는다(닫기 직전에 들어온 표를 집계에 넣는다). 열린 동안만 되풀이한다
+      readTally();
+      if (p.open) tallyTimer = setInterval(readTally, T.tally);
+    }
+
+    function voteWhy(r) {
+      var e = (r && r.error) || {};
+      var msg = e.message || "";
+      if (/poll closed/i.test(msg)) return "poll closed";
+      if (/bad choice/i.test(msg)) return "bad choice";
+      if (/poll full/i.test(msg)) return "poll full";
+      if (e.code === "PGRST202") return "표 함수 stage_vote 가 없다. SQL Editor 에서 setup.sql 을 다시 실행한다";
+      return msg || e.code || "vote failed";
+    }
+
+    // 청중: 표 하나를 stage_vote 로 낸다. 함수가 poll 이 열렸는지, 갈래가 맞는지 보고 표지마다 한 표로 저장한다
+    function vote(m) {
+      if (!client) return on.message({ t: "vote-no", poll: m.poll, why: "not connected" });
+      var done = false;
+      var watchdog = setTimeout(function () { finish(null); }, RPC_MS);
+      function finish(r) {
+        if (done) return;
+        done = true;
+        clearTimeout(watchdog);
+        if (closed) return;
+        if (r && !r.error && r.data && r.data.ok) on.message({ t: "voted", poll: m.poll, choice: r.data.choice });
+        else on.message({ t: "vote-no", poll: m.poll, why: voteWhy(r) });
+      }
+      try {
+        client.rpc("stage_vote", { p_room: cfg.room, p_poll: m.poll, p_choice: m.choice, p_voter: m.voter })
+          .then(finish, function () { finish(null); });
+      } catch (err) {
+        finish(null);
+      }
     }
 
     function setAuth() {
@@ -446,7 +527,7 @@
       if (busy || closed || !client || !gateOpen || timer) return;
       // 다른 무대 창 뒤에는 이미 쌓였거나 실패로 다시 넣은 옛 장도 버린다. 직접 넘기면 quiet 가 풀린다
       if (pendingSlide && on.quiet && on.quiet()) pendingSlide = null;
-      var ev = pendingSlide ? "slide" : capQ.length ? "caption" : "";
+      var ev = pendingSlide ? "slide" : pendingPoll ? "poll" : capQ.length ? "caption" : "";
       if (!ev) return;
       var wait = Math.min(gap, lastAt + gap - mono());
       if (wait > 0) {
@@ -460,6 +541,9 @@
         // 같은 장 건너뛰기는 보낸 순간을 기준으로 한다. 답을 기다리는 사이에 같은 장을 또 넣는 일(다시 붙은 직후 등)을 막는다
         lastSlideJson = JSON.stringify(body.s);
         lastSlideAt = mono();
+      } else if (ev === "poll") {
+        body = pendingPoll;
+        pendingPoll = null;
       } else {
         body = capQ.shift();
       }
@@ -498,7 +582,7 @@
       }
       try {
         // 자막에도 이 창의 표지를 싣는다(장은 attach 가 s.h 로 싣는다). 다른 무대 창의 방송을 이 창의 확인에 세지 않게
-        var payload = ev === "caption" ? { c: body.c, h: on.hid } : body;
+        var payload = ev === "caption" ? { c: body.c, h: on.hid } : ev === "poll" ? { p: body.p, h: on.hid } : body;
         var q = client.rpc("stage_publish", { p_room: cfg.room, p_key: key || "", p_event: ev, p_payload: payload });
         if (ctrl && q && typeof q.abortSignal === "function") q = q.abortSignal(ctrl.signal);
         q.then(function (r) { finish(r); }, function (err) {
@@ -609,7 +693,7 @@
         var bc = host ? { self: false, ack: false, replication_ready: true } : { self: false, ack: false };
         ch = client.channel(topic, { config: { private: true, broadcast: bc } });
         channel = ch;
-        ["slide", "caption"].forEach(function (ev) {
+        ["slide", "caption", "poll"].forEach(function (ev) {
           ch.on("broadcast", { event: ev }, function (msg) { onBroadcast(ev, msg); });
         });
         ch.on("system", {}, function (p) { onSystem(ch, p); });
@@ -657,8 +741,17 @@
 
     return {
       send: function (m) {
-        // 청중은 보낼 권한이 없다(hello 도 보내지 않는다. 지금 상태는 readState 가 읽는다)
-        if (!host || (m.t !== "slide" && m.t !== "caption")) return;
+        // 청중은 채널로 보낼 권한이 없다(hello 도 보내지 않는다. 지금 상태는 readState 가 읽는다). 표만 stage_vote 함수로 낸다
+        if (!host) {
+          if (m.t === "vote") vote(m);
+          return;
+        }
+        if (m.t === "poll" && m.p) {
+          pendingPoll = { p: m.p };
+          watchTally(m.p);
+          return pump();
+        }
+        if (m.t !== "slide" && m.t !== "caption") return;
         if (m.t === "caption") {
           putCaption(m.c, false);
           return pump();
@@ -681,6 +774,7 @@
         clearTimeout(probe);
         clearTimeout(confirmTimer);
         clearTimeout(readTimer);
+        clearInterval(tallyTimer);
         if (slideWait) clearTimeout(slideWait.timer);
         clearInterval(beat);
         if (client && channel) client.removeChannel(channel);
@@ -689,6 +783,29 @@
   }
 
   // ── 붙이기 ────────────────────────────────────────────────────────
+
+  var VOTER_RE = /^[A-Za-z0-9_-]{8,64}$/;
+
+  // 이 폰의 표지. 새로 고치거나 다시 붙어도 같은 값이라 집계가 한 사람을 두 번 세지 않는다.
+  // 사생활 창이나 저장소를 지운 폰은 새 표지가 된다(서버는 표지만 보고 사람을 모른다. 한 사람 한 표는 폰 한 대 한 표다)
+  function voterId() {
+    var v = "";
+    try { v = localStorage.getItem("stage-voter") || ""; } catch (err) {}
+    if (!VOTER_RE.test(v)) {
+      v = "";
+      var c = window.crypto;
+      if (c && typeof c.getRandomValues === "function") {
+        var a = new Uint8Array(12);
+        c.getRandomValues(a);
+        for (var i = 0; i < a.length; i++) v += ("0" + a[i].toString(16)).slice(-2);
+      } else {
+        while (v.length < 24) v += Math.random().toString(36).slice(2);
+        v = v.slice(0, 24);
+      }
+      try { localStorage.setItem("stage-voter", v); } catch (err) {}
+    }
+    return v;
+  }
 
   function attach(stage, cfg, opts) {
     cfg = Object.assign({ room: stage.id }, cfg || {});
@@ -700,6 +817,10 @@
     var listeners = { status: [], caption: [], slide: [], count: [], warn: [] };
     // 이 무대 창의 표지. 장 방송에 실어 보내 같은 방에 다른 무대 창(다른 기기나 브라우저)이 방송하는지 가린다
     var hid = role === "host" ? Math.random().toString(36).slice(2, 10) : "";
+    var voter = role === "audience" ? voterId() : "";
+    function storedVote(poll) {
+      try { return localStorage.getItem("stage-vote:" + cfg.room + ":" + poll) || ""; } catch (err) { return ""; }
+    }
     var lastLocalAt = 0;  // 이 브라우저에서 마지막으로 넘긴 때(발표자 창에서 넘긴 것 포함)
     var foreignAt = 0;    // 다른 무대 창이 다른 장을 방송한 것을 마지막으로 본 때
     var foreignTimer = null;
@@ -713,6 +834,27 @@
       following: true,
       on: function (ev, cb) { (listeners[ev] = listeners[ev] || []).push(cb); },
       sendCaption: function (c) { if (role === "host") t.send({ t: "caption", c: c }); },
+      // 갈림길 표. poll 은 지금 열리거나 닫힌 poll, tally 는 무대 창이 받은 마지막 집계, ballot 은 청중의 poll 마다 표 상태
+      poll: null,
+      tally: null,
+      ballot: {},
+      openPoll: function (id, choices) {
+        if (role !== "host") return;
+        api.poll = { id: String(id), choices: (choices || []).map(String), open: true };
+        t.send({ t: "poll", p: api.poll });
+      },
+      closePoll: function (id) {
+        if (role !== "host" || !api.poll || api.poll.id !== id || !api.poll.open) return;
+        api.poll = { id: api.poll.id, choices: api.poll.choices, open: false };
+        t.send({ t: "poll", p: api.poll });
+      },
+      vote: function (poll, choice) {
+        if (role !== "audience") return;
+        api.ballot[poll] = { choice: choice, state: "sent" };
+        try { localStorage.setItem("stage-vote:" + cfg.room + ":" + poll, choice); } catch (err) {}
+        t.send({ t: "vote", poll: poll, choice: choice, voter: voter });
+        fire("ballot", poll, api.ballot[poll]);
+      },
       follow: function (on) {
         api.following = on;
         if (on && api.latest) stage.apply(api.latest, { source: "remote" });
@@ -772,6 +914,8 @@
       joined: function () {
         if (role === "host") {
           if (!quiet()) t.send(hostSlide(stage.state()));
+          // 다시 붙으면(relay 를 다시 띄운 경우 포함) 지금 poll 을 다시 알린다. 청중은 그것을 받고 제 표를 다시 낸다
+          if (api.poll && !quiet()) t.send({ t: "poll", p: api.poll });
         } else t.send({ t: "hello" });
       },
       message: function (m) {
@@ -788,6 +932,28 @@
           if (role === "host" && !quiet()) t.send(hostSlide(stage.state()));
         } else if (m.t === "count") {
           fire("count", m.n);
+        } else if (m.t === "poll" && m.p && typeof m.p.id === "string") {
+          if (role !== "audience") return;
+          api.poll = m.p;
+          // 이 폰이 이 poll 에 낸 표가 있으면(새로 고침, 다시 붙음, relay 재시작) 다시 낸다. 같은 표지라 한 표로 센다
+          var mine = (api.ballot[m.p.id] && api.ballot[m.p.id].choice) || storedVote(m.p.id);
+          if (m.p.open && mine && Array.isArray(m.p.choices) && m.p.choices.indexOf(mine) >= 0) {
+            api.ballot[m.p.id] = { choice: mine, state: "sent" };
+            t.send({ t: "vote", poll: m.p.id, choice: mine, voter: voter });
+          }
+          fire("poll", m.p);
+        } else if (m.t === "tally" && typeof m.poll === "string") {
+          if (role !== "host") return;
+          api.tally = { poll: m.poll, counts: m.counts || {}, n: Number(m.n) || 0 };
+          fire("tally", api.tally);
+        } else if ((m.t === "voted" || m.t === "vote-no") && typeof m.poll === "string") {
+          if (role !== "audience") return;
+          var b = api.ballot[m.poll] || {};
+          api.ballot[m.poll] = m.t === "voted" ? { choice: m.choice, state: "ok" } : { choice: b.choice, state: "no", why: m.why };
+          if (m.t === "vote-no") {
+            try { localStorage.removeItem("stage-vote:" + cfg.room + ":" + m.poll); } catch (err) {}
+          }
+          fire("ballot", m.poll, api.ballot[m.poll]);
         }
       }
     };
@@ -822,6 +988,10 @@
       });
     }
     stage.live = api;
+    // 갈림길 장(branch.js)이 덱에 있으면 표를 잇는다. branch.js 는 덱이 stage.js 뒤에 싣는다
+    if (window.StageBranch && typeof window.StageBranch.bindLive === "function") {
+      try { window.StageBranch.bindLive(stage, api); } catch (err) { console.error("[live] branch", err); }
+    }
     return api;
   }
 

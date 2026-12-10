@@ -9,7 +9,7 @@
     그래서 이 파일에는 프레임 루프가 없다(흐르는 점의 SMIL 반복만 예외, 정지 화면에서는 고정 점으로 바뀐다).
 
   덱 계약
-  - <figure class="vis" data-vis="compare|diagram|route|timeline|bubbles|line|key" data-w="1400" data-h="600" data-b="0">
+  - <figure class="vis" data-vis="compare|diagram|route|timeline|bubbles|line|facet|key" data-w="1400" data-h="600" data-b="0">
       <script type="application/json">{ ... }</script>
     </figure>
     data-w/data-h 는 디자인 좌표(1920x1080 무대 px). 그림 안 좌표도 같은 px 다. data-b 는 원형이 처음 그려지는 비트(기본 0).
@@ -27,6 +27,8 @@
     DeckVis.check(fig)(도해 연결선 자체 검사, 어긴 것 목록), DeckVis.geometry(fig), DeckVis.rowTops(n, H, h), DeckVis.treeLayout(nodes, W, H, opt),
     DeckVis.kit(얼린 도구 묶음, v1.2), DeckVis.anchor(그림 또는 '#id', '계열@항목') → {x, y} 슬라이드 좌표 또는 null, DeckVis.anchors(그림) → 닻 이름 목록.
   - 도해 연결선(v1.1, 11/29): 상자 변 가운데 점끼리 잇고 straight/hv/vh/elbow/loop/bus 로 길을 고른다. 규칙은 '연결선' 절에 있다.
+  - 작은 도표 여러 개(v1.3, 12/11): data-vis="facet". 패싯이 같은 배율·같은 트랙 높이·줄마다 같은 바닥선을 쓰고 축은 가장자리에 한 번. 'facet' 절.
+  - 배율 묶음(v1.3, 12/11): compare·막대 facet 에 data-scale-group="이름" 을 달면 같은 이름의 그림끼리(다른 장 포함) 최댓값과 트랙 높이를 나눈다. '배율 묶음' 절.
 
   뒤에 정의되는 원형(v1.2, 2026-11-30 PK2-VIS-KIT)
   - 새 원형은 따로 파일(예: engine/vis-part.js)에 짓고 덱은 그 파일을 vis.js 뒤, 같은 body 끝 묶음에 부른다.
@@ -504,6 +506,14 @@
     var chips = keyed && Object.keys(sImgs).length > 0;
     if (chips) top = 168;   // 사진 조각(56px)과 계열색 띠가 들어갈 자리
     var y0 = c.H - (names && !oneSer && !keyed ? 128 : 76);
+    // 배율 묶음(data-scale-group, 12/11 slides-bar-floor): 같은 이름의 compare·facet 끼리 최댓값과 트랙 높이를 나눠 써서 px/단위가 같다.
+    // 속성 없는 compare 는 이 줄을 그냥 지나간다(SVG 가 예전과 바이트까지 같다)
+    if (c.fig.hasAttribute("data-scale-group")) {
+      var own = compareFrame(c.fig, d, c.H);
+      if (own.top !== top || own.y0 !== y0 || own.max !== maxV) console.error("[vis] 배율 묶음: compareFrame 이 그리는 값과 어긋났다(top " + own.top + "/" + top + ", y0 " + own.y0 + "/" + y0 + ", max " + own.max + "/" + maxV + ")", c.fig);
+      var grp = scaleGroup(c, { max: maxV, track: y0 - top, unit: suffix });
+      if (grp) { maxV = grp.max; top = y0 - grp.track; }
+    }
     var sc = (y0 - top) / maxV;
     var cw = c.W / nc;
     // 막대 굵기 상한은 테마 토큰으로 바꿀 수 있다(12/2): --vis-bar-max(나란한 막대, 기본 170px), --vis-stack-max(쌓인 막대, 기본 260px).
@@ -645,6 +655,92 @@
     }
     note(c);
   };
+
+  // ── 배율 묶음(data-scale-group, v1.3 2026-12-11, 참조 장부 slides-bar-floor) ─────────────
+  // 왜: 한 장에 막대 그림을 둘 두거나 이어진 장에서 같은 값을 다시 그리면 그림마다 제 최댓값으로 늘어나 같은 값이 다른 길이가 된다.
+  //   막대 길이가 값이라는 약속이 그림 사이에서 깨진다(Claude Slides 형 'slides-bar-floor': 한 바닥선과 한 배율, 여러 묶음도 같은 트랙 높이,
+  //   값은 막대 위, 범주는 트랙 아래).
+  // 계약: <figure class="vis" data-vis="compare|facet" data-scale-group="이름">. 문서 전체(다른 장 포함)에서 같은 이름을 단 그림끼리
+  //   최댓값은 가장 큰 값, 트랙 높이(바닥선에서 가장 큰 값의 막대 윗변까지)는 가장 짧은 트랙을 나눠 쓴다. 그래서 px/단위가 모두 같다.
+  //   그림 높이(data-h)를 같게 두면 바닥선 y 도 같다. 바닥선은 그림마다 제 자리(compare 는 범주 이름 자리 위)에 그대로 선다.
+  //   묶음에 든 그림에는 data-scale-px(px/단위, 소수 넷째 자리)를 단다(시험·검수가 읽는다).
+  // 알림: 그림이 하나뿐인 묶음, 단위(suffix)가 다른 그림, 묶음에 못 드는 원형(compare·facet 의 막대 말고는)은 console.warn 한 번.
+  var scaleFrames = {};
+  var groupWarned = {};
+
+  function warnOnce(key, msg, el) {
+    if (groupWarned[key]) return;
+    groupWarned[key] = true;
+    console.warn(msg, el);
+  }
+
+  // 그림의 JSON 과 디자인 크기(context 와 같은 규칙). 못 읽으면 null
+  function figData(fig) {
+    var raw = fig.querySelector(':scope > script[type="application/json"]');
+    var text = raw ? raw.textContent : fig.getAttribute("data-data");
+    var data = {};
+    try { if (text && text.trim()) data = JSON.parse(text); } catch (e) { return null; }
+    return {
+      data: data,
+      W: Math.max(40, num(fig.getAttribute("data-w"), data.w || 1400)),
+      H: Math.max(40, num(fig.getAttribute("data-h"), data.h || 600))
+    };
+  }
+
+  // compare 의 바닥선·트랙·최댓값을 그리지 않고 낸다. builders.compare 의 top·y0·maxV 와 같은 식이다(어긋나면 compare 가 console.error)
+  function compareFrame(fig, d, H) {
+    var cats = d.categories || [];
+    var ser = d.series || [];
+    var hasG = fig.hasAttribute("data-group");
+    var stack = hasG || fig.getAttribute("data-start") === "stack";
+    var byCat = (fig.getAttribute("data-focus-by") || "series").trim() === "category";
+    var oneSer = byCat && ser.length === 1;
+    var keyed = (fig.getAttribute("data-series-names") || "").trim() === "first" && !oneSer && !(stack && !hasG) && ser.length > 1;
+    var names = hasG || !stack;
+    var chips = keyed && Object.keys(imgMap(fig.getAttribute("data-series-images"))).length > 0;
+    var top = chips ? 168 : keyed ? 104 : stack ? 104 : 64;
+    var y0 = H - (names && !oneSer && !keyed ? 128 : 76);
+    var vals = [];
+    ser.forEach(function (s) { (s.values || []).forEach(function (v) { vals.push(num(v, 0)); }); });
+    var totals = cats.map(function (_, i) { return ser.reduce(function (m, s) { return m + num((s.values || [])[i], 0); }, 0); });
+    var max = num(d.max, maxOf(stack ? totals : vals)) || 1;
+    return { top: top, y0: y0, max: max, track: y0 - top, unit: String(d.suffix || "") };
+  }
+  scaleFrames.compare = function (fig, d, W, H) { return compareFrame(fig, d, H); };
+
+  // own = {max, track, unit}: 이 그림이 혼자일 때의 값. 돌려주는 값: {max, track, n} 또는 null(속성 없음)
+  function scaleGroup(c, own) {
+    var name = (c.fig.getAttribute("data-scale-group") || "").trim();
+    if (!name) return null;
+    var maxs = [own.max], tracks = [own.track], units = [String(own.unit || "")];
+    var list = document.querySelectorAll(".vis[data-scale-group]");
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (f === c.fig || (f.getAttribute("data-scale-group") || "").trim() !== name) continue;
+      var kind = (f.getAttribute("data-vis") || "").trim();
+      var frame = scaleFrames[kind];
+      if (!frame) {
+        warnOnce(name + "|kind|" + kind, "[vis] 배율 묶음 " + name + ": " + kind + " 는 묶음에 들지 못한다(compare 와 막대 facet 만). 그 그림은 빼고 잰다", f);
+        continue;
+      }
+      var fd = figData(f);
+      var r = null;
+      try { r = fd ? frame(f, fd.data, fd.W, fd.H) : null; } catch (err) { r = null; }
+      if (!r) {
+        warnOnce(name + "|skip|" + i, "[vis] 배율 묶음 " + name + ": 이 그림의 배율을 못 읽어 빼고 잰다(데이터 오류이거나 line facet)", f);
+        continue;
+      }
+      maxs.push(r.max);
+      tracks.push(r.track);
+      units.push(String(r.unit || ""));
+    }
+    if (maxs.length < 2) warnOnce(name + "|one", "[vis] 배율 묶음 " + name + " 에 그림이 하나뿐이다. 같은 data-scale-group 을 단 compare·facet 이 둘 이상이어야 배율을 나눈다", c.fig);
+    var uniq = units.filter(function (u, k) { return units.indexOf(u) === k; });
+    if (uniq.length > 1) warnOnce(name + "|unit", "[vis] 배율 묶음 " + name + " 에 단위가 다른 그림이 있다(" + uniq.map(function (u) { return u || "단위 없음"; }).join(", ") + "). 단위가 다른 값의 길이는 견줄 수 없다", c.fig);
+    var out = { max: maxOf(maxs), track: minOf(tracks), n: maxs.length };
+    c.fig.setAttribute("data-scale-px", (out.track / out.max).toFixed(4));
+    return out;
+  }
 
   // ── diagram: 고정한 도해를 비트마다 확장하고(expand), 구간으로 확대하고(focus), 한 마디를 고른다 ──
   // data: {nodes:[{id,label,x?,y?,w?,h?,row?,col?,parent?,b?,accent?}],
@@ -1755,6 +1851,191 @@
     note(c);
   };
 
+  // ── facet: 같은 축·같은 배율의 작은 도표 여러 개(small multiples, v1.3 2026-12-11, 참조 장부 chart-facet-rules, Observable Plot Facets) ──
+  // 왜: 계열이 넷을 넘거나 한 그림에 겹치면 선이 엉키고 막대가 범례 맞추기 놀이가 된다. 같은 틀의 작은 그림을 나란히 두고
+  //   배율을 하나로 묶으면 눈은 높이만 견준다. 패싯마다 제 배율이면 작은 값이 큰 값처럼 보인다(그래서 배율을 엔진이 묶는다).
+  // data: {categories:[], panels:[{name, values:[], tone?}], kind?:"bar"(기본)|"line", cols?, suffix?, max?, min?(line 만), tone?,
+  //        labels?:"all"|"last"|"max"|"none", axis?:true|false, note?, title?}
+  // 엔진이 지키는 것
+  //   - 패싯은 모두 같은 값 범위(같은 px/단위)와 같은 트랙 높이를 쓰고, 한 줄의 패싯은 같은 바닥선 y 에 선다.
+  //   - 축 표시는 가장자리 한 번: 값 축은 왼쪽 열 패싯에만(단위는 맨 윗줄 축에만), 범주 이름은 바로 아래에 패싯이 없는 패싯에만 단다.
+  //   - 막대는 0 에서(kit.barScale 검사), 값은 막대 위, 범주는 트랙 아래. 패싯 제목은 짧게(FACET_TITLE_MAX 자를 넘으면 console.warn).
+  //   - 축: bar 는 값을 모든 막대 위에 달면(labels "all", 기본) 축을 그리지 않는다. 값을 고르면(last·max·none) 왼쪽 열에 값 축을 단다.
+  //     line 은 늘 축을 단다(labels 기본 last). axis:false 면 축을 끈다(그때는 읽을 값을 labels 로 다 단다).
+  // 속성: data-facet-beats="each" 패싯 하나가 비트 하나씩(b0 부터 차례로. 비트가 모자라면 마지막 비트로 당기고 알린다).
+  //       없으면 같은 비트(b0)에 패싯이 FACET_STAGGER 초 간격으로 차례로 들어온다.
+  //       data-focus="2:패싯이름" 고른 패싯만 남긴다(막대·선은 면 단계, 제목·값은 글 단계로 낮춘다).
+  //       data-scale-group="이름" 다른 compare·facet 과 배율을 나눈다(막대 facet 만, 위 '배율 묶음'). data-round 막대 끝을 둥글게(compare 와 같은 토큰).
+  // 닻: "패싯@범주"(막대 윗변 가운데, line 은 점)
+  var FACET_GAP_X = 72;     // 패싯 사이 가로 틈
+  var FACET_GAP_Y = 40;     // 줄 사이 세로 틈
+  var FACET_TITLE_H = 56;   // 패싯 제목 줄
+  var FACET_VAL_H = 56;     // 가장 큰 막대 위 값 글 자리
+  var FACET_CAT_H = 76;     // 바닥선 아래 범주 이름 자리(이름을 달지 않는 패싯도 같은 자리를 비워 트랙 높이를 맞춘다)
+  var FACET_TITLE_MAX = 12; // 패싯 제목 글자 수 상한(넘으면 알린다)
+  var FACET_PANELS_MAX = 12;
+  var FACET_STAGGER = 0.3;  // 같은 비트에서 패싯 사이 간격(초)
+
+  // 패싯 배치. 그리지 않고 낸다(배율 묶음이 다른 그림의 값을 읽을 때도 쓴다). hiOver 를 주면 그 최댓값으로 축 폭을 잰다
+  function facetLayout(fig, d, W, H, hiOver) {
+    var panels = Array.isArray(d.panels) ? d.panels : [];
+    var cats = Array.isArray(d.categories) ? d.categories : [];
+    var kind = d.kind === "line" ? "line" : "bar";
+    var n = panels.length, nc = cats.length;
+    var cols = Math.max(1, Math.min(Math.max(1, n), Math.round(num(d.cols, Math.min(Math.max(1, n), 4)))));
+    var rows = Math.max(1, Math.ceil(n / cols));
+    var labels = ["all", "last", "max", "none"].indexOf(d.labels) >= 0 ? d.labels : (kind === "line" ? "last" : "all");
+    var showAxis = d.axis === false ? false : (d.axis === true || kind === "line" || labels !== "all");
+    var all = [];
+    panels.forEach(function (p) { (p.values || []).forEach(function (v) { if (v !== null && v !== undefined) all.push(num(v, 0)); }); });
+    var unit = String(d.suffix || "");
+    var lo, hi;
+    if (kind === "bar") {
+      lo = 0;
+      hi = num(d.max, maxOf(all.map(function (v) { return Math.max(0, v); }))) || 1;
+    } else {
+      lo = num(d.min, Math.min(0, all.length ? minOf(all) : 0));
+      hi = num(d.max, all.length ? maxOf(all) : 1);
+      if (!(hi > lo)) hi = lo + 1;
+    }
+    if (hiOver !== undefined && hiOver !== null) hi = hiOver;
+    var axisW = 0;
+    if (showAxis) {
+      var t = axisTicks(lo, hi);
+      var dec = decOf(t.ticks.concat([t.step]));
+      var labW = maxOf(t.ticks.map(function (v) { return textW(fmt(v, dec), 28); }).concat([textW(unit, 28)]));
+      axisW = Math.ceil(labW) + AXIS_TICK + AXIS_LABEL_GAP + LINE_AXIS_GAP;
+    }
+    var pw = (W - axisW - (cols - 1) * FACET_GAP_X) / cols;
+    var rh = (H - (rows - 1) * FACET_GAP_Y) / rows;
+    var track = rh - FACET_TITLE_H - FACET_VAL_H - FACET_CAT_H;
+    return { kind: kind, n: n, nc: nc, cols: cols, rows: rows, labels: labels, showAxis: showAxis, all: all, unit: unit,
+      lo: lo, hi: hi, axisW: axisW, pw: pw, rh: rh, track: track };
+  }
+  scaleFrames.facet = function (fig, d, W, H) {
+    var L = facetLayout(fig, d, W, H);
+    if (L.kind !== "bar" || !L.n || !L.nc) return null;
+    return { max: L.hi, track: L.track, unit: L.unit };
+  };
+
+  builders.facet = function (c, svg) {
+    var d = c.data;
+    var panels = Array.isArray(d.panels) ? d.panels : [];
+    var cats = Array.isArray(d.categories) ? d.categories : [];
+    var L = facetLayout(c.fig, d, c.W, c.H);
+    if (!L.n || !L.nc) throw new Error("facet 에 categories 와 panels 가 필요하다");
+    var B = c.b0;
+    if (L.kind === "bar") barScale(c, L.all, { max: d.max }); // 기준선을 자르는 옵션(min·base·data-base)을 알린다. 그림은 늘 0 에서
+    if (L.n > FACET_PANELS_MAX) console.warn("[vis] facet 패싯이 " + L.n + "개다. " + FACET_PANELS_MAX + "개를 넘으면 무대에서 하나하나가 안 읽힌다. 묶거나 장을 나눈다", c.fig);
+    if (L.track < 80) console.warn("[vis] facet 트랙 높이가 " + Math.round(L.track) + "px 다. 줄(cols)을 늘리거나 data-h 를 키운다", c.fig);
+    var bad = [];
+    panels.forEach(function (p) {
+      var nm = String(p.name || "");
+      if (nm.length > FACET_TITLE_MAX) bad.push(nm);
+      if ((p.values || []).length !== L.nc) console.warn("[vis] facet 패싯 '" + nm + "' 값이 " + (p.values || []).length + "개다(범주 " + L.nc + "개). 모자란 자리는 비운다", c.fig);
+    });
+    if (bad.length) console.warn("[vis] facet 패싯 제목은 짧게(" + FACET_TITLE_MAX + "자 이하): " + bad.join(", "), c.fig);
+    if (L.kind === "bar" && L.all.some(function (v) { return v < 0; })) console.error("[vis] facet 막대에 음수가 있다. 막대는 0 에서 위로만 그린다(음수는 0 으로)", c.fig);
+    var hi = L.hi, track = L.track;
+    if (c.fig.hasAttribute("data-scale-group")) {
+      if (L.kind === "bar") {
+        var grp = scaleGroup(c, { max: hi, track: track, unit: L.unit });
+        if (grp) { hi = grp.max; track = grp.track; if (L.showAxis) L = facetLayout(c.fig, d, c.W, c.H, hi); }
+      } else {
+        console.warn("[vis] facet line 은 배율 묶음에 들지 않는다(0 에서 서는 막대만 묶는다). data-scale-group 을 뺀다", c.fig);
+      }
+    }
+    var lo = L.lo;
+    var k = track / (hi - lo);
+    var dec = decOf(L.all);
+    var suffix = L.unit;
+    var each = c.fig.hasAttribute("data-facet-beats");
+    if (each && c.fig.getAttribute("data-facet-beats").trim() !== "each") {
+      console.warn("[vis] data-facet-beats 는 each 만 안다(" + c.fig.getAttribute("data-facet-beats") + "). 같은 비트에 차례로 들인다", c.fig);
+      each = false;
+    }
+    if (each && B + L.n - 1 > c.n - 1) console.warn("[vis] data-facet-beats=each: 패싯 " + L.n + "개에 비트가 " + (c.n - B) + "개뿐이다. 넘는 패싯은 마지막 비트에 함께 들어온다", c.fig);
+    var barMax = cssPx(c.fig, "--vis-bar-max", 170);
+    var round = c.fig.hasAttribute("data-round");
+    var cw = L.pw / L.nc;
+    var bw = Math.min(cw * 0.56, barMax);
+    var floors = [];
+    var gAxis = mk("g", { "class": "v-facet-axes" }, svg);
+    panels.forEach(function (p, i) {
+      var name = String(p.name || "p" + i);
+      var col = i % L.cols, row = Math.floor(i / L.cols);
+      var px = L.axisW + col * (L.pw + FACET_GAP_X);
+      var rowTop = row * (L.rh + FACET_GAP_Y);
+      var y0 = rowTop + L.rh - FACET_CAT_H;
+      var below = i + L.cols < L.n;
+      var b = each ? Math.min(c.n - 1, B + i) : B;
+      var a = each ? 0 : i * FACET_STAGGER;
+      var tone = toneOf(p.tone || d.tone, 0);
+      var vals = (p.values || []).map(function (v) { return v === null || v === undefined ? null : Math.max(lo, num(v, 0)); });
+      var Y = function (v) { return y0 - (v - lo) * k; };
+      floors.push({ name: name, y0: y0, x: px, w: L.pw, top: y0 - track });
+      var pg = mk("g", { "class": "v-facet", "data-facet": name }, svg);
+      var tt = label(wrapDim(c, pg, name, "text"), px, rowTop + 34, name, "v-facet-title", "start");
+      fx(tt, "fade", b, a, a + REVEAL);
+      var fl = mk("line", { "class": "v-floor", x1: r1(px), y1: r1(y0), x2: r1(px + L.pw), y2: r1(y0) }, pg);
+      fx(fl, "fade", b, a, a + REVEAL);
+      var marks = wrapDim(c, pg, name, "mark");
+      var texts = wrapDim(c, pg, name, "text");
+      // 값을 달 자리: all 전부, last 마지막 값, max 그 패싯의 가장 큰 값, none 없음
+      var lastJ = -1, maxJ = -1;
+      vals.forEach(function (v, j) { if (v === null) return; lastJ = j; if (maxJ < 0 || v > vals[maxJ]) maxJ = j; });
+      var shows = function (j) { return L.labels === "all" || (L.labels === "last" && j === lastJ) || (L.labels === "max" && j === maxJ); };
+      var pts = [];
+      cats.forEach(function (cat, j) {
+        var cx = px + cw * (j + 0.5);
+        var v = j < vals.length ? vals[j] : null;
+        var aj = a + j * 0.08;
+        if (v === null) return;
+        var y = Y(v);
+        anchorRef(c, name + "@" + cat, cx, y);
+        if (L.kind === "bar") {
+          var h = Math.max(0, y0 - y);
+          var grow = mk("g", { "class": "vis-growc", style: "--oy:" + r1(y0) + "px" }, marks);
+          fx(grow, "vis-growc", b, aj, aj + 0.75);
+          var host = round ? mk("g", { "class": "v-cap" }, grow) : grow;
+          mk("rect", { "class": "v-bar t-" + tone, x: r1(cx - bw / 2), y: r1(y0 - h), width: r2(bw), height: r1(h), "data-vis-id": name, "data-v": v, "data-cat": cat }, host);
+        } else {
+          pts.push([cx, y, v, j]);
+        }
+        if (shows(j)) {
+          var vt = label(texts, cx, (L.kind === "bar" ? y : y - 10) - 14, fmt(v, dec) + suffix, "v-val");
+          fx(vt, "fade count", b, aj + (L.kind === "bar" ? 0.1 : 0.9), aj + (L.kind === "bar" ? 0.85 : 1.4));
+        }
+      });
+      if (L.kind === "line" && lo < 0 && hi > 0) {
+        var z0 = mk("path", { "class": "v-baseline", d: "M" + r1(px) + "," + r1(Y(0)) + "H" + r1(px + L.pw) }, pg);
+        fx(z0, "fade", b, a, a + REVEAL);
+      }
+      if (L.kind === "line" && pts.length) {
+        var path = mk("path", { "class": "v-line t-" + tone, d: pathD(pts, false), "data-vis-id": name }, marks);
+        fx(path, "draw", b, a, a + 1.0, { ease: "io3" });
+        var last = pts[pts.length - 1];
+        var dot = mk("circle", { "class": "v-dot t-" + tone, cx: r1(last[0]), cy: r1(last[1]), r: 8 }, marks);
+        fx(dot, "fade", b, a + 0.9, a + 1.2);
+      }
+      // 범주 이름은 가장자리(바로 아래에 패싯이 없는 패싯)에만. 고르기로 낮추지 않는다(축 글)
+      if (!below) {
+        var cg = mk("g", { "class": "v-facet-cats" }, pg);
+        cats.forEach(function (cat, j) {
+          var ct = label(cg, px + cw * (j + 0.5), y0 + 42, cat, "v-cat");
+          fx(ct, "fade", b, a, a + REVEAL);
+        });
+      }
+      // 값 축은 왼쪽 열에만. 단위는 맨 윗줄 축에만 단다
+      if (L.showAxis && col === 0) {
+        axis(c, gAxis, { dir: "y", min: lo, max: hi, unit: row === 0 ? suffix : "", at: { x0: L.axisW - LINE_AXIS_GAP, y0: y0, len: track }, b: b });
+      }
+      c.desc.push(name + " " + cats.map(function (cat, j) { var v = j < vals.length ? vals[j] : null; return cat + " " + (v === null ? "없음" : fmt(v, dec) + suffix); }).join(", "));
+    });
+    c.fig.__visFacet = { kind: L.kind, lo: lo, max: hi, track: track, pxPerUnit: k, floors: floors };
+    note(c);
+  };
+
   // ── key: 따로 쓰는 범례 줄. 그림에 쓴 표식과 같은 class 로 그려서 모양이 그대로 맞는다 ──
   // data: {items:[{mark:"bar|main|alt|closed|bubble|line|dot", tone?, label, b?}], dir:"row|col"}
   builders.key = function (c, svg) {
@@ -1944,7 +2225,7 @@
   });
 
   window.DeckVis = {
-    version: "1.2.0",
+    version: "1.3.0",
     build: build,
     radius: radius,
     define: define,

@@ -50,6 +50,15 @@
     "font:500 16px/1.4 var(--font-sans,system-ui),sans-serif;text-align:center;pointer-events:none;display:none}",
     ".aud-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}",
     "html.phone.portrait .aud-hint{display:block}",
+    // 갈림길 표 줄(2026-12-11, branch.js 의 data-branch 장). 무대 창이 poll 을 연 동안만 아래쪽에 뜬다
+    ".aud-vote{position:fixed;left:12px;right:12px;z-index:41;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;",
+    "pointer-events:none;font:700 15px/1.2 var(--font-sans,system-ui),sans-serif;color:var(--ui-fg);word-break:keep-all}",
+    ".aud-vote.show{display:flex}",
+    ".aud-vote>*{pointer-events:auto}",
+    ".aud-vote-say{flex-basis:100%;display:flex;justify-content:center}",
+    ".aud-vote-say span{padding:6px 12px;border-radius:8px;background:var(--ui-bg);font-weight:500;text-align:center}",
+    ".aud-vote.tight .aud-vote-say{display:none}",
+    ".aud-vote .aud-btn{max-width:100%;white-space:normal;line-height:1.25;padding:8px 16px}",
     // captions.band: 무대 창 자막은 슬라이드 아래 전용 띠에만 앉는다(2026-12-05 사용자 '화면을 많이가리면 안되지')
     "html.cc-band .stage-viewport{bottom:var(--cc-band)}",
     "html.cc-band .aud-cc{top:auto!important;bottom:4px!important;max-width:calc(100vw - 32px);padding:4px 18px;border-radius:8px;",
@@ -85,6 +94,7 @@
   var spoken = "ko"; // 발표자가 말하는 언어(STAGE_CONFIG.captions.lang). 번역된 쪽을 가리는 데 쓴다
   var stageRef = null;
   var bandOn = false; // captions.band 덱의 무대 창
+  var voteBar = null; // 갈림길 표 줄(청중 화면)
 
   function ensureBox() {
     if (box) return;
@@ -170,9 +180,15 @@
       }
     }
     var navH = 52;
-    if (nav) nav.style.bottom = (bottom >= navH + 16 ? 12 : bottom + 12) + "px";
+    var navBottom = bottom >= navH + 16 ? 12 : bottom + 12;
+    if (nav) nav.style.bottom = navBottom + "px";
     var navShown = nav && getComputedStyle(nav).display !== "none";
-    var lift = navShown ? navH + 12 : 0;
+    // 표 줄은 넘김 단추 위에 쌓고, 자막은 그 위로 올린다
+    var voteShown = !!(voteBar && voteBar.classList.contains("show"));
+    // 슬라이드 아래 띠가 좁으면(가로 화면) 안내 줄을 접어 단추만 남긴다. 슬라이드를 덜 가린다
+    if (voteBar) voteBar.classList.toggle("tight", bottom < 150);
+    if (voteShown) voteBar.style.bottom = (navShown ? navBottom + navH + 8 : navBottom) + "px";
+    var lift = (navShown ? navH + 12 : 0) + (voteShown ? voteBar.offsetHeight + 8 : 0);
     if (box) {
       if (bottom >= 96 + lift) {
         box.style.top = (r.bottom + 8) + "px";
@@ -297,6 +313,69 @@
       live.on("status", render);
       live.on("slide", render);
       live.on("caption", function (c) { showCaption(c); });
+    }
+
+    // 갈림길 표: 무대 창이 poll 을 연 동안 갈래 단추를 띄운다. 이 폰은 표지 하나로 한 표를 내고, 다른 갈래를 누르면 표를 옮긴다
+    if (live && live.vote) {
+      voteBar = el("div", "aud-vote");
+      voteBar.setAttribute("role", "group");
+      voteBar.setAttribute("aria-label", "이어 갈 갈래 고르기");
+      var say = el("div", "aud-vote-say");
+      var sayText = el("span", "");
+      sayText.setAttribute("role", "status");
+      say.appendChild(sayText);
+      voteBar.appendChild(say);
+      document.body.appendChild(voteBar);
+      var voteFor = "";
+      var voteBtns = [];
+      var labelsOf = function (p) {
+        var slide = null;
+        for (var i = 0; i < stage.slides.length; i++) if (stage.slides[i].dataset.id === p.id) slide = stage.slides[i];
+        var names = {};
+        var found = slide && window.StageBranch ? window.StageBranch.choicesOf(slide) : [];
+        found.forEach(function (c) { names[c.to] = c.label; });
+        return (p.choices || []).map(function (to) { return { to: to, label: names[to] || to }; });
+      };
+      var whyText = function (why) {
+        if (why === "poll closed") return "표 받기가 끝났습니다";
+        if (why === "bad choice") return "이 화면의 덱이 발표 화면과 다릅니다. 새로 고쳐 주세요";
+        if (why === "not connected") return "연결이 끊겼습니다. 다시 붙으면 다시 냅니다";
+        return "다시 눌러 주세요";
+      };
+      var renderVote = function () {
+        var p = live.poll;
+        if (!p || !p.open || live.status !== "online") {
+          if (voteBar.classList.contains("show")) {
+            voteBar.classList.remove("show");
+            relayout();
+          }
+          return;
+        }
+        if (voteFor !== p.id) {
+          voteFor = p.id;
+          voteBtns.forEach(function (b) { voteBar.removeChild(b); });
+          voteBtns = labelsOf(p).map(function (c) {
+            var b = button(c.label);
+            b.dataset.to = c.to;
+            b.addEventListener("click", function () { live.vote(voteFor, c.to); });
+            voteBar.appendChild(b);
+            return b;
+          });
+        }
+        var mine = live.ballot[p.id];
+        voteBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(!!mine && mine.state !== "no" && mine.choice === b.dataset.to));
+        });
+        sayText.textContent = !mine ? "발표가 이어 갈 쪽을 골라 주세요" :
+          mine.state === "ok" ? "표가 들어갔습니다. 다른 쪽을 누르면 표를 옮깁니다" :
+          mine.state === "sent" ? "표를 보내는 중" : "표가 들어가지 않았습니다(" + whyText(mine.why) + ")";
+        voteBar.classList.add("show");
+        relayout();
+      };
+      live.on("poll", renderVote);
+      live.on("ballot", renderVote);
+      live.on("status", renderVote);
+      renderVote();
     }
     render();
     relayout();

@@ -406,7 +406,8 @@
     return v.toLowerCase().replace(/\s+/g, "");
   }
   function isClear(c) {
-    return !c || c === "transparent" || /^rgba\(.*,\s*0(\.0*)?\)$/.test(c);
+    // color(srgb 0 0 0 / 0) 같은 color-mix() 계산값의 투명도 0 도 투명으로 본다(12/10)
+    return !c || c === "transparent" || /^rgba\(.*,\s*0(\.0*)?\)$/.test(c) || /\/\s*0(\.0*)?\)$/.test(c);
   }
   // 첫 그림만 바로 잰다. 넘길 때는 이 작업이 끝난 뒤(setTimeout 0)에 잰다. _render 안에서 getComputedStyle 로 스타일을 계산시키면
   // 전환이 도는 중에 새 넘김으로 자를 때 떠나는 장이 아직 tr-instant(transition: none)를 단 채 계산돼 같은 작업 안에서 끝 상태(숨김)로

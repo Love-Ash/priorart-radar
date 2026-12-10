@@ -8,7 +8,7 @@
 
   덱 계약 (자세한 것은 _scene_build_20261129/SPEC.md 의 A 절)
   - 슬라이드 data-beats="4" 또는 "0.8/3/0.4, 1.2/3, 2/4"(비트마다 dur/hold/delay, 기본 dur 0.8). 단계 수는 stage.js 가 정한다.
-  - 요소 data-fx="rise|blur|focus|focus-slow|fade|scale|drop|track|type|draw|grow-x|grow-y|count|move|light|zoom-num|num|count-base|num-label|mask-up|mask-right|spot|floor|co-text"(빈칸으로 여럿),
+  - 요소 data-fx="rise|blur|focus|focus-slow|fade|scale|drop|track|type|draw|grow-x|grow-y|count|move|light|zoom-num|num|count-base|num-label|mask-up|mask-right|spot|floor|co-text|pop|swap"(빈칸으로 여럿),
     data-b(비트, 기본 0), data-at="0.2-0.9"(그 비트 안 초 구간), data-ease(이름, outBack(s), 실측 곡선 cubic-bezier(…)·linear(…)·spring(k, c, m),
     12/10 E0. 아래 '실측 곡선 입력' 절), data-out(퇴장 비트), data-out-at,
     data-by="word|glyph|line|none"(rise·blur·focus 기본 none, drop word, track·type glyph), data-stagger(비율, 기본 0.5),
@@ -322,6 +322,80 @@
     // 기준값 굴리기 = 정지 0.70 + 롤 명목 1.90(D02, 보이는 착지 약 1.07), 숫자 라벨 0.40(D04), 마스크 막대 0.58(D07 550~600ms),
     // 바닥 0.50(A05), 지시선 글 0.20(D11)
     "zoom-num": 0.933, num: 0.45, "count-base": 2.60, "num-label": 0.40, "mask-up": 0.58, "mask-right": 0.58, floor: 0.50, "co-text": 0.20 };
+  // ── 홍보 화법(2026-12-10, 장이나 main 의 data-register="promo") ─────────────────────────────
+  // IR·마케팅·출시 자료의 두 번째 화법. 클래식 기본값은 그대로 두고, 아래 값은 실측 사냥(wf_353a40eb-755, 60fps 프레임 캡처와 곡선 맞춤,
+  // A:/ClaudeScratch/ref_hunt_20261209p/synthesis/VOCABULARY.txt)에서 옮겼다. 재지 못해 정한 값은 그렇다고 적었다.
+  //   pop   (V03) 커지며 한 번 넘치고 앉는다. 곡선은 원본을 60fps 로 뜬 값(linear())이다. 원본에 맞춘 용수철 식은 정점을 덜 잡아
+  //         (점 말풍선 spring(337.4, 22.55) 은 넘침 8.7%) 쓰지 않았다. 기준점은 가운데(원본 상자 중심이 프레임 내내 고정).
+  //         기본: Jitter 점 말풍선 폭 0→123px 0.40초. 정수 화소 ±1px 계단(135, 135, 137, 135)은 3점 평균으로 골라 넘침 10.3%
+  //               (생값 11.4%. 계단 그대로면 작은 팝이 깜빡임 규칙 R3 에 걸렸다, 12/10 반증 검토)
+  //         soft: Jitter 버튼 배율 0→1 0.80초 넘침 4.0%(원본 css_linear 그대로)
+  //         bold: mymind 재생 버튼. 원본은 배율 1.15 에서 1.0 으로 줄며 0.95 까지 한 번 내려갔다 앉는다(0.20초). 그래서 출발 배율 기본이
+  //               1.15 다(scene.css --pop-from-d). 0 에서 키우려면 --pop-from:0 을 주는데 그러면 1.33배까지 넘친다
+  //         홍보 화법이 아니어도 쓸 수 있고, 넘침이라 S15 가 센다(홍보 장은 장마다)
+  //   swap  (V04) 같은 자리에서 .swap-a 가 .swap-b 로 바뀐다(칩·알약·버튼 라벨). 곡선은 Cal 히어로에서 새 상태(패널·달력 격자)가
+  //         들어올 때 잰 불투명도 cubic-bezier(0.021, 0.036, 0.586, 0.991) 199ms 다. 옛 상태가 사라지는 방식은 원본에서 재지 못해
+  //         같은 곡선을 거꾸로 쓴다(그 사이 두 글이 반투명으로 겹친다). 칩 글자의 교체 시각은 원본에서 프레임 관찰값이다.
+  //         data-swap="cut" 은 구간이 열린 첫 프레임에 바로 바뀌는 하드컷(토스페이먼츠 결제창의 한 프레임 컷)
+  //   type  (V02) 홍보 화법에서는 글자 간격이 2프레임(33ms)과 가끔 3프레임(50ms) 사이에서 흔들린다. 원본 근거는 Framer 프롬프트의
+  //         프레임 판독 '글자당 약 33ms, 2~3프레임'이고(곡선 값 아님), 3프레임이 나오는 비율 0.25 와 그에 따른 평균 속도(37.5ms)는
+  //         재지 못해 정한 값이다. 시드는 요소 id·글로 고정해 매번 같다. data-type-beat="even|human" 으로 고른다
+  //   rows  (V01) craft.js 가 맡는다(홍보 화법에서 Stripe 표 채움)
+  var POP = {
+    // Jitter Text Messages 회색 점 말풍선 폭(A:/ClaudeScratch/ref_hunt_20261209p/judge-kinetic-promo/fit_tm_gray_pop_w.json series 0~24 프레임,
+    // 양 끝을 뺀 점은 앞뒤 프레임과의 3점 평균)
+    "": { len: 0.4, ease: "linear(0, 0.1707 4.167%, 0.336 8.333%, 0.4824 12.5%, 0.6098 16.667%, 0.7182 20.833%, 0.813 25%, 0.8916 29.167%, " +
+      "0.9566 33.333%, 1.0081 37.5%, 1.0488 41.667%, 1.0759 45.833%, 1.0921 50%, 1.103 54.167%, 1.103 58.333%, 1.1003 62.5%, 1.0894 66.667%, " +
+      "1.0786 70.833%, 1.065 75%, 1.0515 79.167%, 1.0407 83.333%, 1.0298 87.5%, 1.019 91.667%, 1.0081 95.833%, 1)" },
+    // Jitter 홈 히어로 버튼 배율 0→1(cap-kinetic-promo/jitter-home-hero_r2/curves.json _buttonWrapper s 의 css_linear)
+    soft: { len: 0.8, ease: "linear(0, 0.0903 2.083%, 0.1718 4.167%, 0.2665 6.25%, 0.3635 8.333%, 0.4626 10.42%, 0.563 12.5%, 0.6632 14.58%, " +
+      "0.7595 16.67%, 0.8459 18.75%, 0.9156 20.83%, 0.9655 22.92%, 0.998 25%, 1.018 27.08%, 1.03 29.17%, 1.036 31.25%, 1.04 33.33%, 1.04 35.42%, " +
+      "1.04 37.5%, 1.038 39.58%, 1.036 41.67%, 1.034 43.75%, 1.031 45.83%, 1.028 47.92%, 1.026 50%, 1.023 52.08%, 1.02 54.17%, 1.017 56.25%, " +
+      "1.015 58.33%, 1.012 60.42%, 1.01 62.5%, 1.008 64.58%, 1.006 66.67%, 1.005 68.75%, 1.003 70.83%, 1.002 72.92%, 1.001 75%, 0.9998 77.08%, " +
+      "0.999 79.17%, 0.9983 81.25%, 0.9979 83.33%, 0.9976 85.42%, 0.9974 87.5%, 0.9975 89.58%, 0.9976 91.67%, 0.998 93.75%, 0.9985 95.83%, " +
+      "0.9991 97.92%, 1)" },
+    // mymind 재생 버튼 배율 1.15→1.0(cap-app-promo/app-mymind/curves.json s 의 css_linear). 출발 배율 1.15 는 scene.css 가 준다
+    bold: { len: 0.2, from: 1.15, ease: "linear(0, 0.05133 8.334%, 0.214 16.67%, 0.4787 25%, 0.7933 33.33%, 1.074 41.67%, 1.259 50%, 1.331 58.33%, " +
+      "1.315 66.67%, 1.236 75%, 1.119 83.33%, 1.029 91.67%, 1)" }
+  };
+  var SWAP_EASE = "cubic-bezier(0.021, 0.036, 0.586, 0.991)";
+  var SWAP_LEN = 0.2;
+  var SWAP_CUT_LEN = 1 / 60;
+  var TYPE_HUMAN_FRAME = 1 / 60;
+  var TYPE_HUMAN_P3 = 0.25;
+  FX_EASE.pop = easeOf(POP[""].ease);
+  FX_LEN.pop = POP[""].len;
+  FX_EASE.swap = easeOf(SWAP_EASE);
+  FX_LEN.swap = SWAP_LEN;
+  // 가장 가까운 data-register(장이 main 을 이긴다). 모르는 값은 클래식으로 본다(scene_check S20 이 알린다)
+  function registerOf(node) {
+    var r = node && node.closest ? node.closest("[data-register]") : null;
+    return r ? (r.getAttribute("data-register") || "").trim().toLowerCase() : "";
+  }
+  // 시드 고정 의사난수(FNV-1a 해시 → mulberry32). 같은 글은 같은 박자로 찍힌다(되감기·내보내기 같은 그림)
+  function seeded(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    var a = h >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // 사람 박자 시간표: 글자 g 가 보이는 시각(초) t[g] 와 전체 길이. 첫 글자도 자기 간격만큼 기다린다(구간이 열린 첫 프레임에 찍으면
+  // 첫 간격만 한 프레임으로 짧아졌다, 12/10 이식 시험). 마지막 글자가 구간 끝에 찍힌다. data-cps 를 주면 평균 간격이 1/cps 가 되게 늘이거나 줄인다
+  function humanSchedule(node, total, cps) {
+    var rnd = seeded((node.id || "") + "|" + (node.getAttribute("aria-label") || node.textContent || ""));
+    var gaps = [], sum = 0;
+    for (var g = 0; g < total; g++) { var d = (rnd() < TYPE_HUMAN_P3 ? 3 : 2) * TYPE_HUMAN_FRAME; gaps.push(d); sum += d; }
+    var scale = cps > 0 ? (total / cps) / Math.max(1e-6, sum) : 1;
+    var t = [], acc = 0;
+    for (var q = 0; q < total; q++) { acc += gaps[q]; t.push(acc * scale); }
+    return { t: t, len: sum * scale };
+  }
   var FX_LEN_CAPTION = 0.40;
   var FX_LEN_PANEL = 0.60;
   var FX_LEN_CALLOUT = 0.40;
@@ -803,6 +877,21 @@
       if ((main === "grow-x" || main === "grow-y") && !easeSet && node.getAttribute("data-grow") === "bar") it.ease = ease.barGrow;
       // P2(원리 A11·D11): data-out-fx="cut" 은 0ms 로 치운다
       if (/\bcut\b/.test(node.getAttribute("data-out-fx") || "")) it.outLen = OUT_LEN_CUT;
+      // 12/10 홍보 화법 V03·V04: pop 은 고른 원본 시계열(linear())과 그 길이, swap="cut" 은 한 프레임
+      if (main === "pop") {
+        var pv = (node.getAttribute("data-pop") || "").trim().toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(POP, pv)) pv = "";
+        if (!easeSet) it.ease = easeOf(POP[pv].ease);
+        it.len = POP[pv].len;
+      }
+      if (main === "swap" && (node.getAttribute("data-swap") || "").trim().toLowerCase() === "cut") {
+        it.len = SWAP_CUT_LEN;
+        // 구간이 열린 뒤 첫 프레임에 바로 1(프레임 위상과 상관없이 하드컷. 선형이면 위상에 따라 한 프레임 섞였다, 12/10 반증 검토)
+        if (!easeSet) it.ease = function (x) { return x > 0 ? 1 : 0; };
+      }
+      it.register = registerOf(node);
+      node.__sceneIt = it;
+      it.st = st;
       // P4(원리 A05): 바닥은 글 퇴장 +0.07초에 0.52초로 돌아온다(stripe). 끝을 적으면 그 값이 이긴다
       if (has.floor) {
         it.outLen = FLOOR_OUT_LEN;
@@ -888,6 +977,10 @@
       if (has.type) {
         it.cps = num(node.getAttribute("data-cps"), 16);
         it.keepCaret = node.getAttribute("data-caret") === "keep";
+        // 12/10 V02: 박자. 홍보 화법은 사람 박자가 기본, 클래식은 예전대로 일정 간격
+        var tb = (node.getAttribute("data-type-beat") || (it.register === "promo" ? "human" : "even")).trim().toLowerCase();
+        it.typeHuman = tb === "human";
+        it.typeCps = node.hasAttribute("data-cps") ? it.cps : 0;
       }
       if (has.spot) st.spots.push(parseSpot(node));
       st.items.push(it);
@@ -1460,12 +1553,19 @@
     var kin0 = 0;
     if (it.has.type) {
       var total = it.split ? it.pieces.length : 1;
-      var z = it.z !== null ? it.z : it.a + Math.max(0.05, total / it.cps);
+      // 12/10 V02: 사람 박자면 글자마다 시각표(시드 고정)를 한 번 만들고, 끝을 안 적은 구간은 그 길이를 쓴다
+      if (it.typeHuman && it.split && !it.sched) it.sched = humanSchedule(it.el, total, it.typeCps);
+      var z = it.z !== null ? it.z : it.a + Math.max(0.05, it.sched ? it.sched.len : total / it.cps);
       var kinT = inB ? windowK(it, st, it.b, it.a, z, 0, 1, 0) : 0;
       var koutT = outB ? windowK(it, st, it.ob, it.oa, it.oz !== null ? it.oz : it.oa + Math.max(0.05, total / (it.cps * 2.5)), 0, 1, 0) : 0;
       var kr = kinT * (1 - koutT);
       kin0 = kinT;
       var shown = kr > 0 ? Math.min(total, Math.ceil(kr * total - 1e-9)) : 0;
+      if (it.sched && kr > 0) {
+        var at = kr * it.sched.len;
+        shown = 0;
+        while (shown < total && it.sched.t[shown] < at + 1e-9) shown++;
+      }
       if (shown !== it.shown) {
         for (var g = 0; g < it.pieces.length; g++) {
           var pe = it.pieces[g].els[0];
@@ -2324,15 +2424,65 @@
   }
 
   // 장 바탕이 밝은가(상대 휘도 0.5 넘음). 바탕이 투명하면 문서 바탕을 본다
+  // 계산된 색 문자열을 {r,g,b(0~255),a} 로. rgb()/rgba() 와 color-mix() 계산값(color(srgb …), oklab(), oklch()) 을 읽는다
+  var camParseColor = function (c) {
+    c = c || '';
+    var m = /rgba?\(([^)]+)\)/.exec(c);
+    if (m) {
+      var q = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);
+      return {r: q[0], g: q[1], b: q[2], a: q.length > 3 ? q[3] : 1};
+    }
+    // color-mix() 계산값. color(srgb …) 는 0~1, oklab()/oklch() 는 sRGB 로 바꾼다(12/10, 이 꼴을 못 읽어 바탕을 건너뛰던 구멍)
+    var nums = function (s) {
+      return s.split(/[ ,\/]+/).filter(Boolean).map(function (v) {
+        return v === 'none' ? 0 : (v.slice(-1) === '%' ? parseFloat(v) / 100 : parseFloat(v));
+      });
+    };
+    var cl = function (v) { return Math.min(1, Math.max(0, v)); };
+    m = /color\(srgb\s+([^)]+)\)/.exec(c);
+    if (m) {
+      var s = nums(m[1]);
+      return {r: cl(s[0]) * 255, g: cl(s[1]) * 255, b: cl(s[2]) * 255, a: s.length > 3 ? cl(s[3]) : 1};
+    }
+    m = /okl(ab|ch)\(([^)]+)\)/.exec(c);
+    if (m) {
+      var o = nums(m[2]), L = o[0], A = o[1], B = o[2];
+      if (m[1] === 'ch') { var h = o[2] * Math.PI / 180; A = o[1] * Math.cos(h); B = o[1] * Math.sin(h); }
+      var l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+      var mm = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+      var ss = Math.pow(L - 0.0894841775 * A - 1.2914855480 * B, 3);
+      var lin = [4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * ss,
+                 -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * ss,
+                 -0.0041960863 * l - 0.7034186147 * mm + 1.7076147010 * ss];
+      var enc = lin.map(function (v) {
+        v = Math.min(1, Math.max(0, v));
+        return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+      });
+      return {r: enc[0], g: enc[1], b: enc[2], a: o.length > 3 ? o[3] : 1};
+    }
+    // 나머지 꼴(lab(), lch(), color(display-p3 …) 등)은 1px 캔버스에 칠해 브라우저가 바꾼 sRGB 픽셀을 읽는다.
+    // 못 읽는 값은 검은 바탕과 흰 바탕에서 fillStyle 이 갈린다
+    if (!/^[a-z-]+\(/i.test(c.trim())) return null;
+    try {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 1;
+      var x = cv.getContext('2d');
+      x.fillStyle = '#000'; x.fillStyle = c; var f1 = x.fillStyle;
+      x.fillStyle = '#fff'; x.fillStyle = c;
+      if (f1 !== x.fillStyle) return null;
+      x.clearRect(0, 0, 1, 1); x.fillRect(0, 0, 1, 1);
+      var d = x.getImageData(0, 0, 1, 1).data;
+      return {r: d[0], g: d[1], b: d[2], a: d[3] / 255};
+    } catch (e) { return null; }
+  };
+
   function camBgLight(slide) {
     var els = [slide, document.body, document.documentElement];
     for (var i = 0; i < els.length; i++) {
       if (!els[i]) continue;
-      var m = (getComputedStyle(els[i]).backgroundColor || "").match(/rgba?\(([^)]+)\)/);
-      if (!m) continue;
-      var v = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
-      if (v.length > 3 && v[3] === 0) continue;
-      var lin = v.slice(0, 3).map(function (c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+      var col = camParseColor(getComputedStyle(els[i]).backgroundColor);
+      if (!col) continue;
+      if (col.a === 0) continue;
+      var lin = [col.r, col.g, col.b].map(function (c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
       return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.5;
     }
     return false;
@@ -2466,6 +2616,18 @@
     ease: ease,
     easeOf: easeOf,
     springDur: springDur,
+    // 12/10: 요소의 들어오기 구간 길이(초). 끝을 안 적었으면 효과 기본 길이, 그것도 없으면 비트 끝까지, 비트 dur 로 자른다(windowK 와 같다).
+    // craft.js(홍보 화법 rows)와 chat.js 가 진행도 --kr 을 초로 바꿀 때 쓴다. 장면 요소가 아니면 null
+    windowOf: function (el) {
+      var it = el && el.__sceneIt;
+      if (!it || !it.st || !it.st.beats || it.b >= it.st.n) return null;
+      var dur = it.st.beats[it.b].dur;
+      var a = Math.min(it.a, Math.max(0, dur - 0.001));
+      var z = it.z !== null && it.z !== undefined ? it.z : (it.len > 0 ? it.a + it.len : dur);
+      return Math.max(0.001, Math.min(z, dur) - a);
+    },
+    registerOf: registerOf,
+    POP: POP,
     toast: toast,
     define: function (name, def) {
       registry[name] = def;

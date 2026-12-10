@@ -201,31 +201,31 @@ svg.scene-pic:not([data-world="off"]),
   background-image:
     var(--world-grain-img, none),
     /* 1 광원: 한 점에서 멀어질수록 빠르게 준다(거리 제곱 감쇠를 마디 다섯으로) */
-    radial-gradient(circle var(--world-light-r) at var(--world-light-x) var(--world-light-y),
+    radial-gradient(circle var(--world-light-r) at var(--world-light-x) var(--world-light-y), /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
       color-mix(in srgb, var(--world-light, var(--accent)) var(--world-light-a), transparent) 0%,
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.5), transparent) 9%,
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.22), transparent) 24%,
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.07), transparent) 50%,
       transparent 100%),
     /* 2 바닥에 떨어진 빛 웅덩이(광원 아래 바닥면 위의 납작한 타원) */
-    radial-gradient(ellipse calc(var(--world-light-r) * 0.62) calc(var(--world-light-r) * 0.1) at var(--world-light-x) calc(var(--world-horizon) + 8%),
+    radial-gradient(ellipse calc(var(--world-light-r) * 0.62) calc(var(--world-light-r) * 0.1) at var(--world-light-x) calc(var(--world-horizon) + 8%), /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.55), transparent) 0%,
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.15), transparent) 45%,
       transparent 100%),
     /* 3 지평선 안개(대기 원근: 먼 곳일수록 빛 색 쪽으로 옅어진다) */
-    linear-gradient(to bottom,
+    linear-gradient(to bottom, /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
       transparent calc(var(--world-horizon) - 18%),
       color-mix(in srgb, var(--world-haze, color-mix(in srgb, var(--world-light, var(--accent)) 50%, var(--fg))) calc(var(--world-haze-a) * 0.4), transparent) calc(var(--world-horizon) - 6%),
       color-mix(in srgb, var(--world-haze, color-mix(in srgb, var(--world-light, var(--accent)) 50%, var(--fg))) var(--world-haze-a), transparent) var(--world-horizon),
       color-mix(in srgb, var(--world-haze, color-mix(in srgb, var(--world-light, var(--accent)) 50%, var(--fg))) calc(var(--world-haze-a) * 0.3), transparent) calc(var(--world-horizon) + 5%),
       transparent calc(var(--world-horizon) + 14%)),
     /* 4 바닥면: 지평선에서 시작해 가까울수록 짙다 */
-    linear-gradient(to bottom,
+    linear-gradient(to bottom, /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
       transparent var(--world-horizon),
       color-mix(in srgb, var(--fg) calc(var(--world-floor-a) * 0.45), transparent) calc(var(--world-horizon) + 0.3%),
       color-mix(in srgb, var(--fg) var(--world-floor-a), transparent) 100%),
     /* 5 빛에서 먼 가장자리 그늘 */
-    radial-gradient(circle calc(var(--world-light-r) * 1.9) at var(--world-light-x) var(--world-light-y),
+    radial-gradient(circle calc(var(--world-light-r) * 1.9) at var(--world-light-x) var(--world-light-y), /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
       transparent 38%,
       color-mix(in srgb, #000 calc(var(--world-shade-a) * 0.5), transparent) 72%,
       color-mix(in srgb, #000 var(--world-shade-a), transparent) 100%);
@@ -236,13 +236,13 @@ svg.scene-pic:not([data-world="off"]),
   background-repeat: repeat, no-repeat, no-repeat;
   background-image:
     var(--world-grain-img, none),
-    radial-gradient(circle var(--world-light-r) at var(--world-light-x) var(--world-light-y),
+    radial-gradient(circle var(--world-light-r) at var(--world-light-x) var(--world-light-y), /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
       color-mix(in srgb, var(--world-light, var(--accent)) var(--world-light-a), transparent) 0%,
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.5), transparent) 9%,
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.22), transparent) 24%,
       color-mix(in srgb, var(--world-light, var(--accent)) calc(var(--world-light-a) * 0.07), transparent) 50%,
       transparent 100%),
-    radial-gradient(circle calc(var(--world-light-r) * 1.9) at var(--world-light-x) var(--world-light-y),
+    radial-gradient(circle calc(var(--world-light-r) * 1.9) at var(--world-light-x) var(--world-light-y), /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
       transparent 38%,
       color-mix(in srgb, #000 calc(var(--world-shade-a) * 0.5), transparent) 72%,
       color-mix(in srgb, #000 var(--world-shade-a), transparent) 100%);
@@ -294,7 +294,7 @@ svg.scene-pic:not([data-world="off"]),
 .slide .world-shadow,
 .world-shadow {
   fill: var(--world-shadow-fill, color-mix(in srgb, #000 var(--world-shadow-a), transparent));
-  background: radial-gradient(closest-side, color-mix(in srgb, #000 var(--world-shadow-a), transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, #000 var(--world-shadow-a), transparent), transparent); /* deslop-ignore: 지구본 장면의 빛·그림자 층(장식 배경이 아니라 광원 효과) */
 }
 
 .world-shadow-0 {
@@ -318,6 +318,18 @@ svg.scene-pic:not([data-world="off"]),
   stroke-linecap: round;
 }
 
+/* ── rows 홍보 화법(12/10 V01, Stripe 거래 표 실측): 행은 그대로 서 있고 칸이 열 순서로 켜진다. 마지막 열만 옆에서 밀려 앉는다.
+   craft.js 가 칸(.craft-cell)마다 --ck(켜짐 0~1)와 마지막 열의 --cx(남은 거리 px)를 쓴다 ── */
+[data-fx~="rows"].rows-promo .craft-row {
+  --rk: 1;
+  --ry: 0;
+}
+
+[data-fx~="rows"].rows-promo .craft-cell {
+  opacity: var(--ck, 0);
+  transform: translate3d(var(--cx, 0px), 0, 0);
+}
+
 /* ── 인쇄는 값과 상관없이 끝 모습 ── */
 
 @media print {
@@ -326,7 +338,8 @@ svg.scene-pic:not([data-world="off"]),
   [data-fx~="rows"] .craft-row > td,
   [data-fx~="rows"] .craft-row:not(tr),
   [data-fx~="press"],
-  [data-fx~="rows"] .craft-cell {
+  [data-fx~="rows"] .craft-cell,
+  [data-fx~="rows"].rows-promo .craft-cell {
     clip-path: none;
     transform: none;
     opacity: 1;

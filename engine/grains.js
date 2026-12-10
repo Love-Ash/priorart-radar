@@ -60,7 +60,27 @@
     if (name.charAt(0) === "#") return hexRgb(name);
     var map = { fg: "--fg", fg2: "--fg-2", muted: "--muted", hot: "--accent" };
     var v = getComputedStyle(slide).getPropertyValue(map[name] || ("--" + name)).trim();
-    return v.charAt(0) === "#" ? hexRgb(v) : [243, 241, 236];
+    if (v.charAt(0) === "#") return hexRgb(v);
+    // # 이 아닌 토큰 값(rgb(), color-mix(), oklch() 등)은 1px 캔버스에 칠해 sRGB 픽셀로 읽는다(12/11). 예전엔 # 이 아니면 모두 크림색으로 읽었다
+    return pixelRgb(v) || [243, 241, 236];
+  }
+  var colorProbe = null;
+  function pixelRgb(v) {
+    if (!v) return null;
+    try {
+      if (!colorProbe) {
+        var cv = document.createElement("canvas");
+        cv.width = cv.height = 1;
+        colorProbe = cv.getContext("2d", { willReadFrequently: true });
+      }
+      var x = colorProbe;
+      x.fillStyle = "#000"; x.fillStyle = v; var f1 = x.fillStyle;
+      x.fillStyle = "#fff"; x.fillStyle = v;
+      if (f1 !== x.fillStyle) return null; // 캔버스가 못 읽는 값은 앞 값이 남아 두 번이 갈린다
+      x.clearRect(0, 0, 1, 1); x.fillRect(0, 0, 1, 1);
+      var d = x.getImageData(0, 0, 1, 1).data;
+      return d[3] ? [d[0], d[1], d[2]] : null;
+    } catch (e) { return null; }
   }
   function hexRgb(h) {
     h = h.replace("#", "");

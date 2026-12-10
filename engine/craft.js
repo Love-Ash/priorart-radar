@@ -17,6 +17,8 @@
   - rows   표의 행이 같은 열 기준선을 지키며 잘림 상자 안에서 차례로 올라와 살짝 넘쳤다 자리 잡는다. 머리행은 처음부터 있다.
            근거: Stripe 제작자 표 클립(6.9초) 0.8초, 4.6초, 6.8초 부근(같은 열 구조에 행을 넣고 정렬을 유지한 채 등장 간격과 경로를 조정).
            data-row-stagger(0~0.9, 기본 0.55)가 행 사이 겹침이다. 행은 tbody tr, 없으면 [data-row], 없으면 직계 자식.
+           12/10 홍보 화법(data-register="promo" 나 data-rows="promo"): 행이 제자리에서 켜지고 열이 차례로, 마지막 열이 옆에서 밀려 앉는다
+           (Stripe 거래 표 60fps 실측, 아래 PROMO_ROWS). 머리말의 '살짝 넘쳤다'는 12/3 에 뺐다(지금 곡선은 out3, 넘침 0)
   - press  버튼이나 아이콘이 눌렸다 되튀고 상태가 바뀐다. 안쪽 [data-press-icon] 은 돌며 자리를 옮기고, 눌린 순간 is-done 이 붙는다.
            근거: Stripe 제작자 아이콘 클립(3초, 작은 아이콘의 회전과 위치 변화, 도착과 잔동작).
            data-press-turn(도, 기본 180). .press-a / .press-b 자식이 있으면 눌린 뒤 b 로 바뀐다.
@@ -53,7 +55,49 @@
     return Array.prototype.slice.call(list);
   }
 
+  // ── rows 홍보 화법(12/10 V01, Stripe Borderless 거래 표 60fps 실측) ─────────────────────────
+  // 행은 올라오지 않고 제자리에서 켜진다. 행 시작 간격 0.16초(실측 150~175ms), 같은 행 안의 열은 0.05초씩(금액 0, 통화 +50, 유형 +100ms),
+  // 마지막 열은 +0.025초 더 늦게(상대방 +170~180ms) 32px 오른쪽에서 밀려 들어와 앉는다. 열 시차는 4열 표 하나에서만 쟀다(3열·5열의 마지막 열
+  // 시각은 같은 규칙을 넓힌 것이고 재지 않았다). 칸이 켜지는 데 0.15초(실측 약 150ms, 곡선 모양은 재지 못해 out3).
+  // 마지막 열 미끄러짐: 원본은 32px, 약 0.17초, 프레임당 5px 에서 2px 세 값을 쟀는데 셋은 한꺼번에 맞지 않는다(5→2px 가 곧게 줄면 35.7px).
+  // 32px 와 0.17초를 지키고 처음·끝 속도 비 5:2 만 따랐다(그래서 프레임당 4.5px 에서 1.8px). 속도가 곧게 준다는 모양은 정한 것이다.
+  // 구간이 짧으면 시간표를 같은 비로 줄인다.
+  // 손잡이: data-row-gap-s, data-col-gap-s, data-cell-s, data-last-slide(px, 0 이면 미끄러짐 없음). data-rows="promo|classic" 이 화법을 이긴다
+  var PROMO_ROWS = { rowGap: 0.16, colGap: 0.05, lastExtra: 0.025, cell: 0.15, slidePx: 32, slide: 0.17 };
+  // 속도가 v0 에서 v1 로 곧게 주는 이동(v0:v1 = 5:2)의 진행도: 평균 속도로 나누면 v(0)=10/7, v(1)=4/7
+  function slideCurve(u) { return u * (10 / 7 - (3 / 7) * u); }
+  function numAttr(el, name, dflt) {
+    var v = parseFloat(el.getAttribute(name));
+    return isFinite(v) && v >= 0 ? v : dflt;
+  }
+
+  function renderRowsPromo(item) {
+    var x = kr(item.el);
+    var key = x.toFixed(4);
+    if (key === item.last) return;
+    item.last = key;
+    var L = (window.DeckScene && window.DeckScene.windowOf && window.DeckScene.windowOf(item.el)) || 1;
+    var p = item.promo, n = item.rows.length, cols = item.cols;
+    var lastOff = cols > 1 ? (cols - 1) * p.colGap + p.lastExtra : 0;
+    var total = (n - 1) * p.rowGap + lastOff + Math.max(p.cell, p.slidePx > 0 ? p.slide : 0);
+    var f = total > L ? L / total : 1;
+    var t = x * L;
+    for (var i = 0; i < n; i++) {
+      var cells = item.cells[i];
+      for (var j = 0; j < cells.length; j++) {
+        var last = cols > 1 && j === cells.length - 1;
+        var start = (i * p.rowGap + (last ? lastOff : j * p.colGap)) * f;
+        var ck = clamp01((t - start) / (p.cell * f));
+        var st = cells[j].style;
+        st.setProperty("--ck", out3(ck).toFixed(4));
+        if (last && p.slidePx > 0) st.setProperty("--cx", (p.slidePx * (1 - slideCurve(clamp01((t - start) / (p.slide * f))))).toFixed(2) + "px");
+      }
+      item.rows[i].classList.toggle("is-in", t >= (i * p.rowGap + lastOff) * f + Math.max(p.cell, p.slide) * f);
+    }
+  }
+
   function renderRows(item) {
+    if (item.promo) return renderRowsPromo(item);
     var x = kr(item.el);
     var n = item.rows.length;
     var s = n > 1 ? item.stagger : 0;
@@ -154,11 +198,30 @@
       if (has(el, "depth")) { prepDepth(el); made = true; }
       if (has(el, "rows")) {
         var it = { el: el, kind: "rows", rows: rowsOf(el), last: "", stagger: Math.max(0, Math.min(0.9, parseFloat(el.getAttribute("data-row-stagger")) || 0.55)) };
+        // 12/10 V01: 화법. data-rows 가 이기고, 없으면 가장 가까운 data-register
+        var mode = (el.getAttribute("data-rows") || "").trim().toLowerCase();
+        if (!mode) {
+          var rg = el.closest ? el.closest("[data-register]") : null;
+          mode = rg && (rg.getAttribute("data-register") || "").trim().toLowerCase() === "promo" ? "promo" : "classic";
+        }
+        it.cells = [];
+        it.cols = 0;
         it.rows.forEach(function (r) {
           r.classList.add("craft-row");
           var cells = r.tagName.toLowerCase() === "tr" ? Array.prototype.slice.call(r.children) : [r];
           cells.forEach(wrapCell);
+          var inner = cells.map(function (c) { return c.querySelector(":scope > .craft-cell") || c; });
+          it.cells.push(inner);
+          it.cols = Math.max(it.cols, inner.length);
         });
+        if (mode === "promo") {
+          it.promo = {
+            rowGap: numAttr(el, "data-row-gap-s", PROMO_ROWS.rowGap), colGap: numAttr(el, "data-col-gap-s", PROMO_ROWS.colGap),
+            lastExtra: PROMO_ROWS.lastExtra, cell: Math.max(1 / 60, numAttr(el, "data-cell-s", PROMO_ROWS.cell)),
+            slidePx: numAttr(el, "data-last-slide", PROMO_ROWS.slidePx), slide: PROMO_ROWS.slide
+          };
+          el.classList.add("rows-promo");
+        }
         items.push(it);
         watchList.push(it);
         made = true;

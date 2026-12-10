@@ -120,7 +120,17 @@
     if (m) return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16), 1];
     m = v.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i);
     if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]];
-    return null;
+    return pixelRGBA(v);
+  }
+  // 캔버스가 rgb() 로 고쳐 주지 않는 색(color-mix() 계산값 color(srgb …), oklab() 등)은 1px 에 칠해 sRGB 픽셀로 읽는다(12/10)
+  function pixelRGBA(col) {
+    try {
+      var cv = document.createElement("canvas"); cv.width = cv.height = 1;
+      var x = cv.getContext("2d");
+      x.clearRect(0, 0, 1, 1); x.fillStyle = col; x.fillRect(0, 0, 1, 1);
+      var d = x.getImageData(0, 0, 1, 1).data;
+      return [d[0], d[1], d[2], d[3] / 255];
+    } catch (err) { return null; }
   }
 
   function toLin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }

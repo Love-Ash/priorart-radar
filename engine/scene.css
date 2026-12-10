@@ -287,6 +287,34 @@ main.deck:not([data-hud="on"]) > .slide[data-layout~="stack"]:has(> .slide-num):
   transform: scale(calc(0.9 + var(--kt, var(--k)) * 0.1));
 }
 
+/* pop(12/10 홍보 화법 V03): 출발 배율(--pop-from, 기본 0)에서 1 로 가며 한 번 넘치고 앉는다. --kt 가 1 을 넘는 동안이 넘침이다.
+   기준점은 --pop-origin(기본 가운데. 원본 점 말풍선도 가운데가 고정이었다). 불투명도는 진행 25% 안에 다 찬다.
+   data-pop="bold"(mymind)는 원본대로 1.15 에서 줄어들며 0.95 까지 내려갔다 앉는다(--pop-from-d) */
+[data-fx~="pop"] {
+  opacity: calc(clamp(0, var(--ki, var(--kr)) * 4, 1) * var(--ko, 1));
+  transform: scale(calc(var(--pop-from, var(--pop-from-d, 0)) + var(--kt, var(--k)) * (1 - var(--pop-from, var(--pop-from-d, 0)))));
+  transform-origin: var(--pop-origin, 50% 50%);
+}
+[data-fx~="pop"][data-pop="bold"] {
+  --pop-from-d: 1.15;
+}
+
+/* swap(12/10 홍보 화법 V04): 같은 칸에 .swap-a 와 .swap-b 를 겹쳐 두고 진행도로 바꾼다. 칸 크기는 둘 중 큰 쪽이라 글이 흔들리지 않는다 */
+[data-fx~="swap"] {
+  display: inline-grid;
+}
+[data-fx~="swap"] > .swap-a,
+[data-fx~="swap"] > .swap-b {
+  grid-area: 1 / 1;
+}
+/* 들어오기(--kt)로 바꾸고 퇴장(--ko)은 둘 다 옅게 한다. --k(=kt×ko)로 바꾸면 퇴장 끝에 .swap-a 가 되살아났다(12/10 반증 검토) */
+[data-fx~="swap"] > .swap-a {
+  opacity: calc((1 - var(--kt, var(--k))) * var(--ko, 1));
+}
+[data-fx~="swap"] > .swap-b {
+  opacity: calc(var(--kt, var(--k)) * var(--ko, 1));
+}
+
 [data-fx~="drop"]:not(.fx-split) {
   opacity: calc(clamp(0, var(--ki, var(--kr)) * 3, 1) * var(--ko, 1));
   transform: translate3d(0, calc((var(--kt, var(--k)) - 1) * var(--drop-dist, 60px)), 0);
@@ -347,7 +375,7 @@ main.deck:not([data-hud="on"]) > .slide[data-layout~="stack"]:has(> .slide-num):
   filter: none;
 }
 
-[data-fx].is-full:is([data-fx~="fade"], [data-fx~="scale"], [data-fx~="rise"], [data-fx~="blur"], [data-fx~="focus"], [data-fx~="focus-slow"], [data-fx~="drop"], [data-fx~="num"], [data-fx~="zoom-num"], [data-fx~="num-label"], [data-fx~="co-text"]):not(.fx-split) {
+[data-fx].is-full:is([data-fx~="fade"], [data-fx~="scale"], [data-fx~="pop"], [data-fx~="rise"], [data-fx~="blur"], [data-fx~="focus"], [data-fx~="focus-slow"], [data-fx~="drop"], [data-fx~="num"], [data-fx~="zoom-num"], [data-fx~="num-label"], [data-fx~="co-text"]):not(.fx-split) {
   opacity: 1;
   transform: none;
   filter: none;
@@ -418,7 +446,7 @@ main.deck:not([data-hud="on"]) > .slide[data-layout~="stack"]:has(> .slide-num):
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse var(--floor-rx, 720px) var(--floor-ry, 432px) at var(--floor-x, 50%) var(--floor-y, 50%),
+  background: radial-gradient(ellipse var(--floor-rx, 720px) var(--floor-ry, 432px) at var(--floor-x, 50%) var(--floor-y, 50%), /* deslop-ignore: floor 효과의 숫자 뒤 방사형 밝기 낮추기(A05, 장식 배경 아님) */
     rgba(0, 0, 0, var(--floor-a, 0.5)) 0%, rgba(0, 0, 0, var(--floor-a, 0.5)) 45%, rgba(0, 0, 0, 0) 100%);
   opacity: var(--k);
 }
@@ -708,6 +736,13 @@ html.mode-export .scene-toast {
 /* ── 인쇄: 단계와 상관없이 모두 보인다 ── */
 
 @media print {
+  /* 인쇄는 모든 단계를 다 보인 모습이다. 방문하지 않은 장의 swap 도 바뀐 뒤(b)로 찍는다 */
+  [data-fx~="swap"] > .swap-a {
+    opacity: 0 !important;
+  }
+  [data-fx~="swap"] > .swap-b {
+    opacity: 1 !important;
+  }
   [data-fx],
   .fx-split .fx-i {
     opacity: 1 !important;

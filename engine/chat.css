@@ -1,0 +1,95 @@
+/*
+  채팅 말풍선(chat.js 짝, 2026-12-10 홍보 화법 V05). 색은 테마 토큰만 쓴다.
+  말풍선은 제품 화면(메신저·AI 채팅)을 다시 그리는 그림이다. 장의 배치 칸이나 강조 상자로 쓰지 않는다.
+  손잡이: --msg-size(글 크기 30px), --msg-pad-x·--msg-pad-y, --msg-radius, --msg-max(최대 폭), --msg-bg·--msg-fg(받은 쪽),
+          --msg-me-bg·--msg-me-fg(보낸 쪽), --chat-gap(말풍선 사이)
+*/
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--chat-gap, 14px);
+}
+
+.msg {
+  position: relative;
+  box-sizing: border-box;
+  max-width: var(--msg-max, 640px);
+  padding: var(--msg-pad-y, 14px) var(--msg-pad-x, 24px);
+  border-radius: var(--msg-radius, 28px);
+  background: var(--msg-bg, color-mix(in srgb, var(--fg) 10%, var(--bg)));
+  color: var(--msg-fg, var(--fg));
+  font-size: var(--msg-size, 30px);
+  line-height: 1.35;
+  overflow: hidden;
+  transform-origin: 50% 50%; /* 점 말풍선은 가운데를 기준으로 튄다(원본 상자 중심이 프레임 내내 고정, 12/10 반증 검토) */
+}
+
+.msg.msg-me {
+  align-self: flex-end;
+  background: var(--msg-me-bg, var(--accent));
+  color: var(--msg-me-fg, var(--bg));
+}
+
+/* 입력 중 점. 말풍선이 늘어나는 동안 사라진다(chat.js 가 opacity 를 쓴다) */
+.msg-dots {
+  position: absolute;
+  left: var(--msg-pad-x, 24px);
+  top: 50%;
+  display: flex;
+  gap: 0.24em;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.msg.msg-me .msg-dots {
+  left: auto;
+  right: var(--msg-pad-x, 24px);
+}
+
+.msg-dots i {
+  display: block;
+  width: 0.3em;
+  height: 0.3em;
+  border-radius: 50%; /* deslop-ignore: 입력 중 점은 동그라미여야 한다(메신저 화면 재연) */
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.msg.is-done .msg-dots,
+.msg-measure .msg-dots {
+  opacity: 0 !important;
+}
+
+.msg-text {
+  display: block;
+}
+
+/* 단어마다 기준선 마스크. 아래 여백을 조금 두어 받침과 내림 획이 잘리지 않게 한다 */
+.msg-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.msg-wi {
+  display: inline-block;
+  transform: translate3d(0, calc((1 - var(--wk, 1)) * 110%), 0);
+}
+
+@media print {
+  .msg {
+    width: auto !important;
+    height: auto !important;
+    opacity: 1 !important;
+  }
+  .msg-dots {
+    display: none;
+  }
+  .msg-wi {
+    transform: none;
+  }
+}

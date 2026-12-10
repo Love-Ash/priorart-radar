@@ -310,23 +310,55 @@ html.mode-export .slide pre.code .hl *,
 .s-title .pa-qr p { margin: 12px 0 0; font: 500 20px/1.2 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
 
 
-/* 00 story: real case (name withheld). Left: patient monitor, grayscale (the shelf they searched). Click: wireframe 3D graphics tinted to the accent (the shelf that blocked them).
-   Both pictures sit on near-black; lighten blend lets the stage colour show through so no rectangle edge is visible. Bottoms share y=860. */
+/* story (v16, teammate script v3): three beats.
+   b0 health-tech monitor + the synonym-packed query a patent attorney writes.
+   b1 the real case: Siemens FIG. 1 (medical words) next to Adobe FIG. 1A (cars), the patent the examiner cited.
+   b2 radar: Siemens in the middle, Adobe on the shelf next door; "Different words, not different worlds." */
 .s-story .sy-title { font-size: 64px; white-space: nowrap; }
-.s-story .sy-img { margin: 0; }
+.s-story .sy-img, .s-story .sy-doc { margin: 0; }
 .s-story .sy-img img { display: block; mix-blend-mode: lighten; }
-.s-story .sy-scan img { width: 560px; height: 560px;
+.s-story .sy-scan img { width: 520px; height: 520px;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: soft rectangular alpha mask on the photo edge, not a background gradient */
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); /* deslop-ignore: same photo edge mask */
   mask-composite: intersect; }
-.s-story .sy-wire img { width: 900px; height: auto; filter: saturate(.45) hue-rotate(28deg) brightness(.92);
-  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); /* deslop-ignore: alpha mask on the wireframe image edge, not a background gradient */
-  mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); } /* deslop-ignore: same image edge mask */
 .s-story .sy-lab { margin: 0; display: grid; gap: 8px; white-space: nowrap; }
-.s-story .sy-lab b { font: 600 36px/1.2 var(--font-sans); color: var(--fg); }
+.s-story .sy-lab b { font: 600 34px/1.2 var(--font-sans); color: var(--fg); }
 .s-story .sy-lab span { font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
 .s-story .sy-hit b { color: var(--accent); }
+
+/* b0: a real Google Patents result page for the attorney-style query */
+.s-story .sy-shot { margin: 0; }
+.s-story .sy-shot img { display: block; width: 960px; height: auto; border-radius: 2px; filter: brightness(.9); }
+.s-story .sy-shot figcaption { margin-top: 14px; font: 500 24px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+/* (old typed-query rules kept below for the backup layout) */
+.s-story .sy-query { margin: 0; width: 980px; }
+.s-story .sy-query figcaption { font: 500 28px/1.3 var(--font-sans); color: var(--fg-2); margin-bottom: 22px; }
+.s-story .sy-query pre { margin: 0; padding: 26px 0 26px 28px; border-left: 2px solid var(--hair-2);
+  font: 400 34px/1.5 var(--font-mono); color: var(--fg); white-space: pre; }
+.s-story .sy-query p { margin: 34px 0 0; font: 500 34px/1.3 var(--font-sans); color: var(--fg); }
+
+/* b1: the two real patent drawings, toned so the paper does not glare */
+.s-story .sy-doc img { display: block; height: auto; border-radius: 2px; }
+.s-story .sy-doc-a img { height: 560px; width: auto; }
+.s-story .sy-doc-b img { height: 560px; width: auto; }
+
+/* b2: radar, same scope photo and dot field as the cover */
+.s-story .sy-scope { width: 1000px; height: 1000px; }
+.s-story .sy-scope img { width: 1000px; height: 1000px; display: block; opacity: .5; }
+.s-story .sy-dots, .s-story .sy-rings { position: absolute; overflow: visible; }
+.s-story .sy-dots .s { fill: var(--fg); }
+.s-story .sy-dots .o { fill: var(--accent); }
+.s-story .sy-rings .ring { fill: none; stroke-width: 1.5; }
+.s-story .sy-rings .ring.c { stroke: var(--fg); opacity: .6; }
+.s-story .sy-rings .ring.o { stroke: var(--accent); opacity: .85; }
+.s-story .sy-rings .core { fill: var(--fg); }
+.s-story .sy-names { width: 760px; height: 420px; pointer-events: none; }
+.s-story .sy-names span { position: absolute; font: 500 28px/28px var(--font-sans); white-space: nowrap; }
+.s-story .sy-names .c { color: var(--fg); }
+.s-story .sy-names .o { color: var(--accent); }
+.s-story .sy-big { font-size: 78px; line-height: 1.06; letter-spacing: -0.01em; }
+.s-story .sy-sub { margin: 0; font: 400 34px/1.35 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
 
 
 /* 03 blind: 오른쪽 서고 사진 판, 왼쪽에 숫자 둘을 위아래로. 회색 13-15%(200px) 뒤에 클릭으로 초록 46.3%(300px) */
@@ -672,6 +704,9 @@ html.mode-export .slide pre.code .hl *,
 .s-market .ti-m { margin-top: 16px; max-width: 380px; white-space: normal !important; font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
 .s-market .ti-field .core-k { font-size: 24px; fill: var(--pa-dim); }
 
+/* v16: what the three rings share (teammate script v3) */
+.s-market .ti-share { margin: 0; font: 500 30px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
+
 
 /* 22 canvas: 요인 일곱 위의 선 셋이 장의 그림이다. 회색 둘이 먼저, 클릭하면 초록 하나. 이름은 선 끝에 바로 붙여 범례를 없앤다 */
 .s-canvas .cv-title { font-size: 64px; }
@@ -738,10 +773,13 @@ html.mode-export .slide pre.code .hl *,
 .s-closing .cl-pick .dot { fill: var(--accent); }
 .s-closing .cl-pick .ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .85; }
 .s-closing .cl-pick text { font: 500 26px var(--font-sans); fill: var(--accent); }
-.s-closing .cl-line { font-size: 104px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+.s-closing .cl-line { font-size: 80px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
 /* 앞 구절은 작고 옅게, 맺는 구절만 크게: 두 줄 모두 레이더 원판(x 860) 앞에서 끝난다 */
 .s-closing .cl-line .soft { display: block; font-size: 56px; line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 16px; }
 .s-closing .cl-thanks { margin: 0; font: 500 56px/1 var(--font-serif); color: var(--fg-2); }
+
+/* v16: the five words the search used, none of them in the patent that mattered (teammate script v3) */
+.s-closing .cl-words { margin: 0; font: 400 34px/1.35 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
 
 
 /* 29 hub: 부록 목록. 괘선과 여백으로만 짠다. 줄 하나가 링크 하나, 강조색은 쓰지 않는다(눌렀을 때 hover 만 흰색으로 올린다) */

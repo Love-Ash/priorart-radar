@@ -205,6 +205,16 @@
   //   --tr-cover  덮개 색. 적지 않으면 밝은 장은 그 장의 바탕(배경색, 없으면 --bg), 어두운 장은 예전 그대로 #04060a(CSS 기본).
   //   --tr-dim    어두워지는 덮개 색. 적지 않으면 밝은 장은 그 장의 잉크(--fg)로 섞고, 어두운 장은 예전 그대로.
   // 어두운 장에는 인라인 색을 달지 않는다(지금 모습 그대로). 실 빛은 --accent, 밝은 덮개 위에서는 흰 심 대신 강조색으로 그린다
+  // 캔버스가 rgb() 로 고쳐 주지 않는 색(color-mix() 계산값 color(srgb …), oklab() 등)은 1px 에 칠해 sRGB 픽셀로 읽는다(12/10)
+  function pixelRGBA(col) {
+    try {
+      var cv = document.createElement("canvas"); cv.width = cv.height = 1;
+      var x = cv.getContext("2d");
+      x.clearRect(0, 0, 1, 1); x.fillStyle = col; x.fillRect(0, 0, 1, 1);
+      var d = x.getImageData(0, 0, 1, 1).data;
+      return [d[0], d[1], d[2], d[3] / 255];
+    } catch (err) { return null; }
+  }
   var rgbaCache = {};
   function rgbaOf(col) {
     if (!col) return null;
@@ -217,10 +227,10 @@
     c.fillStyle = col;
     if (v1 === c.fillStyle) { // 못 읽는 값(그러데이션 등)은 두 바탕에서 결과가 갈린다
       if (v1.charAt(0) === "#") out = [parseInt(v1.slice(1, 3), 16), parseInt(v1.slice(3, 5), 16), parseInt(v1.slice(5, 7), 16), 1];
-      else {
+      else if (/^rgba?\(/i.test(v1)) {
         var m = v1.match(/[\d.]+/g);
         if (m && m.length >= 3) out = [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1];
-      }
+      } else out = pixelRGBA(v1); // 예전엔 숫자만 뽑아 color(srgb 1 0.5 0.5) 를 거의 검정으로 읽었다
     }
     rgbaCache[col] = out;
     return out;
@@ -1032,9 +1042,12 @@
       c.fillStyle = col;
       var v = c.fillStyle; // #rrggbb 또는 rgba(...)
       if (v.charAt(0) === "#") rgb = [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)];
-      else {
+      else if (/^rgba?\(/i.test(v)) {
         var m = v.match(/[\d.]+/g) || [255, 255, 255];
         rgb = [+m[0], +m[1], +m[2]];
+      } else {
+        var px = pixelRGBA(v);
+        rgb = px ? px.slice(0, 3) : [255, 255, 255];
       }
       colorCache[key] = rgb;
     }

@@ -402,3 +402,10 @@
    세기 --barimg-blend(기본 soft-light). 막대 색이 계열을 말하고 사진은 결만 더한다 */
 .vis .v-barimg { mix-blend-mode: var(--barimg-blend, soft-light); }
 .vis .v-chip { opacity: .92; }
+
+/* facet 패싯 제목(v1.3, 12/11 chart-facet-rules): 짧은 이름 한 줄. 값 글(34px)보다 작고 범주 이름(30px)과 같은 크기, 색은 글 토큰.
+   굵기는 .vis text 를 따른다(엔진 700, studio 마감 500). 패싯 사이를 상자나 색 면으로 가르지 않는다. 틈(FACET_GAP_X·Y)과 바닥선이 패싯을 가른다 */
+.vis .v-facet-title {
+  font-size: var(--vis-label, 30px);
+  fill: var(--fg);
+}

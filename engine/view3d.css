@@ -1,0 +1,142 @@
+/*
+  3D 시점과 분해도의 모양 (view3d.css, 2026-12-11 L5). 동작은 engine/view3d.js. 색은 테마 토큰(--fg, --bg, --line, --muted)만 쓴다.
+
+  .v3d          카메라 상자. 장 안 자리와 크기는 덱이 준다(기본 장 전체). perspective 는 view3d.js 가 시야로 정한다.
+  .v3d-world    상자 가운데 원점. 자식은 3D 로 놓인다(preserve-3d). transform 은 view3d.js 가 카메라로 정한다.
+  .v3d-plane    3D 공간에 세운 판(사진, 화면). --x --y --z(px) --rx --ry(deg) 로 놓는다. --w --h 로 크기.
+  .v3d-stack    분해도 묶음. 자식 [data-layer] 는 view3d.js 가 주는 --lz 만큼 z 로 벌어진다. --w --h 가 층 크기.
+  .v3d-layer    층 하나. 재질: 얇은 가장자리 선, 위에서 오는 빛 한 겹, 아래 그림자. data-layer="clear" 는 옅은 유리 한 겹(층 안 내용이 곧 층이다).
+  .v3d-anchor   층·판 안의 이름표 기준점(보이지 않는다). 자리는 style 의 left·top.
+  model-viewer[data-view3d]  실제 3D 모델. 기본 장 전체, 바탕 비움, 손 조작 없음(카메라는 view3d.js 가 비트로 옮긴다).
+  .v3d-tag      이름표. 3D 로 돌지 않고 투영된 기준점을 따라간다(--tx --ty, view3d.js). data-v3d-side 쪽으로 지시선이 붙는다.
+*/
+
+.v3d {
+  position: absolute;
+  inset: 0;
+  perspective-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.v3d-world,
+.v3d-stack {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.v3d-stack {
+  transform: translate3d(var(--x, 0px), var(--y, 0px), var(--z, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+.v3d-plane,
+.v3d-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 960px);
+  height: var(--h, 540px);
+  margin: 0;
+  overflow: hidden;
+  /* 가장자리: 머리카락 한 올 굵기의 밝은 테. 색 판이 아니라 판의 끝을 알리는 빛이다 */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent),
+    0 48px 96px -36px color-mix(in srgb, var(--bg) 70%, black);
+}
+
+.v3d-plane {
+  transform: translate(-50%, -50%) translate3d(var(--x, 0px), var(--y, 0px), var(--z, 0px)) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+}
+
+.v3d-layer {
+  transform: translate(-50%, -50%) translateZ(var(--lz, 0px));
+}
+
+.v3d-plane > img,
+.v3d-layer > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+}
+
+/* 빛: 위 왼쪽에서 비스듬히 오는 옅은 반사 한 겹(재질). 내용 위에 얹되 아주 얇게 */
+.v3d-plane::after,
+.v3d-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--fg) 9%, transparent) 0%, transparent 38%);
+}
+
+/* 투명한 층(그늘, 빛, 입자, 글)은 유리 한 장이다. 바탕 위에 아주 옅은 글자색 한 겹만 깔아 층이 떠 있는 자리를 보이고,
+   판 끝은 가장자리 선이 알린다. 겹친 채(간격 0)로는 맨 뒤 사진 위에 겹쳐 원래 장과 거의 같게 보인다 */
+.v3d-layer[data-layer="clear"] { background: color-mix(in srgb, var(--fg) calc(6% * var(--v3d-open, 1)), transparent); }
+
+.v3d-anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.v3d-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  white-space: nowrap;
+  color: var(--fg);
+  font-size: var(--fs-label, 26px);
+  font-weight: var(--fw-label, 700);
+  line-height: 1.2;
+  /* 자리는 translate 속성으로만 잡는다. scene.css 가 다 들어온 data-fx 요소의 transform 을 none 으로 풀기 때문이다 */
+  translate: calc(var(--tx, 0px) + var(--tag-gap, 56px)) calc(var(--ty, 0px) - 50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 지시선: 기준점에서 이름표까지 가는 선 한 줄 */
+.v3d-tag::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: calc(var(--tag-gap, 56px) - 12px);
+  margin-right: 12px;
+  border-top: 1px solid var(--line, currentColor);
+}
+
+.v3d-tag[data-v3d-side="left"] { translate: calc(var(--tx, 0px) - 100% - var(--tag-gap, 56px)) calc(var(--ty, 0px) - 50%); }
+.v3d-tag[data-v3d-side="left"]::before { right: auto; left: 100%; margin-right: 0; margin-left: 12px; }
+.v3d-tag[data-v3d-side="top"] { translate: calc(var(--tx, 0px) - 50%) calc(var(--ty, 0px) - 100% - var(--tag-gap, 56px)); }
+.v3d-tag[data-v3d-side="bottom"] { translate: calc(var(--tx, 0px) - 50%) calc(var(--ty, 0px) + var(--tag-gap, 56px)); }
+.v3d-tag[data-v3d-side="top"]::before,
+.v3d-tag[data-v3d-side="bottom"]::before { display: none; }
+
+.v3d-tag small {
+  display: block;
+  color: var(--muted, currentColor);
+  font-weight: 400;
+  font-size: 0.85em;
+}
+
+/* 겹친 채로는 유리 층의 반사도 끈다. 사진 위에 반사 네 겹이 쌓이면 원래 장보다 뿌옇게 보인다 */
+.v3d-layer[data-layer="clear"]::after { opacity: var(--v3d-open, 1); }
+
+/* 실제 3D 모델(<model-viewer data-view3d>, 라이브러리 engine/vendor/model-viewer-4.4.0.min.js). 자리와 크기는 .v3d 처럼 기본 장 전체이고
+   덱이 바꾼다. 라이브러리 기본 크기(300x150)를 덮고, 바탕은 비워 장 바탕이 보이게 한다. 카메라는 비트가 정하므로 손 조작을 받지 않는다 */
+model-viewer[data-view3d] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  --poster-color: transparent;
+}

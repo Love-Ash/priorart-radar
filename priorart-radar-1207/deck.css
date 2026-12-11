@@ -310,10 +310,10 @@ html.mode-export .slide pre.code .hl *,
 .s-title .pa-qr p { margin: 12px 0 0; font: 500 20px/1.2 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
 
 
-/* story (v16, teammate script v3): three beats.
-   b0 health-tech monitor + the synonym-packed query a patent attorney writes.
-   b1 the real case: Siemens FIG. 1 (medical words) next to Adobe FIG. 1A (cars), the patent the examiner cited.
-   b2 radar: Siemens in the middle, Adobe on the shelf next door; "Different words, not different worlds." */
+/* story v16d (blind cold-read rework): three beats, notes from the teammate script v3 untouched.
+   b0 health-tech monitor + Google Patents query and the first two medical hits.
+   b1 Siemens and Adobe side by side under their logos, same verb in both subtitles, examiner arrow, 24 vs 0.
+   b2 the script's metaphor: two bookshelves of patents, Siemens on the medical imaging shelf, Adobe one shelf down. */
 .s-story .sy-title { font-size: 64px; white-space: nowrap; }
 .s-story .sy-img, .s-story .sy-doc { margin: 0; }
 .s-story .sy-img img { display: block; mix-blend-mode: lighten; }
@@ -325,40 +325,38 @@ html.mode-export .slide pre.code .hl *,
 .s-story .sy-lab { margin: 0; display: grid; gap: 8px; white-space: nowrap; }
 .s-story .sy-lab b { font: 600 34px/1.2 var(--font-sans); color: var(--fg); }
 .s-story .sy-lab span { font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
-.s-story .sy-hit b { color: var(--accent); }
 
-/* b0: a real Google Patents result page for the attorney-style query */
+/* b0 */
 .s-story .sy-shot { margin: 0; }
-.s-story .sy-shot img { display: block; width: 960px; height: auto; border-radius: 2px; filter: brightness(.9); }
-.s-story .sy-shot figcaption { margin-top: 14px; font: 500 24px/1.3 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
-/* (old typed-query rules kept below for the backup layout) */
-.s-story .sy-query { margin: 0; width: 980px; }
-.s-story .sy-query figcaption { font: 500 28px/1.3 var(--font-sans); color: var(--fg-2); margin-bottom: 22px; }
-.s-story .sy-query pre { margin: 0; padding: 26px 0 26px 28px; border-left: 2px solid var(--hair-2);
-  font: 400 34px/1.5 var(--font-mono); color: var(--fg); white-space: pre; }
-.s-story .sy-query p { margin: 34px 0 0; font: 500 34px/1.3 var(--font-sans); color: var(--fg); }
+.s-story .sy-shot img { display: block; width: 1040px; height: auto; border-radius: 2px; filter: brightness(.9); }
+.s-story .sy-shot figcaption { margin-top: 18px; font: 500 30px/1.3 var(--font-sans); color: var(--fg); white-space: nowrap; }
 
-/* b1: the two real patent drawings, toned so the paper does not glare */
-.s-story .sy-doc img { display: block; height: auto; border-radius: 2px; }
-.s-story .sy-doc-a img { height: 560px; width: auto; }
-.s-story .sy-doc-b img { height: 560px; width: auto; }
+/* b1 */
+.s-story .sy-co { margin: 0; display: grid; gap: 6px; white-space: nowrap; }
+.s-story .sy-co .sy-logo { display: block; height: 52px; width: auto; margin-bottom: 18px; }
+.s-story .sy-co .sy-logo-s { height: 64px; margin: -6px 0 12px; }
+.s-story .sy-co b { font: 600 34px/1.2 var(--font-sans); color: var(--fg); }
+.s-story .sy-co span { font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
+.s-story .sy-doc img { display: block; border-radius: 2px; }
+.s-story .sy-doc-a img { width: 650px; height: auto; }
+.s-story .sy-doc-b img { width: 760px; height: auto; }
+.s-story .sy-cite { position: absolute; overflow: visible; }
+.s-story .sy-cite path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.s-story .sy-cite-l { margin: 0; width: 230px; text-align: center; font: 600 26px/1.2 var(--font-sans); color: var(--fg); white-space: nowrap; }
+.s-story .sy-stat { margin: 0; display: flex; align-items: center; gap: 24px; white-space: nowrap; }
+.s-story .sy-stat .pa-num { font-size: 96px; }
+.s-story .sy-stat span { font: 400 28px/1.3 var(--font-sans); color: var(--fg-2); }
 
-/* b2: radar, same scope photo and dot field as the cover */
-.s-story .sy-scope { width: 1000px; height: 1000px; }
-.s-story .sy-scope img { width: 1000px; height: 1000px; display: block; opacity: .5; }
-.s-story .sy-dots, .s-story .sy-rings { position: absolute; overflow: visible; }
-.s-story .sy-dots .s { fill: var(--fg); }
-.s-story .sy-dots .o { fill: var(--accent); }
-.s-story .sy-rings .ring { fill: none; stroke-width: 1.5; }
-.s-story .sy-rings .ring.c { stroke: var(--fg); opacity: .6; }
-.s-story .sy-rings .ring.o { stroke: var(--accent); opacity: .85; }
-.s-story .sy-rings .core { fill: var(--fg); }
-.s-story .sy-names { width: 760px; height: 420px; pointer-events: none; }
-.s-story .sy-names span { position: absolute; font: 500 28px/28px var(--font-sans); white-space: nowrap; }
-.s-story .sy-names .c { color: var(--fg); }
-.s-story .sy-names .o { color: var(--accent); }
+/* b2: bookshelves. Spines are glyph marks; colour only on Siemens (white) and Adobe (accent) */
+.s-story .sy-shelves { position: absolute; overflow: visible; }
+.s-story .sy-shelves .board { stroke: var(--fg-2); stroke-width: 3; }
+.s-story .sy-shelves rect { fill: var(--pa-dim); fill-opacity: .62; }
+.s-story .sy-shelves .me rect { fill: var(--fg); fill-opacity: 1; }
+.s-story .sy-shelves .hit rect { fill: var(--accent); fill-opacity: 1; }
+.s-story .sy-shelves rect.band, .s-story .sy-shelves .me rect.band, .s-story .sy-shelves .hit rect.band { fill: var(--bg); opacity: .55; }
+.s-story .sy-shelf-l { margin: 0; display: flex; align-items: center; gap: 18px; white-space: nowrap; font: 500 30px/1.2 var(--font-sans); color: var(--fg); }
+.s-story .sy-shelf-l img { height: 48px; width: auto; }
 .s-story .sy-big { font-size: 78px; line-height: 1.06; letter-spacing: -0.01em; }
-.s-story .sy-sub { margin: 0; font: 400 34px/1.35 var(--font-sans); color: var(--fg-2); white-space: nowrap; }
 
 
 /* 03 blind: 오른쪽 서고 사진 판, 왼쪽에 숫자 둘을 위아래로. 회색 13-15%(200px) 뒤에 클릭으로 초록 46.3%(300px) */
